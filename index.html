@@ -15,31 +15,36 @@ label{display:grid;gap:4px}input{width:100%;height:44px;accent-color:#fff}.run .
 </style></head><body><main id="app">
 <label class="set" style="margin-bottom:14px"><span data-t="lang"></span><select id="lang"><option value="en">English<option value="ta">தமிழ்<option value="ml">മലയാളം<option value="hi">हिन्दी<option value="ar">العربية</select></label>
 <section id="car"><div class="top"><div><div id="sv">--</div>km/h</div><div id="lv"></div></div><div id="msg" role="status"></div></section>
-<p id="tap" data-t="tap" hidden></p><button id="go"></button>
-<div class="set"><button id="auto" aria-pressed="false" style="margin-top:14px"></button><p data-t="autoNote" style="font-size:15px"></p></div><p data-t="lim" style="margin-bottom:0"></p><div class="lim" id="lims"></div><p data-t="passenger" id="pas"></p>
+<p id="why" hidden></p><p id="tap" data-t="tap" hidden></p><button id="go"></button>
+<div class="set"><button id="auto" aria-pressed="false" style="margin-top:14px"></button><button id="dl" data-t="dl" style="margin-top:10px"></button><p id="ds" role="status" style="font-weight:700"></p><p data-t="autoNote" style="font-size:15px"></p><label><span data-t="snd"></span><select id="sm"><option value="m" data-t="sm"><option value="v" data-t="sv"></select></label></div><p data-t="lim" style="margin-bottom:0"></p><div class="lim" id="lims"></div><p data-t="passenger" id="pas"></p>
 <div class="set"><div class="two"><label><span data-t="em"></span><select id="em"><option value="d" data-t="dubai"><option value="a" data-t="ad"></select></label><label><span>&nbsp;</span><button id="test" data-t="test"></button></label></div>
 <div class="facts"><div><span data-t="safe"></span><b id="f1"></b></div><div><span data-t="sirenAt"></span><b id="f2"></b></div><div><span data-t="radar"></span><b id="f3"></b></div></div>
 <label><span data-t="chg"></span><input type="range" id="sr"></label>
-<label><span id="vt"></span><select id="vl"><option value="en">English<option value="ta">தமிழ்<option value="ml">മലയാളം<option value="hi">हिन्दी<option value="ar">العربية</select></label><p id="nv" hidden data-t="novoice"></p><p data-t="keep"></p><p data-t="warn"></p><p data-t="note"></p><p>Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p><p>Version 3</p></div>
+<label><span id="vt"></span><select id="vl"><option value="en">English<option value="ta">தமிழ்<option value="ml">മലയാളം<option value="hi">हिन्दी<option value="ar">العربية</select></label><p id="nv" hidden data-t="novoice"></p><p data-t="keep"></p><p data-t="warn"></p><p data-t="note"></p><p>Map data © <a style="color:#fff" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p><p>Version 4</p></div>
 </main><script>{
 const T={"en":{"speed":"Car speed","safe":"Safe max","sirenAt":"Siren at","radar":"Radar from","chg":"Change siren speed","em":"Emirate","dubai":"Dubai","ad":"Abu Dhabi","lim":"Road limit","lang":"Language","note":"The round sign is the legal limit. Dubai radar usually starts 21 km/h above it. Abu Dhabi has no extra margin.","good":"Good. Stay at {n} or less","over":"Over limit. Slow to {n}","now":"Slow down now. Limit {n}","fine":"Slow down. Radar fine zone","novoice":"","start":"Start drive","stop":"Stop","test":"Test siren","warn":"Trial only. Follow road signs and your car meter. GPS can be late or wrong.","keep":"Keep this page open. Silent mode off, volume up.","wait":"Waiting for GPS","lost":"GPS lost. No speed alerts","deny":"Location is blocked. Allow location for Safari in iPhone Settings.","https":"GPS needs an https link. Upload this file first.","tap":"Tap the screen for siren sound","passenger":"The limit does not change by itself. Set it before driving, or ask a passenger."},"ta":{"speed":"கார் வேகம்","safe":"பாதுகாப்பு","sirenAt":"சைரன்","radar":"ரேடார்","chg":"சைரன் வேகத்தை மாற்று","em":"எமிரேட்","dubai":"துபாய்","ad":"அபுதாபி","lim":"சாலை லிமிட்","lang":"மொழி","note":"வட்ட போர்டில் உள்ளதே சட்ட வேகம். துபாய் ரேடார் பொதுவாக அதைவிட 21 km/h மேலே பிடிக்கும். அபுதாபியில் கூடுதல் சலுகை இல்லை.","good":"சரியான வேகம். லிமிட் {n}","over":"வேகம் அதிகம். {n}-க்கு கீழே போங்க","now":"உடனே வேகத்தை குறைங்க. லிமிட் {n}","fine":"வேகத்தை குறைங்க. ரேடார் அபராதம் வரலாம்","novoice":"இந்த போனில் தமிழ் குரல் இல்லை. ஆங்கிலத்தில் பேசும்.","start":"டிரைவ் ஆரம்பி","stop":"நிறுத்து","test":"சைரன் டெஸ்ட்","warn":"சோதனை மட்டும். சாலை போர்டையும் கார் மீட்டரையும் பாருங்க. GPS தாமதமாகவோ தவறாகவோ இருக்கலாம்.","keep":"இந்த பக்கத்தை திறந்தே வைங்க. சைலண்ட் ஆஃப், வால்யூம் அதிகம்.","wait":"GPS-க்கு காத்திருக்கு","lost":"GPS இல்லை. வேக எச்சரிக்கை வராது","deny":"லொகேஷன் தடுக்கப்பட்டுள்ளது. iPhone Settings-ல் Safari-க்கு அனுமதி கொடுங்க.","https":"GPS-க்கு https லிங்க் வேணும். முதலில் இந்த ஃபைலை அப்லோட் பண்ணுங்க.","tap":"சைரன் ஒலிக்கு திரையை தொடுங்க","passenger":"லிமிட் தானாக மாறாது. ஓட்டும் முன் செட் பண்ணுங்க, அல்லது உடன் வருபவரிடம் சொல்லுங்க."},"ml":{"speed":"കാർ വേഗത","safe":"സുരക്ഷിതം","sirenAt":"സൈറൺ","radar":"റഡാർ","chg":"സൈറൺ വേഗത മാറ്റുക","em":"എമിറേറ്റ്","dubai":"ദുബായ്","ad":"അബുദാബി","lim":"റോഡ് പരിധി","lang":"ഭാഷ","note":"വട്ട ബോർഡിലുള്ളതാണ് നിയമപരമായ വേഗപരിധി. ദുബായ് റഡാർ സാധാരണ അതിനേക്കാൾ 21 km/h മുകളിലാണ് പിടിക്കുന്നത്. അബുദാബിയിൽ അധിക ഇളവില്ല.","good":"നല്ലത്. {n} അല്ലെങ്കിൽ അതിൽ താഴെ ഓടിക്കൂ","over":"വേഗത കൂടുതലാണ്. {n} ആയി കുറയ്ക്കൂ","now":"ഉടൻ വേഗത കുറയ്ക്കൂ. പരിധി {n}","fine":"വേഗത കുറയ്ക്കൂ. റഡാർ പിഴ വരാം","novoice":"ഈ ഫോണിൽ മലയാളം ശബ്ദമില്ല. ഇംഗ്ലീഷിൽ സംസാരിക്കും.","start":"ഡ്രൈവ് തുടങ്ങുക","stop":"നിർത്തുക","test":"സൈറൺ ടെസ്റ്റ്","warn":"പരീക്ഷണം മാത്രം. റോഡ് ബോർഡും കാർ മീറ്ററും നോക്കൂ. GPS വൈകാം, തെറ്റാം.","keep":"ഈ പേജ് തുറന്നുവെക്കൂ. സൈലന്റ് ഓഫ്, ശബ്ദം കൂട്ടൂ.","wait":"GPS കാത്തിരിക്കുന്നു","lost":"GPS ഇല്ല. വേഗ മുന്നറിയിപ്പ് വരില്ല","deny":"ലൊക്കേഷൻ തടഞ്ഞിരിക്കുന്നു. iPhone Settings-ൽ Safari-ക്ക് അനുമതി നൽകൂ.","https":"GPS-ന് https ലിങ്ക് വേണം. ആദ്യം ഈ ഫയൽ അപ്‌ലോഡ് ചെയ്യൂ.","tap":"സൈറൺ ശബ്ദത്തിന് സ്ക്രീനിൽ തൊടൂ","passenger":"പരിധി തനിയെ മാറില്ല. ഓടിക്കും മുമ്പ് സെറ്റ് ചെയ്യൂ, അല്ലെങ്കിൽ കൂടെയുള്ളയാളോട് പറയൂ."},"hi":{"speed":"कार की गति","safe":"सुरक्षित","sirenAt":"सायरन","radar":"रडार","chg":"सायरन की गति बदलें","em":"अमीरात","dubai":"दुबई","ad":"अबू धाबी","lim":"सड़क की सीमा","lang":"भाषा","note":"गोल बोर्ड पर लिखी गति ही कानूनी सीमा है। दुबई का रडार आमतौर पर उससे 21 km/h ऊपर पकड़ता है। अबू धाबी में कोई छूट नहीं है।","good":"ठीक है। {n} या कम पर चलें","over":"गति ज़्यादा है। {n} पर लाएँ","now":"तुरंत गति कम करें। सीमा {n}","fine":"गति कम करें। रडार जुर्माना लग सकता है","novoice":"इस फ़ोन में हिंदी आवाज़ नहीं है। अंग्रेज़ी में बोलेगा।","start":"ड्राइव शुरू करें","stop":"रोकें","test":"सायरन टेस्ट","warn":"सिर्फ़ ट्रायल। सड़क के बोर्ड और कार का मीटर देखें। GPS देर से या गलत हो सकता है।","keep":"यह पेज खुला रखें। साइलेंट बंद, आवाज़ तेज़।","wait":"GPS का इंतज़ार","lost":"GPS नहीं है। गति चेतावनी नहीं आएगी","deny":"लोकेशन बंद है। iPhone Settings में Safari को अनुमति दें।","https":"GPS के लिए https लिंक चाहिए। पहले यह फ़ाइल अपलोड करें।","tap":"सायरन की आवाज़ के लिए स्क्रीन छुएँ","passenger":"सीमा अपने आप नहीं बदलती। चलने से पहले सेट करें, या साथ बैठे व्यक्ति से कहें।"},"ar":{"speed":"سرعة السيارة","safe":"الحد الآمن","sirenAt":"الإنذار عند","radar":"الرادار من","chg":"تغيير سرعة الإنذار","em":"الإمارة","dubai":"دبي","ad":"أبوظبي","lim":"حد الطريق","lang":"اللغة","note":"الرقم على اللوحة الدائرية هو الحد القانوني. رادار دبي يبدأ عادة عند 21 كم/س فوقه. لا يوجد هامش إضافي في أبوظبي.","good":"جيد. ابقَ على {n} أو أقل","over":"السرعة زائدة. خفّف إلى {n}","now":"خفّف السرعة الآن. الحد {n}","fine":"خفّف السرعة. احتمال مخالفة رادار","novoice":"لا يوجد صوت عربي في هذا الهاتف. سيتحدث بالإنجليزية.","start":"ابدأ القيادة","stop":"إيقاف","test":"اختبار الإنذار","warn":"للتجربة فقط. اتبع لوحات الطريق وعداد السيارة. قد يتأخر GPS أو يخطئ.","keep":"أبقِ هذه الصفحة مفتوحة. أوقف الوضع الصامت وارفع الصوت.","wait":"في انتظار GPS","lost":"انقطع GPS. لا توجد تنبيهات سرعة","deny":"الموقع محظور. اسمح لـ Safari بالموقع من إعدادات iPhone.","https":"يحتاج GPS إلى رابط https. ارفع هذا الملف أولًا.","tap":"المس الشاشة لتشغيل صوت الإنذار","passenger":"الحد لا يتغير تلقائيًا. اضبطه قبل القيادة أو اطلب من الراكب."}};
-const AT={"en":{"auto":"Auto limit (trial)","autoNote":"Map data can be old or wrong. Road signs come first. When on, the app sends your rough area (about 4 km) to an OpenStreetMap server.","unsure":"Limit not sure. See road sign","newlim":"Limit {n}"},"ta":{"auto":"தானியங்கி லிமிட் (சோதனை)","autoNote":"மேப் தகவல் பழையதாகவோ தவறாகவோ இருக்கலாம். சாலை போர்டே முக்கியம். ஆன் செய்தால், நீங்க இருக்கும் ஏரியா (சுமார் 4 km) OpenStreetMap சர்வருக்கு போகும்.","unsure":"லிமிட் தெரியவில்லை. போர்டை பாருங்க","newlim":"லிமிட் {n}"},"ml":{"auto":"ഓട്ടോ പരിധി (പരീക്ഷണം)","autoNote":"മാപ്പ് വിവരം പഴയതോ തെറ്റോ ആകാം. റോഡ് ബോർഡാണ് പ്രധാനം. ഓൺ ആക്കിയാൽ നിങ്ങളുടെ ഏകദേശ ഏരിയ (4 km) OpenStreetMap സെർവറിലേക്ക് പോകും.","unsure":"പരിധി ഉറപ്പില്ല. റോഡ് ബോർഡ് നോക്കൂ","newlim":"പരിധി {n}"},"hi":{"auto":"ऑटो सीमा (ट्रायल)","autoNote":"मैप की जानकारी पुरानी या गलत हो सकती है। सड़क का बोर्ड ही मानें। चालू करने पर आपका अनुमानित इलाका (लगभग 4 km) OpenStreetMap सर्वर को जाएगा।","unsure":"सीमा पक्की नहीं। सड़क का बोर्ड देखें","newlim":"सीमा {n}"},"ar":{"auto":"الحد التلقائي (تجربة)","autoNote":"قد تكون بيانات الخريطة قديمة أو خاطئة. لوحات الطريق هي الأساس. عند التشغيل تُرسل منطقتك التقريبية (نحو 4 كم) إلى خادم OpenStreetMap.","unsure":"الحد غير مؤكد. انظر لوحة الطريق","newlim":"الحد {n}"}};for(const l in AT)Object.assign(T[l],AT[l]);
+const AT={"en":{"auto":"Auto limit (trial)","autoNote":"Download the map once at home on Wi-Fi. It can be old or wrong. Road signs come first. Your location stays on the phone.","unsure":"Limit not sure. See road sign","newlim":"Limit {n}","dl":"Download map (Dubai, Sharjah)","dling":"Downloading {p}. Keep page open","mready":"Map ready: {a} roads, {b} with speed limit","dstop":"Download stopped at {p}. Press again","snd":"Sound","sm":"Music continues: beep + siren","sv":"Voice + siren: music stops","wMap":"Download the map first","wGps":"GPS is weak here","wNo":"This road has no limit in the map","wFind":"Finding road"},"ta":{"auto":"தானியங்கி லிமிட் (சோதனை)","autoNote":"வீட்டில் Wi-Fi-ல் ஒரு முறை மேப் டவுன்லோட் பண்ணுங்க. மேப் பழையதாகவோ தவறாகவோ இருக்கலாம். சாலை போர்டே முக்கியம். உங்க லொகேஷன் போனிலேயே இருக்கும்.","unsure":"லிமிட் தெரியவில்லை. போர்டை பாருங்க","newlim":"லிமிட் {n}","dl":"மேப் டவுன்லோட் (துபாய், ஷார்ஜா)","dling":"டவுன்லோட் ஆகுது {p}. பக்கத்தை மூடாதீங்க","mready":"மேப் ரெடி: {a} ரோடு, {b}-க்கு லிமிட் இருக்கு","dstop":"{p}-ல் நின்றது. மறுபடி அழுத்துங்க","snd":"ஒலி","sm":"பாட்டு நிற்காது: பீப் + சைரன்","sv":"குரல் + சைரன்: பாட்டு நிற்கும்","wMap":"முதலில் மேப் டவுன்லோட் பண்ணுங்க","wGps":"இங்கே GPS வீக்","wNo":"இந்த ரோட்டுக்கு மேப்பில் லிமிட் இல்லை","wFind":"ரோடு தேடுது"},"ml":{"auto":"ഓട്ടോ പരിധി (പരീക്ഷണം)","autoNote":"വീട്ടിൽ Wi-Fi-യിൽ ഒരിക്കൽ മാപ്പ് ഡൗൺലോഡ് ചെയ്യൂ. മാപ്പ് പഴയതോ തെറ്റോ ആകാം. റോഡ് ബോർഡാണ് പ്രധാനം. ലൊക്കേഷൻ ഫോണിൽ തന്നെ ഇരിക്കും.","unsure":"പരിധി ഉറപ്പില്ല. റോഡ് ബോർഡ് നോക്കൂ","newlim":"പരിധി {n}","dl":"മാപ്പ് ഡൗൺലോഡ് (ദുബായ്, ഷാർജ)","dling":"ഡൗൺലോഡ് {p}. പേജ് അടയ്ക്കരുത്","mready":"മാപ്പ് റെഡി: {a} റോഡ്, {b}-ന് പരിധിയുണ്ട്","dstop":"{p}-ൽ നിന്നു. വീണ്ടും അമർത്തൂ","snd":"ശബ്ദം","sm":"പാട്ട് നിൽക്കില്ല: ബീപ്പ് + സൈറൺ","sv":"വോയ്സ് + സൈറൺ: പാട്ട് നിൽക്കും","wMap":"ആദ്യം മാപ്പ് ഡൗൺലോഡ് ചെയ്യൂ","wGps":"ഇവിടെ GPS ദുർബലം","wNo":"ഈ റോഡിന് മാപ്പിൽ പരിധിയില്ല","wFind":"റോഡ് തിരയുന്നു"},"hi":{"auto":"ऑटो सीमा (ट्रायल)","autoNote":"घर पर Wi-Fi से एक बार मैप डाउनलोड करें। मैप पुराना या गलत हो सकता है। सड़क का बोर्ड ही मानें। आपकी लोकेशन फ़ोन में ही रहती है।","unsure":"सीमा पक्की नहीं। सड़क का बोर्ड देखें","newlim":"सीमा {n}","dl":"मैप डाउनलोड (दुबई, शारजाह)","dling":"डाउनलोड {p}। पेज खुला रखें","mready":"मैप तैयार: {a} सड़कें, {b} पर सीमा है","dstop":"{p} पर रुका। फिर दबाएँ","snd":"ध्वनि","sm":"गाना चलता रहेगा: बीप + सायरन","sv":"आवाज़ + सायरन: गाना रुकेगा","wMap":"पहले मैप डाउनलोड करें","wGps":"यहाँ GPS कमज़ोर है","wNo":"मैप में इस सड़क की सीमा नहीं है","wFind":"सड़क खोज रहा है"},"ar":{"auto":"الحد التلقائي (تجربة)","autoNote":"حمّل الخريطة مرة واحدة في البيت عبر Wi-Fi. قد تكون قديمة أو خاطئة. لوحات الطريق هي الأساس. موقعك يبقى في الهاتف.","unsure":"الحد غير مؤكد. انظر لوحة الطريق","newlim":"الحد {n}","dl":"تحميل الخريطة (دبي، الشارقة)","dling":"جارٍ التحميل {p}. أبقِ الصفحة مفتوحة","mready":"الخريطة جاهزة: {a} طريق، {b} لها حد","dstop":"توقف عند {p}. اضغط مرة أخرى","snd":"الصوت","sm":"الموسيقى تستمر: تنبيه + إنذار","sv":"صوت + إنذار: الموسيقى تتوقف","wMap":"حمّل الخريطة أولًا","wGps":"إشارة GPS ضعيفة هنا","wNo":"لا يوجد حد لهذا الطريق في الخريطة","wFind":"جارٍ البحث عن الطريق"}};for(const l in AT)Object.assign(T[l],AT[l]);
 const VT={en:'Voice language',ta:'குரல் மொழி',ml:'ശബ്ദ ഭാഷ',hi:'आवाज़ की भाषा',ar:'لغة الصوت'};
 const TN={20:'இருபது',25:'இருபத்தி ஐந்து',30:'முப்பது',50:'ஐம்பது',130:'நூற்றி முப்பது',160:'நூற்றி அறுபது',40:'நாற்பது',60:'அறுபது',70:'எழுபது',80:'எண்பது',90:'தொண்ணூறு',100:'நூறு',110:'நூற்றி பத்து',120:'நூற்றி இருபது',140:'நூற்றி நாற்பது'};
 const TS={start:'பயணம் ஆரம்பம்.',good:'இப்போ சரியான வேகம்.',over:'வேகம் அதிகம். மெதுவா போங்க. லிமிட், {n}.',now:'ஆபத்து! உடனே வேகத்தை குறைங்க.',unsure:'லிமிட் தெரியவில்லை. ரோடு போர்டை பாருங்க.',newlim:'லிமிட், {n}.',lost:'ஜி பி எஸ் கிடைக்கவில்லை.'};
 const $=i=>document.getElementById(i),LIMS=[40,60,70,80,90,100,110,120,140];
 let auto=false,sure=true,L=110,run=false,watch=null,v=null,fix=0,state='',last=0,ac,osc,lfo,lock,began=0,err='',testing=false;
-try{const s=JSON.parse(localStorage.getItem('drive')||'{}');if(LIMS.includes(s.L))L=s.L;$('lang').value=T[s.l]?s.l:'ta';$('vl').value=T[s.v]?s.v:$('lang').value;auto=s.a===true;if(s.e=='a')$('em').value='a'}catch(e){$('lang').value=$('vl').value='ta'}
+try{const s=JSON.parse(localStorage.getItem('drive')||'{}');if(LIMS.includes(s.L))L=s.L;$('lang').value=T[s.l]?s.l:'ta';$('vl').value=T[s.v]?s.v:$('lang').value;auto=s.a===true;if(s.m=='v')$('sm').value='v';if(s.e=='a')$('em').value='a'}catch(e){$('lang').value=$('vl').value='ta'}
 const tr=(k,l=$('lang').value)=>T[l][k].replace('{n}',L);
 const voices=()=>window.speechSynthesis?speechSynthesis.getVoices():[],vf=l=>{const a=voices().filter(x=>x.lang.toLowerCase().startsWith(l));return a.find(x=>/premium|enhanced/i.test(x.name+x.voiceURI))||a.find(x=>x.default)||a[0]};
 const missing=()=>voices().length>0&&!vf($('vl').value);
-const save=()=>{try{localStorage.setItem('drive',JSON.stringify({a:auto,L:LIMS.includes(L)?L:110,l:$('lang').value,v:$('vl').value,e:$('em').value}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('drive',JSON.stringify({m:$('sm').value,a:auto,L:LIMS.includes(L)?L:110,l:$('lang').value,v:$('vl').value,e:$('em').value}))}catch(e){}};
 let cur=null,curAt=0,hum=null,sg=null;
 const busy=()=>cur&&Date.now()-curAt<9000;
-function quiet(on){if(sg)sg.gain.value=on?.04:.25}
+const music=()=>$('sm').value=='m',loud=()=>music()?.5:.25;
+function quiet(on){if(sg)sg.gain.value=on?.04:loud()}
+function beep(k){if(!ac||k=='now')return;if(ac.state!='running')ac.resume().catch(()=>{});
+  ({start:[700],good:[700],newlim:[900,1200],over:[1000,1000],unsure:[450],lost:[450,450,450]}[k]||[700]).forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.05+i*.28;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.setValueAtTime(.5,t+.16);g.gain.linearRampToValueAtTime(0,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)})}
 function hold(){if(!ac||hum)return;const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.0001;o.frequency.value=40;o.connect(g);g.connect(ac.destination);o.start();hum=o}
 function done(u){if(cur!=u)return;cur=null;quiet(false);setTimeout(()=>{if(!cur&&hum){hum.stop();hum=null}},900)}
 function say(k,urgent){
+  if(music()){beep(k);return true}
   if(!window.speechSynthesis)return true;
   if(busy()&&!urgent)return false;
   const cut=busy(),l=missing()?'en':$('vl').value,x=vf(l);
@@ -48,60 +53,79 @@ function say(k,urgent){
   cur=u;curAt=Date.now();u.onend=u.onerror=()=>done(u);hold();quiet(true);
   if(cut){speechSynthesis.cancel();setTimeout(()=>{if(cur==u)speechSynthesis.speak(u)},150)}else speechSynthesis.speak(u);
   return true}
-function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type=music()?'ambient':'transient'}catch(e){}
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume().catch(()=>{})}catch(e){}}
 function siren(on){
   if(on&&ac&&ac.state!='running')ac.resume().catch(()=>{});
   $('tap').hidden=!(on&&ac&&ac.state!='running');
-  if(on&&!osc&&ac){osc=ac.createOscillator();lfo=ac.createOscillator();const g=ac.createGain(),d=ac.createGain();osc.type='square';osc.frequency.value=950;lfo.frequency.value=2;d.gain.value=350;g.gain.value=busy()?.04:.25;sg=g;lfo.connect(d);d.connect(osc.frequency);osc.connect(g);g.connect(ac.destination);osc.start();lfo.start()}
+  if(on&&!osc&&ac){osc=ac.createOscillator();lfo=ac.createOscillator();const g=ac.createGain(),d=ac.createGain();osc.type='square';osc.frequency.value=950;lfo.frequency.value=2;d.gain.value=350;g.gain.value=busy()?.04:loud();sg=g;lfo.connect(d);d.connect(osc.frequency);osc.connect(g);g.connect(ac.destination);osc.start();lfo.start()}
   if(!on&&osc){osc.stop();lfo.stop();osc=null;sg=null}}
 async function awake(){try{if(run&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');if(!run&&lock){lock.release();lock=null}}catch(e){}}
 const dub=()=>$('em').value=='d',radar=()=>L+(dub()?21:1);
 function range(){const s=$('sr');s.min=dub()?L:L-10;s.max=dub()?L+18:L;s.value=dub()?L+18:L-2}
-// Auto limit: 0.04 degree map tiles, kept 30 days, at most 80 downloads a day
-const Z=.04,tiles={},wait={};let cand=0,hits=0,miss=0,unAt=0,unSaid=0,pend='';
-const key=(a,o)=>Math.floor(a/Z)+'_'+Math.floor(o/Z);
-const day=()=>new Date().toDateString();
-function quota(){try{const q=JSON.parse(localStorage.getItem('dq')||'{}'),n=q.d==day()?q.n:0;if(n>=80)return false;localStorage.setItem('dq',JSON.stringify({d:day(),n:n+1}))}catch(e){}return true}
-function keep(k,w){const val=JSON.stringify({t:Date.now(),w});for(let i=0;i<40;i++){try{localStorage.setItem('m'+k,val);return}catch(e){
-  let o='',t=1/0;for(let j=0;j<localStorage.length;j++){const x=localStorage.key(j);if(/^m\d/.test(x)){const y=+(localStorage.getItem(x).match(/"t":(\d+)/)||[])[1]||0;if(y<t){t=y;o=x}}}if(!o)return;localStorage.removeItem(o)}}}
-async function load(k){
-  if(tiles[k]||(wait[k]||0)>Date.now())return;wait[k]=Date.now()+45000;
-  try{const c=JSON.parse(localStorage.getItem('m'+k)||'null');if(c&&Date.now()-c.t<2592e6){tiles[k]=c.w;return}}catch(e){}
-  if(!quota())return;
-  const [a,o]=k.split('_').map(x=>x*Z),q=`[out:json][timeout:20];way[highway~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"](${a.toFixed(3)},${o.toFixed(3)},${(a+Z).toFixed(3)},${(o+Z).toFixed(3)});out geom;`;
-  const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
-  try{const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q}),signal:ab.signal});
-    if(!res.ok)throw 0;const j=await res.json();if(j.remark)throw 0;
-    const w=j.elements.filter(e=>e.geometry).map(e=>{const t=e.tags||{},m=/^\d+$/.test(t.maxspeed||'')?+t.maxspeed:0;
-      return[m>=20&&m<=160?m:0,t.oneway=='-1'?-1:t.oneway=='yes'||/^motorway/.test(t.highway)||t.junction=='roundabout'?1:0,e.geometry.flatMap(g=>[+g.lat.toFixed(5),+g.lon.toFixed(5)])]});
-    tiles[k]=w;keep(k,w)}catch(e){}finally{clearTimeout(tm)}}
+// Auto limit: road map is downloaded once, kept on the phone, matched here
+let overAt=0,overL=0,cand=0,hits=0,miss=0,unAt=0,unSaid=0,pend='',skip=0,why='',prev=null,grid=null,nA=0,nB=0,dling=false;
+const CH=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++)CH.push([24.79+y*.22,54.95+x*.25]);
+const C=.01,cell=(a,o)=>Math.floor(a/C)*100000+Math.floor(o/C);
+const idb=()=>new Promise((y,n)=>{const q=indexedDB.open('drivemap',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)});
+const tx=async(m,fn)=>{const d=await idb();return new Promise((y,n)=>{const t=d.transaction('c',m),q=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();y(q.result)};t.onerror=t.onabort=()=>{d.close();n(t.error)}})};
+function build(all){const g=new Map(),seen=new Set();nA=nB=0;
+  for(const c of all)for(const w of c.w){if(seen.has(w[0]))continue;seen.add(w[0]);nA++;if(w[1])nB++;const p=w[4],cs=new Set();
+    for(let i=0;i+3<p.length;i+=2){const a1=Math.min(p[i],p[i+2])-3e-4,a2=Math.max(p[i],p[i+2])+3e-4,o1=Math.min(p[i+1],p[i+3])-3e-4,o2=Math.max(p[i+1],p[i+3])+3e-4;
+      for(let a=Math.floor(a1/C);a<=Math.floor(a2/C);a++)for(let o=Math.floor(o1/C);o<=Math.floor(o2/C);o++)cs.add(a*100000+o)}
+    for(const k of cs){if(!g.has(k))g.set(k,[]);g.get(k).push(w)}}
+  grid=nA?g:null}
+const ds=(k,o)=>{$('ds').textContent=tr(k).replace(/\{(\w)\}/g,(m,x)=>o[x]??m)};
+async function loadMap(){try{const all=(await tx('readonly',q=>q.getAll())).filter(Boolean);build(all);if(all.length==CH.length)ds('mready',{a:nA,b:nB});else if(all.length)ds('dstop',{p:all.length+'/'+CH.length})}catch(e){}}
+async function grab(b){const bb=`(${b[0].toFixed(3)},${b[1].toFixed(3)},${(b[0]+.22).toFixed(3)},${(b[1]+.25).toFixed(3)})`;
+  const q=`[out:json][timeout:90];(way[highway~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"]${bb};way[highway~"^(unclassified|residential|living_street|service)$"][maxspeed]${bb};);out geom;`;
+  for(const u of['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter']){
+    const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),100000);
+    try{const res=await fetch(u,{method:'POST',body:new URLSearchParams({data:q}),signal:ab.signal});if(!res.ok)throw Error(res.status);
+      const j=await res.json();if(j.remark||!Array.isArray(j.elements))throw Error('data');
+      return j.elements.filter(e=>e.geometry).map(e=>{const t=e.tags||{},m=/^\d+$/.test(t.maxspeed||'')?+t.maxspeed:0;
+        return[e.id,m>=20&&m<=160?m:0,t.oneway=='-1'?-1:t.oneway=='yes'||/^motorway/.test(t.highway)||t.junction=='roundabout'?1:0,/^(motorway|trunk)$/.test(t.highway)?22:15,e.geometry.filter(Boolean).flatMap(g=>[+g.lat.toFixed(5),+g.lon.toFixed(5)])]})
+    }catch(e){}finally{clearTimeout(tm)}}
+  return null}
+async function download(){if(dling||run)return;dling=true;$('dl').disabled=true;let n=0,bad=0,wl=null;
+  try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
+  for(let i=0;i<CH.length;i++){ds('dling',{p:(i+1)+'/'+CH.length});
+    try{const old=await tx('readonly',q=>q.get(i));if(old&&Date.now()-old.t<2592e6){n++;continue}
+      const w=await grab(CH[i]);if(!w){if(++bad>1)break;continue}
+      await tx('readwrite',q=>q.put({t:Date.now(),w},i));n++}catch(e){break}}
+  try{wl?.release()}catch(e){}
+  await loadMap();if(n<CH.length)ds('dstop',{p:n+'/'+CH.length});dling=false;$('dl').disabled=false}
 function match(w,a,o,h){const kx=111320*Math.cos(a*Math.PI/180),ky=110540,c=[];
-  for(const [m,one,g] of w){let b=99;for(let i=0;i+3<g.length;i+=2){
+  for(const [,m,one,far,g] of w){let b=99;for(let i=0;i+3<g.length;i+=2){
     const x1=(g[i+1]-o)*kx,y1=(g[i]-a)*ky,dx=(g[i+3]-g[i+1])*kx,dy=(g[i+2]-g[i])*ky,l=dx*dx+dy*dy;if(!l)continue;
-    const t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l)),d=Math.hypot(x1+t*dx,y1+t*dy);if(d>=b||d>25)continue;
+    const t=Math.max(0,Math.min(1,-(x1*dx+y1*dy)/l)),d=Math.hypot(x1+t*dx,y1+t*dy);if(d>=b||d>far)continue;
     let z=Math.abs(((Math.atan2(dx,dy)*180/Math.PI+(one<0?180:0)-h)%360+540)%360-180);if(!one&&z>90)z=180-z;if(z<=30)b=d}
-    if(b<=25)c.push([b,m])}
-  if(!c.length)return 0;c.sort((p,q)=>p[0]-q[0]);const near=c.filter(x=>x[0]<=c[0][0]+12);
+    if(b<99)c.push([b,m])}
+  if(!c.length)return 0;c.sort((p,q)=>p[0]-q[0]);const near=c.filter(x=>x[0]<=c[0][0]+8);
   if(near.every(x=>x[1]==near[0][1]))return near[0][1];
   return sure&&near.some(x=>x[1]==L)?L:0}
 function locate(c){
-  if(!(c.speed>3)||c.heading==null||!(c.heading>=0))return;
-  const h=c.heading*Math.PI/180,k=key(c.latitude,c.longitude);load(k);
-  load(key(c.latitude+1500*Math.cos(h)/110540,c.longitude+1500*Math.sin(h)/101000));
-  const m=tiles[k]&&c.accuracy<=25?match(tiles[k],c.latitude,c.longitude,c.heading):0;
+  let h=c.heading;const a=c.latitude,o=c.longitude;
+  if(!prev)prev=[a,o,null];
+  const dy=(a-prev[0])*110540,dx=(o-prev[1])*111320*Math.cos(a*Math.PI/180);
+  if(Math.hypot(dx,dy)>15)prev=[a,o,(Math.atan2(dx,dy)*180/Math.PI+360)%360];
+  if(h==null||!(h>=0))h=prev[2];
+  if(!grid)why='wMap';else if(c.accuracy>35)why='wGps';
+  if(c.speed!=null&&c.speed<3)return;
+  let m=0;if(grid&&c.accuracy<=35&&h!=null){m=match(grid.get(cell(a,o))||[],a,o,h);why=m?'wFind':'wNo'}
   if(!m){hits=0;if(++miss>=5&&sure){sure=false;unAt=Date.now()}return}
   miss=0;hits=m==cand?hits+1:1;cand=m;if(hits<3)return;
+  if(m==skip)return;skip=0;
   if(m!=L||!sure){const off=$('sr').value-L;L=m;range();$('sr').value=L+off;sure=true;pend='newlim';ui()}}
 function autoVoice(now){if(!auto)return;
   if(pend&&(state=='over'||state=='siren'))pend='';
   if(pend&&say(pend)){pend='';return}
-  if(!sure&&v>20&&now-unAt>8000&&now-unSaid>90000&&say('unsure'))unSaid=now}
+  if(!sure&&v>20&&now-unAt>8000&&now-unSaid>900000&&say('unsure'))unSaid=now}
 function draw(){
   const now=Date.now(),s=+$('sr').value,fresh=run&&v!=null&&now-fix<5000;
   const un=run&&auto&&!sure;$('lv').textContent=L+(un?'?':'');$('f1').textContent=L;$('f2').textContent=s;$('f3').textContent=radar();
   const n=!run?'idle':!fresh?'none':v>=s?'siren':v>L?'over':'ok';
-  $('sv').textContent=fresh?v:'--';$('car').className=n;
+  $('sv').textContent=fresh?v:'--';$('car').className=n=='ok'&&un?'none':n;$('why').hidden=!(un&&why);$('why').textContent=why?tr(why):'';
   const k=err||(n=='idle'?'keep':n=='none'?(fix?'lost':'wait'):n=='ok'?(un?'unsure':'good'):n=='over'?'over':v>=radar()?'fine':'now');
   if($('msg').textContent!=tr(k))$('msg').textContent=tr(k);
   if(!testing)siren(n=='siren');
@@ -109,26 +133,28 @@ function draw(){
   autoVoice(now);
   const bad=state=='over'||state=='siren',gap=now-last;let w='';
   if(n=='siren'){if(state!='siren'||gap>7000)w='now'}
-  else if(n=='over'){if(!bad||gap>7000)w='over'}
-  else if(n=='ok'){if(bad){if(v>L-3)return;w=un?'':'good'}}
+  else if(n=='over'){if(state=='siren'&&gap<3000)return;if(now-overAt>600000||overL!=L)w='over'}
+  else if(n=='ok'){if(bad&&v>L-3)return;if(state=='siren'&&!un)w='good'}
   else if(n=='none'&&state!='none'&&fix&&v>20)w='lost';
-  if(w){if(gap<3000&&bad&&n!='siren')return;if(!say(w,w=='now'&&state!='siren'))return;last=now}
-  if(!(n=='over'&&state=='siren'&&!w))state=n}
+  if(w){if(!say(w,w=='now'&&state!='siren'))return;last=now;if(w=='over'){overAt=now;overL=L}}
+  state=n}
 function stop(){run=false;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;v=null;fix=0;state='';siren(false);cur=null;if(hum){hum.stop();hum=null}window.speechSynthesis?.cancel();awake();ui()}
 function ui(){const l=$('lang').value;document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t));$('vt').textContent=VT[l];$('auto').textContent=tr('auto')+': '+(auto?'ON':'OFF');$('auto').setAttribute('aria-pressed',auto);$('pas').hidden=auto;$('nv').textContent=tr('novoice',$('vl').value);$('nv').hidden=!missing();$('go').textContent=tr(run?'stop':'start');$('app').className=run?'run':'';
   $('lims').innerHTML=LIMS.map(x=>`<button data-l="${x}" aria-pressed="${x==L}">${x}</button>`).join('');draw()}
 $('go').onclick=()=>{if(run)return stop();err='';unlock();
   if(!window.isSecureContext||!navigator.geolocation){err='https';return draw()}
-  run=true;began=Date.now();sure=!auto;cand=0;hits=0;unAt=Date.now();pend='';say('start');awake();
+  run=true;began=Date.now();sure=!auto;cand=0;hits=0;unAt=Date.now();pend='';skip=0;miss=0;prev=null;overAt=0;why=grid?'wFind':'wMap';say('start');awake();
   watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(c.accuracy>50||Date.now()-p.timestamp>5000)return;
     if(auto)locate(c);if(c.speed!=null&&c.speed>=0){v=Math.round(c.speed*3.6);fix=Date.now()}draw()},e=>{if(e.code==1){err='deny';stop()}},{enableHighAccuracy:true,maximumAge:0,timeout:15000});ui()};
-$('lims').onclick=e=>{const x=+e.target.dataset.l;if(x){auto=false;sure=true;L=x;range();save();state='';ui()}};
+$('lims').onclick=e=>{const x=+e.target.dataset.l;if(x){if(auto&&run){skip=cand;sure=false}L=x;range();save();state='';ui()}};
+$('dl').onclick=download;$('sm').onchange=()=>{window.speechSynthesis?.cancel();cur=null;save();unlock();ui()};
 $('auto').onclick=()=>{auto=!auto;sure=!auto;save();ui()};
-$('em').onchange=()=>{range();save();draw()};$('sr').oninput=draw;$('lang').onchange=()=>{$('vl').value=$('lang').value;save();ui()};$('vl').onchange=()=>{save();ui()};
+$('em').onchange=()=>{range();save();draw()};$('sr').oninput=draw;$('lang').onchange=()=>{$('vl').value=$('lang').value;save();ui();if(!dling)loadMap()};$('vl').onchange=()=>{save();ui()};
 $('test').onclick=()=>{if(testing)return;unlock();testing=true;say('now');siren(true);setTimeout(()=>{testing=false;siren(false);draw()},5000)};
 document.addEventListener('click',()=>{if(run)unlock()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)siren(false);else{awake();draw()}});
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{$('nv').hidden=!missing()};
-range();ui();setInterval(draw,1000);
+range();ui();loadMap();setInterval(draw,1000);
+try{for(const k of Object.keys(localStorage))if(/^m\d|^dq$/.test(k))localStorage.removeItem(k)}catch(e){}
 }</script></body></html>
