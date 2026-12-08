@@ -1,0 +1,52 @@
+name: Make map
+on:
+  push:
+    paths: ['.github/workflows/map.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 3 * *'
+permissions:
+  contents: write
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          curl -fL --retry 3 -o /tmp/g.pbf https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf
+          osmium extract -b 54.85,24.75,55.75,25.50 /tmp/g.pbf -o /tmp/d.pbf
+          osmium tags-filter /tmp/d.pbf w/highway -o /tmp/r.pbf
+          osmium export /tmp/r.pbf --geometry-types=linestring -f geojsonseq -o /tmp/r.txt
+          cat > /tmp/m.py <<'EOF'
+          import json,re,time
+          W=[]
+          for l in open('/tmp/r.txt',encoding='utf8'):
+              l=l.strip('\x1e\n ')
+              if not l: continue
+              f=json.loads(l);t=f['properties'];h=t.get('highway','')
+              s=t.get('maxspeed','')
+              big=re.match(r'(motorway|trunk|primary|secondary|tertiary)(_link)?$',h)
+              if not big and h not in('unclassified','residential','living_street','service'): continue
+              if h=='service' and t.get('service') and not s: continue
+              m=int(s) if re.match(r'\d{2,3}$',s) else 0
+              if not 20<=m<=160: m=0
+              o=t.get('oneway')
+              o=-1 if o=='-1' else 1 if o=='yes' or h.startswith('motorway') or t.get('junction')=='roundabout' else 0
+              g=[];a=b=0
+              for x,y in f['geometry']['coordinates']:
+                  y=round(y*1e5);x=round(x*1e5);g+=[y-a,x-b];a=y;b=x
+              W.append([m,o,22 if h in('motorway','trunk') else 15,1 if big else 0,g])
+          assert len(W)>5000
+          json.dump({'c':'(c) OpenStreetMap contributors, ODbL','t':int(time.time()*1000),'w':W},open('roads.json','w'),separators=(',',':'))
+          print(len(W),'roads',sum(1 for w in W if w[0]),'with limit')
+          EOF
+          python3 /tmp/m.py
+          ls -lh roads.json
+          git config user.name map-bot
+          git config user.email map-bot@users.noreply.github.com
+          git add roads.json
+          git commit -m "Update road map" || exit 0
+          git pull --rebase
+          git push
