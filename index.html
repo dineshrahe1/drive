@@ -19,15 +19,15 @@
     .fromto-card{background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.14);border:1px solid #e5e7eb}
     .ft-row{display:flex;align-items:center;gap:10px;padding:6px 2px}
     .ft-row + .ft-row{border-top:1px solid #f1f5f9}
-    .ft-row input{flex:1;border:none;outline:none;background:transparent;font-size:15px;font-weight:700;color:#0f172a;font-family:inherit}
+    .ft-row input{flex:1;border:none;outline:none;background:transparent;font-size:16px;font-weight:700;color:#0f172a;font-family:inherit}
     .ft-sub-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
-    .avoid-pill{background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;color:#0f172a;box-shadow:0 4px 12px rgba(0,0,0,.08);font-family:inherit}
+    .avoid-pill{background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:#0f172a;box-shadow:0 4px 12px rgba(0,0,0,.08);font-family:inherit}
 
     .fab{width:46px;height:46px;border-radius:50%;background:#fff;color:#111827;border:none;font-size:19px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-family:inherit}
     .fab.sp{background:#1ed760;color:#fff}
     .fab.act{background:#0284c7;color:#fff}
-    .side-l{position:fixed;top:172px;left:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
-    .side-r{position:fixed;top:172px;right:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
+    .side-l{position:fixed;top:174px;left:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
+    .side-r{position:fixed;top:174px;right:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
 
     .nav-top-dark{position:fixed;top:0;left:0;right:0;z-index:1220;background:#090d16;color:#fff;padding:calc(env(safe-area-inset-top,10px) + 6px) 14px 10px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
     body.trip-active .nav-top-dark{display:block}
@@ -35,56 +35,56 @@
     body.trip-active .side-l,body.trip-active .side-r{top:96px}
     .turn-row{display:flex;align-items:center;gap:12px}
 
-    .hud{position:fixed;top:164px;left:66px;right:66px;z-index:1260;background:#111827;color:#fff;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:800;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+    .hud{position:fixed;top:164px;left:64px;right:64px;z-index:1260;background:#111827;color:#fff;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
     .hud.warn{background:#dc2626;display:block}.hud.info{display:block}
 
-    .sp-wrap{position:fixed;left:12px;bottom:254px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .22s ease}
-    .spd-pill{width:62px;height:74px;border-radius:31px;background:#26292e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);border:3px solid #38bdf8}
+    .sp-wrap{position:fixed;left:12px;bottom:256px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .22s ease}
+    .spd-pill{width:64px;height:76px;border-radius:32px;background:#26292e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);border:3px solid #38bdf8}
     .spd-pill.warn{background:#b45309;border-color:#fbbf24}
     .spd-pill.over{background:#b91c1c;border-color:#fca5a5}
-    .lim-badge{width:42px;height:42px;border-radius:50%;background:#fff;color:#111827;border:4px solid #ef4444;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-9px;margin-top:-3px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-    .lim-sub{position:fixed;left:12px;bottom:230px;z-index:1120;background:rgba(17,24,39,.9);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;transition:bottom .22s ease}
-    .haz-btn{position:fixed;right:12px;bottom:254px;z-index:1120;width:54px;height:54px;border-radius:16px;background:#facc15;color:#111827;border:2px solid #eab308;font-size:22px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;transition:bottom .22s ease}
-    body.sheet-expanded .sp-wrap,body.sheet-expanded .haz-btn{bottom:426px}
-    body.sheet-expanded .lim-sub{bottom:402px}
-    body.trip-active .sp-wrap,body.trip-active .haz-btn{bottom:126px}
-    body.trip-active .lim-sub{bottom:102px}
+    .lim-badge{width:44px;height:44px;border-radius:50%;background:#fff;color:#111827;border:4px solid #ef4444;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-9px;margin-top:-3px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+    .lim-sub{position:fixed;left:12px;bottom:232px;z-index:1120;background:rgba(17,24,39,.9);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;transition:bottom .22s ease}
+    .haz-btn{position:fixed;right:12px;bottom:256px;z-index:1120;width:54px;height:54px;border-radius:16px;background:#facc15;color:#111827;border:2px solid #eab308;font-size:22px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;transition:bottom .22s ease}
+    body.sheet-expanded .sp-wrap,body.sheet-expanded .haz-btn{bottom:428px}
+    body.sheet-expanded .lim-sub{bottom:404px}
+    body.trip-active .sp-wrap,body.trip-active .haz-btn{bottom:128px}
+    body.trip-active .lim-sub{bottom:104px}
 
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:240px;background:#fff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -8px 26px rgba(0,0,0,.16);z-index:1150;padding:0 16px 12px;overflow-y:auto;overflow-x:hidden;transition:height .22s ease}
-    .sheet.expanded{height:412px}
-    body.trip-active .sheet{height:114px;overflow:hidden;padding:0 14px 10px}
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:242px;background:#fff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -8px 26px rgba(0,0,0,.16);z-index:1150;padding:0 16px 12px;overflow-y:auto;overflow-x:hidden;transition:height .22s ease}
+    .sheet.expanded{height:414px}
+    body.trip-active .sheet{height:116px;overflow:hidden;padding:0 14px 10px}
     .drag-zone{padding:8px 0 4px;touch-action:pan-y;cursor:grab}
     .grab{width:42px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn{display:none}
 
     .sug{background:#fff;border:1px solid #e5e7eb;border-radius:14px;max-height:130px;overflow-y:auto;display:none;margin-top:6px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
-    .sug.open{display:block}.sugi{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;font-weight:700}
+    .sug.open{display:block}.sugi{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:14.5px;font-weight:700}
 
     .rec{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #f1f5f9}
     .opt-card{background:#fff;border-bottom:1px solid #e5e7eb;padding:9px 4px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .opt-card.sel{background:#f0f7ff;margin:0 -8px;padding:9px 12px;border-radius:12px;border-bottom:none}
     .cta-pair{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:8px;background:#fff}
-    .btn-later{background:#f1f5f9;color:#0f172a;border:none;border-radius:999px;padding:12px 14px;font-size:15px;font-weight:700;font-family:inherit}
-    .btn-gonow{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:12px 16px;font-size:15.5px;font-weight:800;box-shadow:0 4px 12px rgba(2,132,199,.32);font-family:inherit}
+    .btn-later{background:#f1f5f9;color:#0f172a;border:none;border-radius:999px;padding:12px 14px;font-size:16px;font-weight:700;font-family:inherit}
+    .btn-gonow{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:12px 16px;font-size:16.5px;font-weight:800;box-shadow:0 4px 12px rgba(2,132,199,.32);font-family:inherit}
 
     .trip-panel{display:none}
     body.trip-active .preview-panel{display:none}
     body.trip-active .trip-panel{display:block}
     .big-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:1px}
-    .big-val{font-size:25px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
-    .big-lbl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
-    .plan-line{font-size:11px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
-    .stop-mini{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:800;flex-shrink:0;font-family:inherit}
+    .big-val{font-size:27px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
+    .big-lbl{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
+    .plan-line{font-size:12px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
+    .stop-mini{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;flex-shrink:0;font-family:inherit}
 
     .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:12px;width:auto;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;background:#0f172a;color:#f9fafb;border-radius:22px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
     .drw.open{display:block}
-    .sec-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:11px;margin-bottom:10px;width:100%;overflow:hidden}
-    .sec-card h4{font-size:11px;color:#38bdf8;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;font-weight:800}
+    .sec-card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:10px;width:100%;overflow:hidden}
+    .sec-card h4{font-size:12px;color:#38bdf8;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;font-weight:800}
     .mr{display:flex;gap:6px;margin-bottom:8px;align-items:center;width:100%}
-    .mi,.ms{flex:1;min-width:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px;padding:8px 8px;font-size:13px;font-weight:700;font-family:inherit}
-    .mb{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;font-family:inherit}
+    .mi,.ms{flex:1;min-width:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px;padding:9px 8px;font-size:14.5px;font-weight:700;font-family:inherit}
+    .mb{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:800;white-space:nowrap;flex-shrink:0;font-family:inherit}
     .mb.g{background:#16a34a}.mb.r{background:#dc2626}.mb.w{background:#fff;color:#0f172a}.mb.y{background:#d97706}.mb.s{background:#334155}
-    .al-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:12px;font-weight:700}
+    .al-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px 10px;margin-bottom:6px;font-size:13.5px;font-weight:700}
   </style>
 </head>
 <body class="waze-light">
@@ -92,10 +92,10 @@
 
   <div class="nav-top-dark" id="navTopDark">
     <div class="turn-row">
-      <div style="font-size:26px;font-weight:900" id="turnArrow">↱</div>
+      <div style="font-size:28px;font-weight:900" id="turnArrow">↱</div>
       <div style="min-width:0;flex:1">
-        <div style="font-size:20px;font-weight:900;line-height:1.1" id="turnDist">200 m</div>
-        <div style="font-size:12px;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="turnRoad">Toward destination</div>
+        <div style="font-size:22px;font-weight:900;line-height:1.1" id="turnDist">200 m</div>
+        <div style="font-size:13px;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="turnRoad">Toward destination</div>
       </div>
     </div>
   </div>
@@ -103,14 +103,14 @@
   <div class="top-stack">
     <div class="fromto-card">
       <div class="ft-row">
-        <span style="color:#0284c7;font-size:15px;font-weight:900">◎</span>
+        <span style="color:#0284c7;font-size:16px;font-weight:900">◎</span>
         <input id="fromI" value="Your location" readonly />
-        <button class="fab" style="width:34px;height:34px;font-size:15px;box-shadow:none;background:#f1f5f9" onclick="toggleMenu()">☰</button>
+        <button class="fab" style="width:34px;height:34px;font-size:16px;box-shadow:none;background:#f1f5f9" onclick="toggleMenu()">☰</button>
       </div>
       <div class="ft-row">
-        <span style="color:#ef4444;font-size:15px;font-weight:900">○</span>
+        <span style="color:#ef4444;font-size:16px;font-weight:900">○</span>
         <input id="tI" placeholder="Search destination (e.g. Safari Mall, Sharjah)" oninput="typeSearch()" onkeydown="if(event.key==='Enter')findP()" />
-        <button class="fab" style="width:34px;height:34px;font-size:15px;box-shadow:none;background:#f1f5f9" onclick="voiceSearch()">🎙️</button>
+        <button class="fab" style="width:34px;height:34px;font-size:16px;box-shadow:none;background:#f1f5f9" onclick="voiceSearch()">🎙️</button>
       </div>
     </div>
     <div class="sug" id="sugBox"></div>
@@ -129,7 +129,7 @@
     <button class="fab" id="rotResetBtn" onclick="resetRot()" title="Reset North (0°)">🧭</button>
   </div>
   <div class="side-r">
-    <button class="fab sp" id="cpBtn" onclick="toggleCarPlaySafe()" title="CarPlay Audio Protect">🎧</button>
+    <button class="fab sp" id="cpBtn" onclick="toggleCarPlaySafe()" title="Audio Keep-Alive">🎧</button>
     <button class="fab" id="sndFab" onclick="cycleSound()" title="Alert Sound">🔉</button>
     <button class="fab" id="satFab" onclick="toggleMapStyle()" title="Satellite Toggle">🛰️</button>
   </div>
@@ -138,8 +138,8 @@
 
   <div class="sp-wrap">
     <div class="spd-pill" id="spdPill">
-      <div style="font-size:24px;font-weight:900;line-height:1" id="spdN">0</div>
-      <div style="font-size:9.5px;color:#d1d5db;margin-top:2px">km/h</div>
+      <div style="font-size:25px;font-weight:900;line-height:1" id="spdN">0</div>
+      <div style="font-size:10px;color:#d1d5db;margin-top:2px">km/h</div>
     </div>
     <div class="lim-badge" id="limN">110</div>
   </div>
@@ -149,8 +149,8 @@
   <div class="drw" id="drw">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <div>
-        <div style="font-size:16px;font-weight:900">⚙️ Drive &amp; Alert Settings</div>
-        <div id="stT" style="font-size:11px;color:#4ade80;font-weight:700">Voice + Siren Speaker Ready</div>
+        <div style="font-size:18px;font-weight:900">⚙️ Drive &amp; Alert Settings</div>
+        <div id="stT" style="font-size:12.5px;color:#4ade80;font-weight:700">Auto-Play &amp; Background Audio Ready</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -162,7 +162,7 @@
         <button class="mb g" id="regBtn" style="flex:1" onclick="toggleRegion()">DXB/SHJ (+20 Buf)</button>
       </div>
       <div class="mr" style="margin-bottom:0">
-        <span style="font-size:12px;color:#cbd5e1;width:88px;flex-shrink:0">Road Limit:</span>
+        <span style="font-size:13.5px;color:#cbd5e1;width:96px;flex-shrink:0">Road Limit:</span>
         <select class="ms" id="roadSel" onchange="setRoadLim(this.value)">
           <option value="auto">Auto (GPS Speed)</option>
           <option value="40">40 km/h</option><option value="60">60 km/h</option><option value="80">80 km/h</option>
@@ -172,11 +172,11 @@
     </div>
 
     <div class="sec-card">
-      <h4>2. Easy Siren Start &amp; Siren Test</h4>
+      <h4>2. Easy Siren Start &amp; Real Siren Test</h4>
       <div class="mr">
         <button class="mb s" onclick="stepSiren(-5)">-5</button>
         <button class="mb s" onclick="stepSiren(-1)">-1</button>
-        <input type="number" class="mi" style="text-align:center;font-size:16px" id="sirAt" value="128" oninput="setCustomSiren(this.value)" />
+        <input type="number" class="mi" style="text-align:center;font-size:17px" id="sirAt" value="128" oninput="setCustomSiren(this.value)" />
         <button class="mb s" onclick="stepSiren(1)">+1</button>
         <button class="mb s" onclick="stepSiren(5)">+5</button>
       </div>
@@ -187,20 +187,20 @@
         <button class="mb y" style="flex:1" onclick="autoSirenCalc()">Auto -2</button>
         <button class="mb r" style="flex:1" onclick="testSirenSound()">🚨 Siren Test</button>
       </div>
-      <div style="font-size:11px;color:#fbbf24" id="bufSummary"></div>
+      <div style="font-size:12.5px;color:#fbbf24" id="bufSummary"></div>
     </div>
 
     <div class="sec-card">
       <h4>3. Fuel Consumption (L/100km) &amp; Salik</h4>
       <div class="mr">
-        <span style="font-size:12px;color:#cbd5e1;width:105px;flex-shrink:0">Fuel L/100km:</span>
+        <span style="font-size:13.5px;color:#cbd5e1;width:116px;flex-shrink:0">Fuel L/100km:</span>
         <input type="number" step="0.1" class="mi" id="mL100" value="8.5" oninput="syncFuelBox(this.value)" />
-        <span style="font-size:11px;color:#94a3b8;flex-shrink:0">L/100km</span>
+        <span style="font-size:12px;color:#94a3b8;flex-shrink:0">L/100km</span>
       </div>
       <div class="mr" style="margin-bottom:0">
-        <span style="font-size:12px;color:#cbd5e1;width:72px;flex-shrink:0">AED/L:</span>
+        <span style="font-size:13.5px;color:#cbd5e1;width:74px;flex-shrink:0">AED/L:</span>
         <input type="number" step="0.01" class="mi" id="mFuelP" value="3.16" oninput="syncFuelBox()" />
-        <span style="font-size:12px;color:#cbd5e1;width:62px;flex-shrink:0">Salik:</span>
+        <span style="font-size:13.5px;color:#cbd5e1;width:62px;flex-shrink:0">Salik:</span>
         <input type="number" class="mi" id="mSal" value="4" oninput="pickRouteOpt(selOpt)" />
       </div>
     </div>
@@ -209,8 +209,8 @@
       <h4>4. Voice, Language &amp; CarPlay Audio</h4>
       <div class="mr">
         <select class="ms" id="sndModeSel" onchange="setSndMode(this.value)">
-          <option value="voice">Speaker Voice + Beep ON</option>
-          <option value="carplay_safe">CarPlay Music Safe (No Pause)</option>
+          <option value="voice">Speaker Voice + Siren ON</option>
+          <option value="carplay_safe">No Pause (Visual + Vibe Only)</option>
         </select>
         <button class="mb g" onclick="playTest('Alert test! Siren threshold set at ' + st.sirenAt + ' kilometers per hour')">🔊 Test Sound</button>
       </div>
@@ -219,7 +219,7 @@
           <option value="en">English (UAE)</option><option value="ta">Tamil</option><option value="hi">Hindi</option><option value="ml">Malayalam</option>
         </select>
         <input type="range" id="volR" min="20" max="100" value="100" style="flex:1;min-width:0" oninput="setVol(this.value)"/>
-        <span id="volP" style="font-size:11.5px;font-weight:900;width:36px;text-align:right;flex-shrink:0">100%</span>
+        <span id="volP" style="font-size:13px;font-weight:900;width:42px;text-align:right;flex-shrink:0">100%</span>
       </div>
     </div>
 
@@ -259,7 +259,7 @@
     <div class="trip-panel">
       <div class="big-stats">
         <div>
-          <div class="big-val" id="bigArr">12:14 PM</div>
+          <div class="big-val" id="bigArr">12:20 PM</div>
           <div class="big-lbl">Reach Time</div>
         </div>
         <div style="text-align:center">
@@ -273,14 +273,14 @@
         <button class="stop-mini" onclick="clrRoute()">Stop</button>
       </div>
       <div class="plan-line" id="startPlanLine">
-        Plan: Started 12:05 PM • Via Main Road • Fuel 0.2L (AED 0.63) • Salik AED 0
+        Plan: Started 12:11 PM • Via Main Road • Fuel 0.2L (AED 0.63) • Salik AED 0
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v40";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v41";
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -305,11 +305,11 @@
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
     PRESETS.home.c=st.homeC||PRESETS.home.c;
     PRESETS.work.c=st.workC||PRESETS.work.c;
-    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=2.9,lastMins=9,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null;
+    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=2.9,lastMins=9,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null,keepAliveStarted=false;
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
-    const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4200);};
+    const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4500);};
 
     function setExpanded(exp){
       if(document.body.classList.contains("trip-active"))return;
@@ -364,6 +364,14 @@
         if(!AC)return null;
         if(!audioCtx)audioCtx=new AC();
         if(audioCtx.state==="suspended")audioCtx.resume();
+        if(!keepAliveStarted&&audioCtx){
+          keepAliveStarted=true;
+          const keepOsc=audioCtx.createOscillator(),keepGain=audioCtx.createGain();
+          keepOsc.type="sine";keepOsc.frequency.setValueAtTime(20,audioCtx.currentTime);
+          keepGain.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+          keepOsc.connect(keepGain);keepGain.connect(audioCtx.destination);
+          keepOsc.start();
+        }
         return audioCtx;
       }catch(_){return null;}
     }
@@ -373,12 +381,12 @@
       sndFab.textContent=safe?"📳":"🔉";
       cpBtn.classList.toggle("sp",!safe);
       if(sndModeSel)sndModeSel.value=st.snd;
-      stT.textContent=safe?"CarPlay Safe ON (No Pause + Vibe)":"Speaker Voice + Siren ON";
+      stT.textContent=safe?"No Pause (Visual + Vibe Only)":"Speaker Voice + Real Siren ON";
     }
     function setSndMode(m){
       st.snd=m;save();updSnd();
-      if(m==="carplay_safe"){vibePulse();showHud("🎧 CarPlay Safe ON");}
-      else playTest("Voice alert mode active");
+      if(m==="carplay_safe"){vibePulse();showHud("📳 Visual + Vibe Only");}
+      else {ensureAudio();playTest("Voice and siren alerts enabled");}
     }
     function toggleCarPlaySafe(){setSndMode(st.snd==="voice"?"carplay_safe":"voice");}
     function cycleSound(){toggleCarPlaySafe();}
@@ -387,15 +395,15 @@
 
     function vibePulse(){if(navigator.vibrate)navigator.vibrate([300,120,300,120,300]);}
 
-    function playBeep(freq=880,dur=0.22){
+    function playBeep(freq=960,dur=0.22){
       if(st.snd==="carplay_safe")return;
       const ctx=ensureAudio();
       if(!ctx)return;
       try{
         const osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type="triangle";
+        osc.type="sine";
         osc.frequency.setValueAtTime(freq,ctx.currentTime);
-        gain.gain.setValueAtTime(Math.max(0.15,0.45*st.vol),ctx.currentTime);
+        gain.gain.setValueAtTime(Math.max(0.25,0.6*st.vol),ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
         osc.connect(gain);gain.connect(ctx.destination);
         osc.start();osc.stop(ctx.currentTime+dur+0.02);
@@ -407,24 +415,37 @@
       const ctx=ensureAudio();
       if(!ctx)return;
       try{
-        const osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type="sawtooth";
-        osc.frequency.setValueAtTime(640,ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(1240,ctx.currentTime+0.35);
-        osc.frequency.linearRampToValueAtTime(640,ctx.currentTime+0.7);
-        osc.frequency.linearRampToValueAtTime(1240,ctx.currentTime+1.05);
-        gain.gain.setValueAtTime(Math.max(0.2,0.5*st.vol),ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.12);
-        osc.connect(gain);gain.connect(ctx.destination);
-        osc.start();osc.stop(ctx.currentTime+1.15);
+        const now=ctx.currentTime;
+        const osc1=ctx.createOscillator(),osc2=ctx.createOscillator(),gain=ctx.createGain();
+        osc1.type="sawtooth";osc2.type="square";
+        const cycles=[
+          [0,0.32,620,1260],
+          [0.32,0.64,1260,620],
+          [0.64,0.96,620,1260],
+          [0.96,1.28,1260,620]
+        ];
+        osc1.frequency.setValueAtTime(620,now);
+        osc2.frequency.setValueAtTime(625,now);
+        cycles.forEach(([s,e,f1,f2])=>{
+          osc1.frequency.setValueAtTime(f1,now+s);
+          osc1.frequency.linearRampToValueAtTime(f2,now+e);
+          osc2.frequency.setValueAtTime(f1+5,now+s);
+          osc2.frequency.linearRampToValueAtTime(f2+5,now+e);
+        });
+        gain.gain.setValueAtTime(Math.max(0.3,0.65*st.vol),now);
+        gain.gain.setValueAtTime(Math.max(0.3,0.65*st.vol),now+1.15);
+        gain.gain.exponentialRampToValueAtTime(0.001,now+1.32);
+        osc1.connect(gain);osc2.connect(gain);gain.connect(ctx.destination);
+        osc1.start(now);osc2.start(now);
+        osc1.stop(now+1.34);osc2.stop(now+1.34);
       }catch(_){}
     }
 
     function speakFull(t,force){
       if(st.snd==="carplay_safe"){vibePulse();return;}
-      playBeep(920,0.18);
+      playBeep(980,0.2);
       if(!("speechSynthesis"in window))return;
-      if(!force&&Date.now()-lastSpk<4000)return;
+      if(!force&&Date.now()-lastSpk<3500)return;
       lastSpk=Date.now();
       try{
         if(speechSynthesis.paused)speechSynthesis.resume();
@@ -434,14 +455,14 @@
       u.volume=st.vol;u.rate=0.95;u.pitch=1.0;
       u.lang=st.lang==="ta"?"ta-IN":st.lang==="hi"?"hi-IN":st.lang==="ml"?"ml-IN":"en-US";
       window._lastUtterance=u;
-      setTimeout(()=>{try{speechSynthesis.speak(u);}catch(_){}},80);
+      setTimeout(()=>{try{speechSynthesis.speak(u);}catch(_){}},90);
     }
 
     function playTest(msg){
       vibePulse();
       showHud("🔊 "+msg,"warn");
       if(st.snd==="carplay_safe"){
-        showHud("🎧 CarPlay Safe ON (Switch mode to Voice to hear speaker)","info");
+        showHud("📳 CarPlay Audio Pause Avoided (Switch mode to Voice for speaker)","info");
       }else{
         speakFull(msg,true);
       }
@@ -452,10 +473,10 @@
       const msg="Siren alert! Speed "+st.sirenAt+" kilometers per hour";
       showHud("🚨 SIREN TEST @ "+st.sirenAt+" km/h","warn");
       if(st.snd==="carplay_safe"){
-        showHud("🎧 CarPlay Safe ON (Switch mode to Voice for siren audio)","info");
+        showHud("📳 Visual + Vibe ON (Switch mode to Voice for real siren)","info");
       }else{
         playSirenTone();
-        setTimeout(()=>speakFull(msg,true),550);
+        setTimeout(()=>speakFull(msg,true),1350);
       }
     }
 
@@ -463,12 +484,16 @@
       if(!st.en[id])return;
       vibePulse();
       showHud("🚨 "+m,"warn");
-      if(id==="spd")playSirenTone();
-      speakFull(m,false);
+      if(id==="spd"){
+        playSirenTone();
+        setTimeout(()=>speakFull(m,false),1350);
+      }else{
+        speakFull(m,false);
+      }
     }
 
     function renderAlerts(){
-      alertListBox.innerHTML=ALERTS.map(a=>`<div class="al-item"><label style="display:flex;align-items:center;gap:7px;min-width:0"><input type="checkbox" ${st.en[a.id]?"checked":""} onchange="st.en['${a.id}']=this.checked?1:0;save()"/><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.name}</span></label><button class="mb g" style="padding:6px 10px;font-size:11.5px" onclick="${a.id==="spd"?"testSirenSound()":"playTest('"+a.say+"')"}">Test</button></div>`).join("");
+      alertListBox.innerHTML=ALERTS.map(a=>`<div class="al-item"><label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" ${st.en[a.id]?"checked":""} onchange="st.en['${a.id}']=this.checked?1:0;save()"/><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.name}</span></label><button class="mb g" style="padding:7px 11px;font-size:12.5px" onclick="${a.id==="spd"?"testSirenSound()":"playTest('"+a.say+"')"}">Test</button></div>`).join("");
     }
 
     function isAbuDhabi(lat,lng){return lat<24.85&&lng<54.95;}
@@ -558,7 +583,7 @@
       if(!routeList.length){routeOpts.innerHTML="";return;}
       routeOpts.innerHTML=routeList.slice(0,2).map((o,i)=>{
         const fL=(o.km*st.l100/100).toFixed(1),fAed=(+fL*st.fuelPrice).toFixed(2);
-        return `<div class="opt-card ${i===selOpt?"sel":""}" onclick="pickRouteOpt(${i})"><div><div style="font-size:19px;font-weight:900;color:#0f172a">${o.mins} min</div><div style="font-size:13px;color:#334155;font-weight:700;margin-top:2px">${o.via}</div><div style="font-size:12px;color:#475569;margin-top:2px">${o.note} • Fuel ${fL}L (AED ${fAed})</div></div><div style="font-size:14px;font-weight:800;color:#334155">${o.km} km</div></div>`;
+        return `<div class="opt-card ${i===selOpt?"sel":""}" onclick="pickRouteOpt(${i})"><div><div style="font-size:20px;font-weight:900;color:#0f172a">${o.mins} min</div><div style="font-size:13.5px;color:#334155;font-weight:700;margin-top:2px">${o.via}</div><div style="font-size:12.5px;color:#475569;margin-top:2px">${o.note} • Fuel ${fL}L (AED ${fAed})</div></div><div style="font-size:15px;font-weight:800;color:#334155">${o.km} km</div></div>`;
       }).join("");
     }
     function pickRouteOpt(i){
@@ -666,10 +691,18 @@
     function updRoad(){map.invalidateSize();showHud("Street data refreshed");}
     async function shareA(){if(navigator.share){try{await navigator.share({title:"UAE Map",url:APP_U});return;}catch(_){}}try{await navigator.clipboard.writeText(APP_U);showHud("Link copied");}catch(_){}}
     function clrAll(){localStorage.removeItem(K);location.reload();}
-    function drawRec(){recL.innerHTML=st.rec.slice(0,2).map(r=>`<div class="rec" onclick="setPt([${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}','${r.sub.replace(/'/g,"\\'")}')"><span style="font-size:16px">🕒</span><div><div style="font-size:13.5px;font-weight:700">${stripEn(r.title)}</div><div style="font-size:11.5px;color:#64748b">${stripEn(r.sub)}</div></div></div>`).join("");}
+    function drawRec(){recL.innerHTML=st.rec.slice(0,2).map(r=>`<div class="rec" onclick="setPt([${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}','${r.sub.replace(/'/g,"\\'")}')"><span style="font-size:16px">🕒</span><div><div style="font-size:14.5px;font-weight:700">${stripEn(r.title)}</div><div style="font-size:12px;color:#64748b">${stripEn(r.sub)}</div></div></div>`).join("");}
 
     setInterval(updateTimes,10000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&map){map.invalidateSize();updateTimes();if(st.drv){syncDrv();track();}}});
+    document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden&&map){
+        map.invalidateSize();updateTimes();
+        if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+        if(st.drv){syncDrv();track();}
+      }else if(audioCtx&&audioCtx.state==="suspended"){
+        audioCtx.resume().catch(()=>{});
+      }
+    });
     window.addEventListener("DOMContentLoaded",()=>{
       langS.value=st.lang;roadSel.value=st.roadLim;volR.value=Math.round(st.vol*100);volP.textContent=Math.round(st.vol*100)+"%";
       mL100.value=st.l100;mFuelP.value=st.fuelPrice;mSal.value=st.salikRate;avoidTxt.textContent=st.salikGates;
