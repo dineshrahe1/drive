@@ -186,7 +186,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const MAP_URL = "https://dineshrahe1.github.io/drive/map.html";
+    const MAP_URL = "https://dineshrahe1.github.io/drive/";
     const STORAGE_KEY = "uae_highway_map_v1";
 
     const DEFAULT_DATA = {
@@ -253,7 +253,6 @@
     }
 
     function classifyRoad(accuracyMeters, speedKmh) {
-      // Avoid service-road false highway speed alerts when GPS drift is wide or speed is low
       const onServiceRoad = (accuracyMeters && accuracyMeters > 22) || (speedKmh > 0 && speedKmh < 55);
       if (onServiceRoad) {
         document.getElementById("trackType").textContent = "Service / Local Track";
