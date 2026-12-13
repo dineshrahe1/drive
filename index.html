@@ -71,11 +71,11 @@
     .trip-panel{display:none}
     body.trip-active .preview-panel{display:none}
     body.trip-active .trip-panel{display:block}
-    .big-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:1px}
-    .big-val{font-size:26px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
+    .big-stats{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:1px}
+    .big-val{font-size:25px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
     .big-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
-    .plan-line{font-size:11px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
-    .stop-mini{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;flex-shrink:0;font-family:inherit}
+    .plan-line{font-size:10.5px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
+    .stop-mini{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:10px 13px;font-size:13.5px;font-weight:800;flex-shrink:0;font-family:inherit}
 
     .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:12px;width:auto;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;background:#0f172a;color:#f9fafb;border-radius:22px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
     .drw.open{display:block}
@@ -269,7 +269,7 @@
     <div class="trip-panel">
       <div class="big-stats">
         <div>
-          <div class="big-val" id="bigArr">12:15 PM</div>
+          <div class="big-val" id="bigArr">12:20 PM</div>
           <div class="big-lbl">Reach Time</div>
         </div>
         <div style="text-align:center">
@@ -277,20 +277,20 @@
           <div class="big-lbl">Remain Time</div>
         </div>
         <div style="text-align:right">
-          <div class="big-val" id="bigRemKm">1.4 km</div>
+          <div class="big-val" id="bigRemKm">1.3 km</div>
           <div class="big-lbl">Remain KM</div>
         </div>
         <button class="stop-mini" onclick="clrRoute()">Stop</button>
       </div>
       <div class="plan-line" id="startPlanLine">
-        Started 12:13 PM • Via Main Road • 2m/1.4km • Fuel 0.1L (AED 0.38) • Salik AED 0
+        Started 12:18 PM • Via Main Road • 2m/1.3km • Fuel 0.1L (AED 0.35) • Salik AED 0
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v42";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v43";
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -315,7 +315,7 @@
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
     PRESETS.home.c=st.homeC||PRESETS.home.c;
     PRESETS.work.c=st.workC||PRESETS.work.c;
-    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=1.4,lastMins=2,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null,keepAliveStarted=false;
+    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=1.3,lastMins=2,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null,keepAliveStarted=false,speechWatchTimer=null;
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
@@ -453,19 +453,29 @@
 
     function speakFull(t,force){
       if(st.snd==="carplay_safe"){vibePulse();return;}
-      playBeep(980,0.2);
+      playBeep(980,0.18);
       if(!("speechSynthesis"in window))return;
       if(!force&&Date.now()-lastSpk<3500)return;
       lastSpk=Date.now();
+      clearInterval(speechWatchTimer);
       try{
         if(speechSynthesis.paused)speechSynthesis.resume();
         if(force)speechSynthesis.cancel();
       }catch(_){}
-      const u=new SpeechSynthesisUtterance(t + " ...");
-      u.volume=st.vol;u.rate=0.95;u.pitch=1.0;
+      const u=new SpeechSynthesisUtterance(t + ". End of alert.");
+      u.volume=st.vol;u.rate=0.92;u.pitch=1.0;
       u.lang=st.lang==="ta"?"ta-IN":st.lang==="hi"?"hi-IN":st.lang==="ml"?"ml-IN":"en-US";
       window._lastUtterance=u;
-      setTimeout(()=>{try{speechSynthesis.speak(u);}catch(_){}},90);
+      u.onend=()=>clearInterval(speechWatchTimer);
+      setTimeout(()=>{
+        try{
+          speechSynthesis.speak(u);
+          speechWatchTimer=setInterval(()=>{
+            try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(_){}
+          },250);
+          setTimeout(()=>clearInterval(speechWatchTimer),4500);
+        }catch(_){}
+      },100);
     }
 
     function playTest(msg){
@@ -486,7 +496,7 @@
         showHud("📳 Visual + Vibe ON (Switch mode to Voice for real siren)","info");
       }else{
         playSirenTone();
-        setTimeout(()=>speakFull(msg,true),1350);
+        setTimeout(()=>speakFull(msg,true),1380);
       }
     }
 
@@ -496,7 +506,7 @@
       showHud("🚨 "+m,"warn");
       if(id==="spd"){
         playSirenTone();
-        setTimeout(()=>speakFull(m,false),1350);
+        setTimeout(()=>speakFull(m,false),1380);
       }else{
         speakFull(m,false);
       }
@@ -588,9 +598,17 @@
     function renderLine(pts){
       if(rBorder)map.removeLayer(rBorder);
       if(rCore)map.removeLayer(rCore);
-      rBorder=L.polyline(pts,{color:"#2e1065",weight:11,opacity:.9,lineCap:"round",lineJoin:"round"}).addTo(map);
-      rCore=L.polyline(pts,{color:"#7c3aed",weight:7,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
-      map.fitBounds(rBorder.getBounds(),{padding:[140,70],maxZoom:16});
+      const linePts=pts&&pts.length?[cur,...pts.slice(1)]:[cur];
+      if(tC&&linePts.length>1)linePts[linePts.length-1]=tC;
+      rBorder=L.polyline(linePts,{color:"#2e1065",weight:11,opacity:.9,lineCap:"round",lineJoin:"round"}).addTo(map);
+      rCore=L.polyline(linePts,{color:"#7c3aed",weight:7,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
+      map.invalidateSize();
+      setTimeout(()=>{
+        map.invalidateSize();
+        if(linePts.length>=2){
+          map.fitBounds(L.latLngBounds(linePts),{padding:[155,70],maxZoom:16});
+        }
+      },60);
     }
 
     function renderRouteOpts(){
@@ -645,8 +663,9 @@
       document.body.classList.remove("sheet-expanded");
       document.body.classList.add("trip-active");
       updateTimes();
+      if(o.pts)renderLine(o.pts);
       speakFull("Navigation started. "+o.mins+" minutes to "+(tI.value||"destination"),true);
-      map.setView(cur,16);
+      setTimeout(()=>{map.invalidateSize();if(rBorder)map.fitBounds(rBorder.getBounds(),{padding:[155,70],maxZoom:16});},120);
     }
 
     function clrRoute(){
