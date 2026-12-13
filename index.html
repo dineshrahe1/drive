@@ -15,7 +15,7 @@
 
     /* Full-bleed high-zoom map layer */
     #map{position:fixed;inset:-24%;width:148%;height:148%;z-index:1;transform-origin:center center;transition:transform .14s ease-out;touch-action:pan-x pan-y pinch-zoom}
-    body.pro-map .leaflet-tile-pane{filter:saturate(1.08) contrast(1.05)}
+    body.pro-map .leaflet-tile-pane{filter:saturate(1.06) contrast(1.04)}
 
     /* Top search & quick presets */
     .top-box{position:fixed;top:calc(env(safe-area-inset-top,10px) + 6px);left:12px;right:12px;z-index:1160}
@@ -326,7 +326,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const APP_URL = "https://dineshrahe1.github.io/drive/";
-    const STORE_KEY = "uae_smart_drive_pro_v1";
+    const STORE_KEY = "uae_smart_drive_pro_v2";
     const OVER_LIMIT_COOLDOWN_MS = 7 * 60 * 1000; // 7 minutes cooldown for road limit over-speed voice
 
     // Remove Arabic/non-Latin characters so labels stay clean English
@@ -476,7 +476,6 @@
 
     function resolveStableRoadLimit(spd) {
       if (st.roadLim !== "auto") return +st.roadLim;
-      // Hysteresis buffer so minor GPS fluctuations never flip 80 <-> 100
       if (spd > lockedAutoRoad + 14 && spd >= 95) lockedAutoRoad = 100;
       else if (spd < lockedAutoRoad - 14 && spd <= 68) lockedAutoRoad = 60;
       return lockedAutoRoad;
@@ -537,22 +536,34 @@
     function setCustomSiren(v) { st.sirenAt = Math.max(30, +v || 98); save(); syncLimitUI(); }
     function stepSiren(d) { setCustomSiren((+st.sirenAt || 98) + d); }
 
-    /* English-focused high-zoom tile layer (CartoDB Voyager + Esri fallback) */
+    /* Keyless reliable map tiles (OpenStreetMap + Esri Satellite, with automatic fallback) */
     function setTiles() {
       if (tileL) map.removeLayer(tileL);
       const url = st.sat
         ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+        : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
       tileL = L.tileLayer(url, {
-        subdomains: st.sat ? undefined : "abcd",
+        subdomains: st.sat ? undefined : "abc",
         maxZoom: 20,
         maxNativeZoom: st.sat ? 18 : 19,
         detectRetina: true
-      }).addTo(map);
+      });
+      let fallbackDone = false;
+      tileL.on("tileerror", () => {
+        if (!fallbackDone && !st.sat) {
+          fallbackDone = true;
+          map.removeLayer(tileL);
+          tileL = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 20,
+            maxNativeZoom: 18
+          }).addTo(map);
+        }
+      });
+      tileL.addTo(map);
       document.body.classList.toggle("pro-map", !st.sat);
       satBtn.classList.toggle("blue", st.sat);
     }
-    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "English Street HD"); }
+    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "Street Map HD"); }
     function applyRot() {
       document.getElementById("map").style.transform = `rotate(${st.rotDeg}deg)`;
       rotBtn.textContent = Math.round(st.rotDeg) === 0 ? "🧭" : "0°";
@@ -734,7 +745,7 @@
       if (rCore) { map.removeLayer(rCore); rCore = null; }
     }
 
-    /* English-only place search via Photon & Nominatim */
+    /* English-only place search via Photon */
     async function queryPlaces(q) {
       try {
         const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + " UAE")}&lat=${cur[0]}&lon=${cur[1]}&lang=en&limit=5`);
