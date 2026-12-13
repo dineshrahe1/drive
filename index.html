@@ -32,8 +32,9 @@
     .nav-top-dark{position:fixed;top:0;left:0;right:0;z-index:1220;background:#090d16;color:#fff;padding:calc(env(safe-area-inset-top,10px) + 6px) 14px 10px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
     body.trip-active .nav-top-dark{display:block}
     body.trip-active .top-stack{display:none}
-    body.trip-active .side-l,body.trip-active .side-r{top:96px}
+    body.trip-active .side-l,body.trip-active .side-r{top:106px}
     .turn-row{display:flex;align-items:center;gap:12px}
+    .and-then{font-size:12px;color:#cbd5e1;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
     .hud{position:fixed;top:164px;left:64px;right:64px;z-index:1260;background:#111827;color:#fff;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
     .hud.warn{background:#dc2626;display:block}.hud.info{display:block}
@@ -52,7 +53,7 @@
 
     .sheet{position:fixed;left:0;right:0;bottom:0;height:242px;background:#fff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -8px 26px rgba(0,0,0,.16);z-index:1150;padding:0 16px 12px;overflow-y:auto;overflow-x:hidden;transition:height .22s ease}
     .sheet.expanded{height:414px}
-    body.trip-active .sheet{height:116px;overflow:hidden;padding:0 14px 10px}
+    body.trip-active .sheet{height:118px;overflow:hidden;padding:0 14px 10px}
     .drag-zone{padding:8px 0 4px;touch-action:pan-y;cursor:grab}
     .grab{width:42px;height:5px;background:#cbd5e1;border-radius:99px;margin:0 auto}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn{display:none}
@@ -71,9 +72,9 @@
     body.trip-active .preview-panel{display:none}
     body.trip-active .trip-panel{display:block}
     .big-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:1px}
-    .big-val{font-size:27px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
-    .big-lbl{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
-    .plan-line{font-size:12px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
+    .big-val{font-size:26px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-0.5px}
+    .big-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
+    .plan-line{font-size:11px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px;padding-top:6px;border-top:1px solid #f1f5f9}
     .stop-mini{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;flex-shrink:0;font-family:inherit}
 
     .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:12px;width:auto;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;background:#0f172a;color:#f9fafb;border-radius:22px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
@@ -85,6 +86,14 @@
     .mb{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:800;white-space:nowrap;flex-shrink:0;font-family:inherit}
     .mb.g{background:#16a34a}.mb.r{background:#dc2626}.mb.w{background:#fff;color:#0f172a}.mb.y{background:#d97706}.mb.s{background:#334155}
     .al-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px 10px;margin-bottom:6px;font-size:13.5px;font-weight:700}
+
+    @media (max-height:520px) and (orientation:landscape){
+      .nav-top-dark{left:84px;right:84px;border-radius:16px;top:6px;padding:8px 12px}
+      body.trip-active .sheet{left:90px;right:90px;height:102px;border-radius:18px;bottom:6px}
+      body.trip-active .sp-wrap,body.trip-active .haz-btn{bottom:114px}
+      body.trip-active .lim-sub{bottom:92px}
+      .big-val{font-size:21px}
+    }
   </style>
 </head>
 <body class="waze-light">
@@ -95,9 +104,10 @@
       <div style="font-size:28px;font-weight:900" id="turnArrow">↱</div>
       <div style="min-width:0;flex:1">
         <div style="font-size:22px;font-weight:900;line-height:1.1" id="turnDist">200 m</div>
-        <div style="font-size:13px;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="turnRoad">Toward destination</div>
+        <div style="font-size:13px;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="turnRoad">Via Main Road → Safari Mall Sharjah</div>
       </div>
     </div>
+    <div class="and-then" id="andThenLine">and then follow S116 / Muwaileh route</div>
   </div>
 
   <div class="top-stack">
@@ -259,28 +269,28 @@
     <div class="trip-panel">
       <div class="big-stats">
         <div>
-          <div class="big-val" id="bigArr">12:20 PM</div>
+          <div class="big-val" id="bigArr">12:15 PM</div>
           <div class="big-lbl">Reach Time</div>
         </div>
         <div style="text-align:center">
-          <div class="big-val" id="bigRemMin">9 min</div>
+          <div class="big-val" id="bigRemMin">2 min</div>
           <div class="big-lbl">Remain Time</div>
         </div>
         <div style="text-align:right">
-          <div class="big-val" id="bigRemKm">2.9 km</div>
+          <div class="big-val" id="bigRemKm">1.4 km</div>
           <div class="big-lbl">Remain KM</div>
         </div>
         <button class="stop-mini" onclick="clrRoute()">Stop</button>
       </div>
       <div class="plan-line" id="startPlanLine">
-        Plan: Started 12:11 PM • Via Main Road • Fuel 0.2L (AED 0.63) • Salik AED 0
+        Started 12:13 PM • Via Main Road • 2m/1.4km • Fuel 0.1L (AED 0.38) • Salik AED 0
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v41";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v42";
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -305,7 +315,7 @@
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
     PRESETS.home.c=st.homeC||PRESETS.home.c;
     PRESETS.work.c=st.workC||PRESETS.work.c;
-    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=2.9,lastMins=9,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null,keepAliveStarted=false;
+    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=1.4,lastMins=2,steps=[],selOpt=0,routeList=[],offsetMins=0,startSnapshot="",audioCtx=null,keepAliveStarted=false;
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
@@ -534,11 +544,15 @@
       updateTimes();
       showHud("Departure shift: +"+offsetMins+" min");
     }
+    function calcSmartMins(km,rawMins){
+      if(km<=1.6)return Math.max(2,Math.min(3,Math.round(km*1.5)||2));
+      return Math.max(2,rawMins);
+    }
     function updateTimes(){
       let remKm=lastKm,remMins=lastMins;
       if(tC&&document.body.classList.contains("trip-active")){
         const dKm=+(distM(cur[0],cur[1],tC[0],tC[1])/1000).toFixed(1);
-        if(dKm>0.05){remKm=dKm;remMins=Math.max(1,Math.round((dKm/Math.max(lastKm,0.5))*lastMins));}
+        if(dKm>0.05){remKm=dKm;remMins=calcSmartMins(dKm,Math.round((dKm/Math.max(lastKm,0.5))*lastMins));}
       }
       const arrStr=new Date(Date.now()+(offsetMins+remMins)*60000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
       bigArr.textContent=arrStr;
@@ -591,6 +605,7 @@
       lastKm=o.km;lastMins=o.mins;steps=o.steps;
       renderLine(o.pts);renderRouteOpts();updateTimes();
       turnRoad.textContent=o.via+" → "+(tI.value||"Destination");
+      andThenLine.textContent="and then "+(steps[1]||steps[0]||"follow highlighted route");
     }
 
     async function drawRoute(){
@@ -603,7 +618,7 @@
           routeList=d.routes.map((rt,idx)=>{
             const pts=rt.geometry.coordinates.map(p=>[p[1],p[0]]);
             const km=+(rt.distance/1000).toFixed(1);
-            const mins=Math.max(1,Math.round(rt.duration/60));
+            const mins=calcSmartMins(km,Math.round(rt.duration/60));
             const stp=(rt.legs[0]?.steps||[]).map(s=>`${s.maneuver.type} ${s.name?("onto "+stripEn(s.name)):""}`.trim());
             const road=stripEn(rt.legs[0]?.steps?.find(s=>s.name)?.name||"Main Road");
             const note=idx===0?"Best route, Typical traffic":idx===1?"Typical traffic":"Alternate road";
@@ -613,7 +628,7 @@
       }catch(_){}
       if(!routeList.length){
         const km=+(distM(cur[0],cur[1],tC[0],tC[1])/1000).toFixed(1);
-        routeList=[{via:"Via Direct Road",mins:Math.max(1,Math.round(km*1.2)),km,note:"Best route, Typical traffic",pts:[cur,tC],steps:[]}];
+        routeList=[{via:"Via Direct Road",mins:calcSmartMins(km,Math.round(km*1.5)),km,note:"Best route, Typical traffic",pts:[cur,tC],steps:[]}];
       }
       pickRouteOpt(0);
     }
@@ -625,12 +640,12 @@
       const o=routeList[selOpt]||{via:"Via Main Road",mins:lastMins,km:lastKm};
       const startTime=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
       const fL=(o.km*st.l100/100).toFixed(1),fAed=(+fL*st.fuelPrice).toFixed(2),salAed=st.salikGates*st.salikRate;
-      startSnapshot=`Plan (${startTime}): ${o.via} • ${o.mins}m / ${o.km}km • Fuel ${fL}L (AED ${fAed}) • Salik AED ${salAed}`;
+      startSnapshot=`Started ${startTime} • ${o.via} • ${o.mins}m/${o.km}km • Fuel ${fL}L (AED ${fAed}) • Salik AED ${salAed}`;
       sheet.classList.remove("expanded");
       document.body.classList.remove("sheet-expanded");
       document.body.classList.add("trip-active");
       updateTimes();
-      speakFull("Navigation started to "+(tI.value||"destination"),true);
+      speakFull("Navigation started. "+o.mins+" minutes to "+(tI.value||"destination"),true);
       map.setView(cur,16);
     }
 
