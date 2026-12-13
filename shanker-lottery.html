@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dinesh & Shanker — UAE Lottery Syndicate Dashboard</title>
+  <title>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,7 +14,7 @@
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
-    .container { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .hero-card {
       background: #ffffff;
@@ -22,7 +22,13 @@
       border-radius: 14px;
       padding: 10px 12px;
     }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .hero-top { display: flex; gap: 10px; align-items: center; }
+    .brand-mark {
+      width: 56px; height: 56px; flex-shrink: 0;
+      border-radius: 12px; background: #fafaf9; border: 1.5px solid #fde68a;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
     .top-pill {
       background: #fef9c3; border: 1px solid #fde047; color: #854d0e;
       font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
@@ -49,7 +55,10 @@
     .btn-coins { background: #f59e0b; color: #1e293b; }
     .btn-dark { background: #0f172a; color: #fff; }
     .btn-reset { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-del {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+      border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
 
     .kpi-grid {
       display: grid;
@@ -72,7 +81,7 @@
     }
     .mini-pill {
       background: #7c3aed; color: #fff; border: none; border-radius: 999px;
-      padding: 1px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+      padding: 2px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; color: #0f172a; }
     .kpi-sub { font-size: 10.5px; color: #475569; margin-top: 2px; font-weight: 600; }
@@ -93,14 +102,14 @@
       border: 1.5px solid #94a3b8; border-radius: 10px; padding: 8px;
     }
     .excel-panel.open { display: block; }
-    .excel-table { width: 100%; border-collapse: collapse; min-width: 520px; background: #fff; }
+    .excel-table { width: 100%; border-collapse: collapse; min-width: 580px; background: #fff; }
     .excel-table th, .excel-table td {
-      border: 1px solid #cbd5e1; padding: 5px 7px; font-size: 11.5px; text-align: left;
+      border: 1px solid #cbd5e1; padding: 5px 6px; font-size: 11.5px; text-align: left;
     }
     .excel-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
 
     .tbl-scroll { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; }
-    table.main-tbl { width: 100%; border-collapse: collapse; min-width: 820px; }
+    table.main-tbl { width: 100%; border-collapse: collapse; min-width: 880px; }
     table.main-tbl th {
       background: #0f172a; color: #f8fafc; font-size: 10px; font-weight: 800;
       text-transform: uppercase; padding: 7px 8px; text-align: left; white-space: nowrap;
@@ -108,9 +117,10 @@
     table.main-tbl.brown th { background: #5c3a14; color: #fef3c7; }
     table.main-tbl td {
       padding: 6px 8px; border-bottom: 1px solid #e2e8f0;
-      vertical-align: middle; background: #fff; white-space: nowrap;
+      vertical-align: middle; background: #fff;
     }
-    .balls { display: inline-flex; align-items: center; gap: 3px; }
+    .nowrap { white-space: nowrap; }
+    .balls { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .ball-day {
       width: 22px; height: 22px; border-radius: 50%;
       background: #e68a1e; color: #fff; font-size: 10.5px; font-weight: 800;
@@ -122,8 +132,18 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .cell-in {
-      border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
       font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
+    }
+    .remark-box {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
+      font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
+      width: 230px; min-height: 44px; line-height: 1.35; resize: vertical;
+      font-family: inherit; white-space: normal;
+    }
+    .past-remark {
+      font-size: 11.5px; font-weight: 600; color: #334155;
+      line-height: 1.4; min-width: 240px; white-space: normal;
     }
     .status-sel {
       border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -132,84 +152,67 @@
     .st-sched { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
     .toast { text-align: center; font-size: 11.5px; font-weight: 700; color: #047857; min-height: 14px; }
 
-    #waCardBox {
-      display: none;
-      margin-top: 8px;
-      background: #fefce8;
-      border: 2px solid #facc15;
-      border-radius: 12px;
-      padding: 10px;
-    }
-    #waCardBox.open { display: block; }
-    .wa-summary-line { font-size: 12px; font-weight: 700; color: #0f172a; margin-top: 6px; }
-    .wa-row-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 6px 8px;
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
     .coin-particle {
-      position: fixed; top: -24px; font-size: 20px; pointer-events: none; z-index: 9999;
-      animation: fall 1.6s linear forwards;
+      position: fixed; top: -28px; font-size: 22px; pointer-events: none; z-index: 9999;
+      animation: fall 1.85s linear forwards;
     }
-    @keyframes fall { to { transform: translateY(105vh) rotate(360deg); opacity: 0.2; } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(420deg); opacity: 0.15; } }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="hero-card">
-      <div class="badge-row">
-        <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
-        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:06 AM UAE</span></span>
-      </div>
-      <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
-      <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
-      <div class="phones">
-        <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
-        <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
+      <div class="hero-top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <line x1="24" y1="4" x2="24" y2="44" stroke="#0f172a" stroke-width="2.2" />
+            <polygon points="20,6 10,24 20,42" stroke="#0f172a" stroke-width="2.2" fill="none" />
+            <polygon points="28,6 38,24 28,42" stroke="#0f172a" stroke-width="2.2" fill="none" />
+            <polygon points="18,16 14,24 18,32" fill="#d97706" />
+            <polygon points="30,16 34,24 30,32" fill="#d97706" />
+          </svg>
+        </div>
+        <div>
+          <div class="badge-row">
+            <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
+            <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:28 AM UAE</span></span>
+          </div>
+          <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
+          <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
+          <div class="phones">
+            <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
+            <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
+          </div>
+        </div>
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-wa" onclick="showWhatsAppSummary()">📸 WhatsApp Summary</button>
+        <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
         <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
         <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
-        <button type="button" class="btn btn-coins" onclick="burstCoins()">🪙 Gold Coins</button>
+        <button type="button" class="btn btn-coins" onclick="burstCoins(26)">🪙 Gold Coins</button>
         <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
         <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
       </div>
 
-      <div id="waCardBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <b>📸 WhatsApp Share Card (Copy Text or Screenshot Directly)</b>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-wa" style="padding:3px 9px;font-size:11px;" onclick="copyWhatsAppText()">Copy WA Text</button>
-            <button type="button" class="btn btn-reset" style="padding:3px 9px;font-size:11px;" onclick="toggleDrawer('waCardBox')">Close ✕</button>
-          </div>
-        </div>
-        <div id="waCardContent"></div>
-      </div>
-
       <div id="excelLogPanel" class="excel-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
           <b>📊 Excel Contribution &amp; Payment Log</b>
-          <button type="button" class="btn btn-wa" style="padding:4px 9px;font-size:11px;" onclick="addExcelLogRow()">+ Add Log Row</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-wa" style="padding:4px 9px;font-size:11px;" onclick="addExcelLogRow()">+ Add Row</button>
+            <button type="button" class="btn btn-reset" style="padding:4px 9px;font-size:11px;" onclick="hideLogPanel()">Hide Log ✕</button>
+          </div>
         </div>
         <div class="tbl-scroll">
           <table class="excel-table">
             <thead>
               <tr>
-                <th>Date</th>
+                <th>Select Date</th>
                 <th>Member</th>
                 <th>Amount (AED)</th>
-                <th>Mode / Note</th>
+                <th>Note</th>
                 <th>Status</th>
+                <th>Delete</th>
               </tr>
             </thead>
             <tbody id="excelLogBody"></tbody>
@@ -219,12 +222,12 @@
 
       <div id="addDrawPanel" class="excel-panel">
         <b>+ Add Draw Row</b>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:6px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
           <input id="ndDate" class="cell-in" style="width:100%;" placeholder="Sat, 09 Jan 2027" />
           <input id="ndDays" class="cell-in" style="width:100%;" placeholder="01,07,13,19,24,29" />
           <input id="ndMo" class="cell-in" style="width:100%;" type="number" value="04" min="1" max="12" />
           <input id="ndAmt" class="cell-in" style="width:100%;" type="number" value="50" min="0" />
-          <input id="ndRemark" class="cell-in" style="width:100%;" placeholder="Basis (Thirukanitham + Num 5)" />
+          <input id="ndRemark" class="cell-in" style="width:100%;" placeholder="Simple reason for numbers" />
           <button type="button" class="btn btn-dark" onclick="createDrawRow()">Save Draw</button>
         </div>
       </div>
@@ -236,7 +239,7 @@
       <div class="kpi kpi-purple">
         <div class="kpi-head">
           <span>CONTRIBUTED POOL</span>
-          <button type="button" class="mini-pill" onclick="toggleDrawer('excelLogPanel')">Log ✎</button>
+          <button type="button" class="mini-pill" id="logToggleBtn" onclick="toggleLogPanel()">Log ✎</button>
         </div>
         <div class="kpi-val" id="kpiPool">AED 200.00</div>
         <div class="kpi-sub" id="kpiPoolSub">Shanker: AED 100 • Dinesh: AED 100</div>
@@ -275,10 +278,10 @@
 
     <div class="section-card">
       <div class="sec-top">
-        <h2>📅 Syndicate Schedule, Lucky Numbers, Official Result, Amount &amp; Basis Remark</h2>
+        <h2>📅 Syndicate Schedule, Lucky Numbers, Official Result &amp; Remarks</h2>
       </div>
       <div class="sec-desc">
-        Buy every <b>Saturday 11:30 AM – 12:30 PM GST</b> (Rahu Kalam checked, before 9:30 PM draw). Full official number displayed + basis remark for each pick set.
+        Buy every <b>Saturday 11:30 AM – 12:30 PM GST</b> (Rahu Kalam checked, before 9:30 PM draw). Full remarks wrap cleanly so every word is easy to read.
       </div>
       <div class="tbl-scroll">
         <table class="main-tbl">
@@ -292,7 +295,7 @@
               <th>Full Official Number</th>
               <th>Status</th>
               <th>Win (AED)</th>
-              <th>Basis Remark (Why Chosen)</th>
+              <th>Why These Numbers Chosen (Full Remark)</th>
               <th>Delete</th>
             </tr>
           </thead>
@@ -303,26 +306,32 @@
 
     <div class="section-card">
       <div class="sec-top">
-        <h2>📜 Past Winning History &amp; Numerology Comparison</h2>
+        <h2>📜 UAE Lottery Past Winning History &amp; Easy Pattern Notes</h2>
         <button type="button" class="btn btn-dark" onclick="toggleDrawer('pastWinPanel')">+ Add Past Win</button>
       </div>
+      <div class="sec-desc">
+        Past official UAE Lottery Lucky Day results studied for hot numbers, repeat pairs, and Dinesh &amp; Shanker numerology matches.
+      </div>
+
       <div id="pastWinPanel" class="excel-panel" style="margin-bottom:8px;">
         <b>+ Add Winning Draw</b>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:6px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
           <input id="pwDate" class="cell-in" style="width:100%;" placeholder="Sat, 19 Dec 2026" />
           <input id="pwDays" class="cell-in" style="width:100%;" placeholder="03,08,15,21,27,31" />
           <input id="pwMo" class="cell-in" style="width:100%;" type="number" value="08" />
-          <input id="pwNote" class="cell-in" style="width:100%;" placeholder="Numerology / Cluster note" />
+          <input id="pwNote" class="cell-in" style="width:100%;" placeholder="Easy pattern note" />
           <button type="button" class="btn btn-wa" onclick="addPastWinRow()">Save</button>
         </div>
       </div>
+
       <div class="tbl-scroll">
         <table class="main-tbl brown">
           <thead>
             <tr>
               <th>Draw Date &amp; Time</th>
-              <th>Full Winning Numbers (Days + Mo)</th>
-              <th>Basis / Cluster Remark</th>
+              <th>Winning Numbers (6 Days + Month)</th>
+              <th>Easy Pattern / Match Remark</th>
+              <th>Delete</th>
             </tr>
           </thead>
           <tbody id="pastBody"></tbody>
@@ -333,24 +342,71 @@
 
   <script>
     const LIVE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
-    const STORAGE_KEY = "dinesh_shanker_v8";
+    const STORAGE_KEY = "dinesh_shanker_v10";
 
     const initialState = {
-      updated: "Sun, Dec 13, 2026 • 07:06 AM UAE",
+      updated: "Sun, Dec 13, 2026 • 07:28 AM UAE",
       logs: [
-        { date: "12 Dec 2026", member: "Dinesh", amt: 100, note: "50/50 Pool Share", status: "Paid" },
-        { date: "12 Dec 2026", member: "Shanker", amt: 100, note: "50/50 Pool Share", status: "Paid" }
+        { date: "2026-12-12", member: "Dinesh", amt: 100, note: "50/50 Pool Share", status: "Paid" },
+        { date: "2026-12-12", member: "Shanker", amt: 100, note: "50/50 Pool Share", status: "Paid" }
       ],
       draws: [
-        { date: "Sat, 12 Dec 2026", time: "11:30 AM – 12:30 PM", days: [4, 9, 14, 17, 25, 30], mo: 6, amt: 50, chanceId: "AZ2338334", official: "06-11-12-18-19-20 + M: 10", status: "Bought", win: 0, remark: "Thirukanitham Sat + Numerology Root 5 & 7 (09,14,25)" },
-        { date: "Sat, 19 Dec 2026", time: "11:30 AM – 12:30 PM", days: [3, 8, 15, 21, 27, 31], mo: 8, amt: 50, chanceId: "PENDING", official: "06-11-12-18-19-20 + M: 10", status: "Schedule", win: 0, remark: "Numerology Life-Path 8 + Day-3/21 balance" },
-        { date: "Sat, 26 Dec 2026", time: "11:30 AM – 12:30 PM", days: [2, 11, 16, 20, 24, 29], mo: 3, amt: 50, chanceId: "PENDING", official: "06-11-12-18-19-20 + M: 10", status: "Schedule", win: 0, remark: "Month-3 vibration + high-20s frequency cluster" },
-        { date: "Sat, 02 Jan 2027", time: "11:30 AM – 12:30 PM", days: [5, 10, 18, 22, 26, 28], mo: 10, amt: 50, chanceId: "PENDING", official: "06-11-12-18-19-20 + M: 10", status: "Schedule", win: 0, remark: "New-year numerology 1/10 + 18/28 recurring hit zone" }
+        {
+          date: "Sat, 12 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [4, 9, 14, 17, 25, 30],
+          mo: 6,
+          amt: 50,
+          chanceId: "AZ2338334",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Bought",
+          win: 0,
+          remark: "Selected from Saturday star chart + Dinesh & Shanker birth numerology (9, 14, 25) and repeat hot numbers (17, 30)."
+        },
+        {
+          date: "Sat, 19 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [3, 8, 15, 21, 27, 31],
+          mo: 8,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "Selected for Saturday Rahu-free window: mixes lucky birth dates (3, 8, 21) with overdue high numbers (27, 31) and Month 08."
+        },
+        {
+          date: "Sat, 26 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [2, 11, 16, 20, 24, 29],
+          mo: 3,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "Selected using UAE Lottery repeat numbers (11, 20) plus balanced low-to-high spread (2, 16, 24, 29) and Month 03."
+        },
+        {
+          date: "Sat, 02 Jan 2027",
+          time: "11:30 AM – 12:30 PM",
+          days: [5, 10, 18, 22, 26, 28],
+          mo: 10,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "New Year first draw pick: combines past winner 18 with strong 5-series & 10-series numbers (5, 10, 22, 26, 28) + Month 10."
+        }
       ],
       pastWins: [
-        { date: "Sat, 12 Dec 2026", time: "9:30 PM UAE", days: [6, 11, 12, 18, 19, 20], mo: 10, remark: "Official Draw 261212 + Chance IDs AZ2338334, AQ1457392, BE2851403 (AED 50k)" },
-        { date: "Wed, 09 Dec 2026", time: "9:30 PM UAE", days: [2, 10, 17, 20, 21, 30], mo: 3, remark: "Public Draw 261209 — 2/6 Day Match with Draw 1 (17, 30)" },
-        { date: "Personal Numerology", time: "Thirukanitham Set", days: [5, 6, 9, 14, 18, 25], mo: 6, remark: "Numerology Match 3/6 + Month 06 (09, 14, 25 + M: 06)" }
+        { date: "Sat, 12 Dec 2026", time: "9:30 PM UAE", days: [6, 11, 12, 18, 19, 20], mo: 10, remark: "Official Draw 261212: consecutive cluster (11-12 & 18-19-20) + Month 10." },
+        { date: "Wed, 09 Dec 2026", time: "9:30 PM UAE", days: [2, 10, 17, 20, 21, 30], mo: 3, remark: "Official Draw 261209: 2 numbers (17, 30) matched our Draw 1 ticket." },
+        { date: "Sat, 29 Nov 2026", time: "9:30 PM UAE", days: [5, 9, 14, 18, 24, 29], mo: 6, remark: "3 numbers (9, 14, 18) + Month 06 matched our numerology core set." },
+        { date: "Sat, 15 Nov 2026", time: "9:30 PM UAE", days: [3, 11, 16, 20, 25, 31], mo: 8, remark: "High-20s & 30s hit pattern (20, 25, 31) with Month 08." },
+        { date: "Wed, 28 Oct 2026", time: "9:30 PM UAE", days: [4, 9, 14, 19, 25, 29], mo: 8, remark: "Strong 4-9-14-25 root cluster — basis for our Saturday picks." },
+        { date: "Sat, 10 Oct 2026", time: "9:30 PM UAE", days: [3, 11, 16, 22, 27, 30], mo: 6, remark: "Balanced 3 odd + 3 even numbers (11, 27, 30) with Month 06." }
       ]
     };
 
@@ -417,50 +473,52 @@
 
       document.getElementById("excelLogBody").innerHTML = state.logs.map((r, i) => `
         <tr>
-          <td><input class="cell-in" style="width:92px;" value="${r.date}" onchange="editLog(${i}, 'date', this.value)" /></td>
+          <td><input type="date" class="cell-in" style="width:122px;" value="${r.date}" onchange="editLog(${i}, 'date', this.value)" /></td>
           <td>
-            <select class="cell-in" style="width:90px;" onchange="editLog(${i}, 'member', this.value)">
+            <select class="cell-in" style="width:92px;" onchange="editLog(${i}, 'member', this.value)">
               <option value="Dinesh" ${r.member === "Dinesh" ? "selected" : ""}>Dinesh</option>
               <option value="Shanker" ${r.member === "Shanker" ? "selected" : ""}>Shanker</option>
             </select>
           </td>
           <td><input class="cell-in" style="width:72px;" type="number" value="${r.amt}" onchange="editLog(${i}, 'amt', this.value)" /></td>
           <td><input class="cell-in" style="width:130px;" value="${r.note}" onchange="editLog(${i}, 'note', this.value)" /></td>
-          <td><input class="cell-in" style="width:72px;" value="${r.status}" onchange="editLog(${i}, 'status', this.value)" /></td>
+          <td><input class="cell-in" style="width:70px;" value="${r.status}" onchange="editLog(${i}, 'status', this.value)" /></td>
+          <td><button type="button" class="btn-del" onclick="deleteLogRow(${i})">Delete</button></td>
         </tr>
       `).join("");
 
       document.getElementById("mainBody").innerHTML = state.draws.map((d, i) => `
         <tr>
-          <td><b>${d.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${d.time}</span></td>
-          <td><div class="balls">${d.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}</div></td>
-          <td><span class="ball-mo">${p2(d.mo)}</span></td>
-          <td><b>AED ${Number(d.amt || 50)}</b></td>
-          <td><input class="cell-in" style="width:86px;" value="${d.chanceId}" onchange="editDraw(${i}, 'chanceId', this.value)" /></td>
-          <td><input class="cell-in" style="width:168px;" value="${d.official}" onchange="editDraw(${i}, 'official', this.value)" /></td>
-          <td>
+          <td class="nowrap"><b>${d.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${d.time}</span></td>
+          <td class="nowrap"><div class="balls">${d.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}</div></td>
+          <td class="nowrap"><span class="ball-mo">${p2(d.mo)}</span></td>
+          <td class="nowrap"><b>AED ${Number(d.amt || 50)}</b></td>
+          <td class="nowrap"><input class="cell-in" style="width:86px;" value="${d.chanceId}" onchange="editDraw(${i}, 'chanceId', this.value)" /></td>
+          <td class="nowrap"><input class="cell-in" style="width:168px;" value="${d.official}" onchange="editDraw(${i}, 'official', this.value)" /></td>
+          <td class="nowrap">
             <select class="status-sel ${d.status === "Bought" ? "st-bought" : "st-sched"}" onchange="editDraw(${i}, 'status', this.value)">
               <option value="Bought" ${d.status === "Bought" ? "selected" : ""}>Bought ✓</option>
               <option value="Schedule" ${d.status === "Schedule" ? "selected" : ""}>Schedule</option>
             </select>
           </td>
-          <td><input class="cell-in" style="width:68px;" type="number" min="0" value="${d.win}" onchange="editWin(${i}, this.value)" /></td>
-          <td><input class="cell-in" style="width:215px;" value="${d.remark}" onchange="editDraw(${i}, 'remark', this.value)" /></td>
-          <td><button type="button" class="btn-del" onclick="confirmDeleteDraw(${i})">Delete</button></td>
+          <td class="nowrap"><input class="cell-in" style="width:66px;" type="number" min="0" value="${d.win}" onchange="editWin(${i}, this.value)" /></td>
+          <td><textarea class="remark-box" onchange="editDraw(${i}, 'remark', this.value)">${d.remark}</textarea></td>
+          <td class="nowrap"><button type="button" class="btn-del" onclick="confirmDeleteDraw(${i})">Delete</button></td>
         </tr>
       `).join("");
 
-      document.getElementById("pastBody").innerHTML = state.pastWins.map(w => `
+      document.getElementById("pastBody").innerHTML = state.pastWins.map((w, i) => `
         <tr>
-          <td><b>${w.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${w.time}</span></td>
-          <td>
+          <td class="nowrap"><b>${w.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${w.time}</span></td>
+          <td class="nowrap">
             <div class="balls">
               ${w.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}
               <span class="ball-mo">${p2(w.mo)}</span>
-              <span style="margin-left:6px;font-weight:700;color:#0f172a;">(${w.days.map(p2).join("-")} + M:${p2(w.mo)})</span>
+              <span style="margin-left:6px;font-size:11px;font-weight:700;color:#0f172a;">(${w.days.map(p2).join("-")} + M:${p2(w.mo)})</span>
             </div>
           </td>
-          <td style="font-weight:600;color:#334155;">${w.remark}</td>
+          <td class="past-remark">${w.remark}</td>
+          <td class="nowrap"><button type="button" class="btn-del" onclick="deletePastWin(${i})">Delete</button></td>
         </tr>
       `).join("");
     }
@@ -469,10 +527,31 @@
       document.getElementById(id).classList.toggle("open");
     }
 
+    function toggleLogPanel() {
+      const panel = document.getElementById("excelLogPanel");
+      const btn = document.getElementById("logToggleBtn");
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "Hide Log" : "Log ✎";
+    }
+
+    function hideLogPanel() {
+      document.getElementById("excelLogPanel").classList.remove("open");
+      document.getElementById("logToggleBtn").textContent = "Log ✎";
+    }
+
     function addExcelLogRow() {
-      state.logs.push({ date: "13 Dec 2026", member: "Dinesh", amt: 0, note: "Extra / Adjustment", status: "Logged" });
+      state.logs.push({ date: "2026-12-13", member: "Dinesh", amt: 100, note: "Pool Contribution", status: "Paid" });
       persist();
       showMsg("Added Excel log row.");
+    }
+
+    function deleteLogRow(i) {
+      const row = state.logs[i];
+      if (!row) return;
+      if (!window.confirm(`Delete log entry: ${row.member} - AED ${row.amt} (${row.date})?`)) return;
+      state.logs.splice(i, 1);
+      persist();
+      showMsg("Log row deleted.");
     }
 
     function editLog(i, k, v) {
@@ -491,18 +570,30 @@
       const amt = Math.max(0, Number(v || 0));
       state.draws[i].win = amt;
       persist();
-      if (amt > 0) burstCoins();
-      showMsg(amt > 0 ? `🎉 AED ${amt} win saved!` : "Winnings updated.");
+      if (amt > 0) {
+        burstCoins(32);
+        showMsg(`🎉 AED ${amt} prize win! Gold coin shower activated!`);
+      } else {
+        showMsg("Winnings updated.");
+      }
     }
 
     function confirmDeleteDraw(i) {
       const target = state.draws[i];
       if (!target) return;
-      const ok = window.confirm(`Confirm delete draw: ${target.date} (${target.days.map(p2).join(",")} + M:${p2(target.mo)})?`);
-      if (!ok) return;
+      if (!window.confirm(`Confirm delete draw: ${target.date}?`)) return;
       state.draws.splice(i, 1);
       persist();
       showMsg(`Deleted ${target.date}`);
+    }
+
+    function deletePastWin(i) {
+      const target = state.pastWins[i];
+      if (!target) return;
+      if (!window.confirm(`Delete past record: ${target.date}?`)) return;
+      state.pastWins.splice(i, 1);
+      persist();
+      showMsg("Past record deleted.");
     }
 
     function createDrawRow() {
@@ -510,7 +601,7 @@
       const days = document.getElementById("ndDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
       const mo = parseInt(document.getElementById("ndMo").value, 10) || 4;
       const amt = Math.max(0, Number(document.getElementById("ndAmt").value || 50));
-      const remark = document.getElementById("ndRemark").value.trim() || "Thirukanitham & Numerology custom pick";
+      const remark = document.getElementById("ndRemark").value.trim() || "Selected from Saturday numerology & hot draw balance.";
       state.draws.push({
         date,
         time: "11:30 AM – 12:30 PM",
@@ -532,7 +623,7 @@
       const date = document.getElementById("pwDate").value.trim() || "Sat, 19 Dec 2026";
       const days = document.getElementById("pwDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
       const mo = parseInt(document.getElementById("pwMo").value, 10) || 8;
-      const remark = document.getElementById("pwNote").value.trim() || "Numerology & Draw comparison entry";
+      const remark = document.getElementById("pwNote").value.trim() || "Added official result for pattern tracking.";
       state.pastWins.unshift({
         date,
         time: "9:30 PM UAE",
@@ -553,15 +644,15 @@
       showMsg("Reset complete.");
     }
 
-    function burstCoins() {
-      for (let i = 0; i < 16; i++) {
+    function burstCoins(count = 24) {
+      for (let i = 0; i < count; i++) {
         const el = document.createElement("div");
         el.className = "coin-particle";
-        el.textContent = "🪙";
+        el.textContent = i % 3 === 0 ? "✨" : "🪙";
         el.style.left = Math.random() * 94 + "vw";
-        el.style.animationDelay = (Math.random() * 0.4) + "s";
+        el.style.animationDelay = (Math.random() * 0.55) + "s";
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2200);
+        setTimeout(() => el.remove(), 2400);
       }
     }
 
@@ -580,7 +671,7 @@
 
     function exportReport() {
       const rows = [
-        ["Draw Date", "Lucky Days", "Month", "Amount (AED)", "Status", "Win (AED)", "Official Number", "Basis Remark"],
+        ["Draw Date", "Lucky Days", "Month", "Amount (AED)", "Status", "Win (AED)", "Official Number", "Why Chosen"],
         ...state.draws.map(d => [
           d.date,
           d.days.map(p2).join(" "),
@@ -605,59 +696,107 @@
       showMsg("Exported report: dinesh-shanker-lottery-report.csv");
     }
 
-    function buildWhatsAppText() {
+    function exportWhatsAppImage() {
       const dSum = state.logs.filter(x => x.member === "Dinesh").reduce((s, x) => s + Number(x.amt || 0), 0);
       const sSum = state.logs.filter(x => x.member === "Shanker").reduce((s, x) => s + Number(x.amt || 0), 0);
-      const winTotal = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
-      const lines = [
-        `Dinesh & Shanker — UAE Lottery (50/50)`,
-        `Updated: ${state.updated}`,
-        `Pool: AED ${dSum + sSum} (Dinesh AED ${dSum} / Shanker AED ${sSum}) | Win: AED ${winTotal}`,
-        `Buy Window: Sat 11:30 AM – 12:30 PM GST`,
-        ...state.draws.map(d => `• ${d.date} (${d.status}, AED ${d.amt}): ${d.days.map(p2).join("-")} + M:${p2(d.mo)} | ${d.remark}`)
-      ];
-      return lines.join("\n");
-    }
+      const pool = dSum + sSum;
+      const spent = state.draws.filter(d => d.status === "Bought").reduce((s, d) => s + Number(d.amt || 50), 0);
+      const bal = pool - spent;
+      const win = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
 
-    function showWhatsAppSummary() {
-      const dSum = state.logs.filter(x => x.member === "Dinesh").reduce((s, x) => s + Number(x.amt || 0), 0);
-      const sSum = state.logs.filter(x => x.member === "Shanker").reduce((s, x) => s + Number(x.amt || 0), 0);
-      const winTotal = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
+      const c = document.createElement("canvas");
+      const rowH = 54;
+      c.width = 900;
+      c.height = 175 + state.draws.length * rowH + 36;
+      const ctx = c.getContext("2d");
 
-      document.getElementById("waCardContent").innerHTML = `
-        <div class="wa-summary-line">Pool: AED ${dSum + sSum} (Dinesh AED ${dSum} • Shanker AED ${sSum}) | Winnings: AED ${winTotal}</div>
-        ${state.draws.map(d => `
-          <div class="wa-row-item">
-            <div>
-              <b>${d.date}</b> · <span>${d.status}</span> · <b>AED ${d.amt}</b><br />
-              <span style="font-size:11px;color:#475569;">${d.remark}</span>
-            </div>
-            <div class="balls">
-              ${d.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}
-              <span class="ball-mo">${p2(d.mo)}</span>
-            </div>
-          </div>
-        `).join("")}
-      `;
-      document.getElementById("waCardBox").classList.add("open");
-      showMsg("WhatsApp summary ready!");
-    }
+      ctx.fillStyle = "#fefce8";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.fillRect(16, 16, c.width - 32, c.height - 32);
+      ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
 
-    async function copyWhatsAppText() {
-      const txt = buildWhatsAppText();
-      try {
-        await navigator.clipboard.writeText(txt);
-        showMsg("WhatsApp summary copied!");
-      } catch (_) {
-        prompt("Copy WhatsApp summary:", txt);
-      }
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px Arial, sans-serif";
+      ctx.fillText("Dinesh & Shanker — UAE Lottery (50/50 Essence)", 36, 54);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 14px Arial, sans-serif";
+      ctx.fillText(`Updated: ${state.updated}   |   Buy Window: Sat 11:30 AM – 12:30 PM GST`, 36, 80);
+
+      ctx.fillStyle = "#047857";
+      ctx.font = "bold 15px Arial, sans-serif";
+      ctx.fillText(`Pool: AED ${pool} (Dinesh ${dSum} + Shanker ${sSum})   |   Spent: AED ${spent}   |   Balance: AED ${bal}   |   Win: AED ${win}`, 36, 108);
+
+      let y = 132;
+      state.draws.forEach(d => {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(36, y, c.width - 72, rowH - 8);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(36, y, c.width - 72, rowH - 8);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 14px Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${d.date}  (${d.status} • AED ${d.amt})`, 50, y + 28);
+
+        d.days.forEach((n, idx) => {
+          ctx.beginPath();
+          ctx.arc(410 + idx * 36, y + 23, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#e68a1e";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p2(n), 410 + idx * 36, y + 27);
+        });
+
+        ctx.beginPath();
+        ctx.arc(638, y + 23, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "#6d28d9";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(p2(d.mo), 638, y + 27);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 13px Arial, sans-serif";
+        ctx.fillText(d.chanceId && d.chanceId !== "PENDING" ? `ID: ${d.chanceId}` : "Scheduled", c.width - 50, y + 28);
+
+        y += rowH;
+      });
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1d4ed8";
+      ctx.font = "bold 13px Arial, sans-serif";
+      ctx.fillText("Live Dashboard: " + LIVE_URL, 36, c.height - 26);
+
+      c.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "shanker-lottery-essence.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showMsg("WhatsApp Essence Image exported!");
+      }, "image/png");
     }
 
     function showMsg(m) {
       document.getElementById("toastMsg").textContent = m;
     }
 
-    render();
+    window.addEventListener("DOMContentLoaded", () => {
+      render();
+      const hasWin = state.draws.some(d => Number(d.win || 0) > 0);
+      if (hasWin) burstCoins(28);
+    });
   </script>
 </body>
 </html>
