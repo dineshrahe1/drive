@@ -17,17 +17,59 @@
     .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .hero-card {
+      position: relative;
       background: #ffffff;
       border: 2px solid #facc15;
       border-radius: 14px;
       padding: 10px 12px;
+      overflow: hidden;
     }
-    .hero-top { display: flex; gap: 10px; align-items: center; }
-    .brand-mark {
-      width: 56px; height: 56px; flex-shrink: 0;
-      border-radius: 12px; background: #fafaf9; border: 1.5px solid #fde68a;
-      display: flex; align-items: center; justify-content: center;
+    .hero-main { position: relative; z-index: 1; padding-right: 112px; }
+    @media (max-width: 560px) { .hero-main { padding-right: 0; } }
+
+    .lottery-punch {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      border: 3px dashed #d97706;
+      background: radial-gradient(circle, #fffbeb 55%, #fef3c7 100%);
+      color: #92400e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: rotate(-10deg);
+      box-shadow: inset 0 0 0 2px #fde68a, 0 2px 6px rgba(180, 83, 9, 0.14);
+      pointer-events: none;
+      z-index: 2;
+      padding: 6px;
     }
+    @media (max-width: 560px) {
+      .lottery-punch {
+        position: static;
+        transform: rotate(-4deg);
+        margin: 8px 0 4px auto;
+        width: 92px;
+        height: 92px;
+      }
+    }
+    .punch-top { font-size: 8.5px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; color: #b45309; }
+    .punch-mid {
+      margin: 3px 0;
+      padding: 2px 6px;
+      border-top: 1.5px solid #d97706;
+      border-bottom: 1.5px solid #d97706;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #78350f;
+      line-height: 1.15;
+    }
+    .punch-bot { font-size: 8px; font-weight: 800; letter-spacing: 0.5px; color: #b45309; }
+
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
     .top-pill {
       background: #fef9c3; border: 1px solid #fde047; color: #854d0e;
@@ -152,47 +194,56 @@
     .st-sched { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
     .toast { text-align: center; font-size: 11.5px; font-weight: 700; color: #047857; min-height: 14px; }
 
-    .coin-particle {
-      position: fixed; top: -28px; font-size: 22px; pointer-events: none; z-index: 9999;
-      animation: fall 1.85s linear forwards;
+    .gold-coin {
+      position: fixed;
+      top: -30px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #facc15 45%, #d97706 100%);
+      border: 2px solid #b45309;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35);
+      pointer-events: none;
+      z-index: 9999;
+      animation: goldFall 1.9s linear forwards;
     }
-    @keyframes fall { to { transform: translateY(108vh) rotate(420deg); opacity: 0.15; } }
+    @keyframes goldFall {
+      to {
+        transform: translateY(108vh) rotate(440deg);
+        opacity: 0.15;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="hero-card">
-      <div class="hero-top">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
-            <line x1="24" y1="4" x2="24" y2="44" stroke="#0f172a" stroke-width="2.2" />
-            <polygon points="20,6 10,24 20,42" stroke="#0f172a" stroke-width="2.2" fill="none" />
-            <polygon points="28,6 38,24 28,42" stroke="#0f172a" stroke-width="2.2" fill="none" />
-            <polygon points="18,16 14,24 18,32" fill="#d97706" />
-            <polygon points="30,16 34,24 30,32" fill="#d97706" />
-          </svg>
-        </div>
-        <div>
-          <div class="badge-row">
-            <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
-            <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:28 AM UAE</span></span>
-          </div>
-          <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
-          <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
-          <div class="phones">
-            <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
-            <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
-          </div>
-        </div>
+      <div class="lottery-punch" aria-hidden="true">
+        <span class="punch-top">UAE LOTTERY</span>
+        <span class="punch-mid">50/50<br />POOL</span>
+        <span class="punch-bot">LUCKY DAY</span>
       </div>
 
-      <div class="btn-row">
-        <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
-        <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
-        <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
-        <button type="button" class="btn btn-coins" onclick="burstCoins(26)">🪙 Gold Coins</button>
-        <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
-        <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
+      <div class="hero-main">
+        <div class="badge-row">
+          <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
+          <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:51 AM UAE</span></span>
+        </div>
+        <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
+        <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
+        <div class="phones">
+          <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
+          <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
+          <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
+          <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
+          <button type="button" class="btn btn-coins" onclick="burstCoins(28)">🪙 Gold Coins</button>
+          <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
+          <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
+        </div>
       </div>
 
       <div id="excelLogPanel" class="excel-panel">
@@ -342,10 +393,10 @@
 
   <script>
     const LIVE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
-    const STORAGE_KEY = "dinesh_shanker_v10";
+    const STORAGE_KEY = "dinesh_shanker_v11";
 
     const initialState = {
-      updated: "Sun, Dec 13, 2026 • 07:28 AM UAE",
+      updated: "Sun, Dec 13, 2026 • 07:51 AM UAE",
       logs: [
         { date: "2026-12-12", member: "Dinesh", amt: 100, note: "50/50 Pool Share", status: "Paid" },
         { date: "2026-12-12", member: "Shanker", amt: 100, note: "50/50 Pool Share", status: "Paid" }
@@ -571,7 +622,7 @@
       state.draws[i].win = amt;
       persist();
       if (amt > 0) {
-        burstCoins(32);
+        burstCoins(34);
         showMsg(`🎉 AED ${amt} prize win! Gold coin shower activated!`);
       } else {
         showMsg("Winnings updated.");
@@ -644,15 +695,14 @@
       showMsg("Reset complete.");
     }
 
-    function burstCoins(count = 24) {
+    function burstCoins(count = 28) {
       for (let i = 0; i < count; i++) {
-        const el = document.createElement("div");
-        el.className = "coin-particle";
-        el.textContent = i % 3 === 0 ? "✨" : "🪙";
-        el.style.left = Math.random() * 94 + "vw";
-        el.style.animationDelay = (Math.random() * 0.55) + "s";
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2400);
+        const coin = document.createElement("div");
+        coin.className = "gold-coin";
+        coin.style.left = Math.random() * 94 + "vw";
+        coin.style.animationDelay = (Math.random() * 0.55) + "s";
+        document.body.appendChild(coin);
+        setTimeout(() => coin.remove(), 2500);
       }
     }
 
@@ -794,8 +844,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       render();
-      const hasWin = state.draws.some(d => Number(d.win || 0) > 0);
-      if (hasWin) burstCoins(28);
+      burstCoins(30);
     });
   </script>
 </body>
