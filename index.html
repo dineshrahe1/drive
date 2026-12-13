@@ -9,14 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    /* Lock viewport height with zero bottom gap */
+    /* Lock full viewport height with zero bottom gap */
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     html,body{height:100dvh;width:100vw;overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#0f172a}
 
-    /* Full-bleed map canvas */
+    /* Full-bleed map layer with touch pan/pinch support */
     #map{position:fixed;inset:-20%;width:140%;height:140%;z-index:1;transform-origin:center center;transition:transform .14s ease-out;touch-action:pan-x pan-y pinch-zoom}
 
-    /* Top search & quick presets */
+    /* Top search & quick preset options */
     .top-box{position:fixed;top:calc(env(safe-area-inset-top,10px) + 6px);left:12px;right:12px;z-index:1160}
     body.route-locked .top-box{display:none}
     .search-card{background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-radius:18px;padding:9px 13px;box-shadow:0 10px 26px rgba(15,23,42,.18);border:1px solid #e2e8f0}
@@ -26,7 +26,7 @@
     .pill-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px}
     .pill{background:rgba(255,255,255,.96);border:1px solid #e2e8f0;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.1);font-family:inherit}
 
-    /* Search suggestions */
+    /* Search suggestions list */
     .sug{background:#fff;border:1px solid #e2e8f0;border-radius:14px;max-height:140px;overflow-y:auto;display:none;margin-top:6px;box-shadow:0 10px 24px rgba(15,23,42,.18)}
     .sug.open{display:block}
     .sugi{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;font-weight:700}
@@ -37,7 +37,7 @@
     .turn-main{display:flex;align-items:center;gap:12px}
     .and-then{font-size:12px;color:#93c5fd;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    /* Side buttons */
+    /* Side floating action buttons */
     .fab{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.97);color:#0f172a;border:1px solid #e2e8f0;font-size:17px;font-weight:800;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;font-family:inherit}
     .fab.on{background:#16a34a;color:#fff;border-color:#15803d}
     .fab.blue{background:#0284c7;color:#fff;border-color:#0369a1}
@@ -45,23 +45,23 @@
     .side-r{position:fixed;top:166px;right:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
     body.route-locked .side-l,body.route-locked .side-r{top:104px}
 
-    /* Alert HUD */
+    /* Alert HUD banner */
     .hud{position:fixed;top:156px;left:64px;right:64px;z-index:1260;background:#0f172a;color:#fff;padding:9px 12px;border-radius:14px;font-size:13px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
     .hud.warn{background:#dc2626;display:block}
     .hud.info{display:block}
 
-    /* Speedometer, clickable speed limit ring, and status tag cleanly above sheet */
-    .sp-wrap{position:fixed;left:12px;bottom:222px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .2s ease}
+    /* Speedometer, clickable manual speed limit badge & status pill */
+    .sp-wrap{position:fixed;left:12px;bottom:238px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .2s ease}
     .spd-pill{width:62px;height:74px;border-radius:31px;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,23,42,.35);border:3px solid #38bdf8}
     .spd-pill.warn{background:#b45309;border-color:#fbbf24}
     .spd-pill.over{background:#b91c1c;border-color:#fca5a5}
     .lim-badge{width:44px;height:44px;border-radius:50%;background:#fff;color:#0f172a;border:4px solid #ef4444;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-8px;margin-top:-2px;box-shadow:0 6px 14px rgba(0,0,0,.28);cursor:pointer;font-family:inherit}
-    .lim-sub{position:fixed;left:12px;bottom:195px;z-index:1120;background:rgba(15,23,42,.92);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;transition:bottom .2s ease}
-    .haz-btn{position:fixed;right:12px;bottom:222px;z-index:1120;width:52px;height:52px;border-radius:16px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:bottom .2s ease}
+    .lim-sub{position:fixed;left:12px;bottom:212px;z-index:1120;background:rgba(15,23,42,.92);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;transition:bottom .2s ease}
+    .haz-btn{position:fixed;right:12px;bottom:238px;z-index:1120;width:52px;height:52px;border-radius:16px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:bottom .2s ease}
     body.route-locked .sp-wrap,body.route-locked .haz-btn{bottom:112px}
     body.route-locked .lim-sub{bottom:86px}
 
-    /* Quick manual road speed limit popup */
+    /* Quick manual road speed limit selector */
     .quick-lim-pop{position:fixed;left:12px;bottom:298px;z-index:1280;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:16px;padding:10px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.45);width:236px}
     .quick-lim-pop.open{display:block}
     body.route-locked .quick-lim-pop{bottom:172px}
@@ -69,20 +69,23 @@
     .ql-btn{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:9px;padding:7px 4px;font-size:12.5px;font-weight:800;font-family:inherit}
     .ql-btn.active{background:#0284c7;border-color:#38bdf8}
 
-    /* Compact bottom sheet with zero empty bottom gap */
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:184px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -8px 24px rgba(15,23,42,.16);z-index:1150;padding:7px 14px calc(env(safe-area-inset-bottom,0px) + 6px);overflow:hidden}
+    /* Bottom sheet: shows route/options in preview; hides preview options once route is selected/locked */
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:202px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -8px 24px rgba(15,23,42,.16);z-index:1150;padding:7px 14px calc(env(safe-area-inset-bottom,0px) + 6px);overflow:hidden}
     body.route-locked .sheet{height:102px}
+    body.route-locked .preview-panel{display:none}
+    body.route-locked .trip-panel{display:block}
     .grab{width:38px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 6px}
     .opt-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
     .opt-card.sel{background:#eff6ff;border-color:#0284c7}
-    .cta-row{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:8px}
-    .btn-sec{background:#f1f5f9;color:#0f172a;border:none;border-radius:999px;padding:10px;font-size:14.5px;font-weight:800;font-family:inherit}
-    .btn-go{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:10px;font-size:15.5px;font-weight:900;box-shadow:0 4px 12px rgba(2,132,199,.3);font-family:inherit}
+    .ext-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+    .btn-gmap{background:#0f172a;color:#fff;border:none;border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;font-family:inherit}
+    .btn-amap{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;font-family:inherit}
+    .cta-row{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:7px}
+    .btn-sec{background:#f1f5f9;color:#0f172a;border:none;border-radius:999px;padding:9px;font-size:14px;font-weight:800;font-family:inherit}
+    .btn-go{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:9px;font-size:15px;font-weight:900;box-shadow:0 4px 12px rgba(2,132,199,.3);font-family:inherit}
 
-    /* Compact active trip panel */
+    /* Compact active trip strip */
     .trip-panel{display:none}
-    body.route-locked .preview-panel{display:none}
-    body.route-locked .trip-panel{display:block}
     .stats-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
     .st-val{font-size:22px;font-weight:900;color:#0f172a;line-height:1.05}
     .st-lbl{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
@@ -105,7 +108,7 @@
 <body>
   <div id="map"></div>
 
-  <!-- Turn-by-turn navigation header -->
+  <!-- Turn-by-turn navigation banner (shown once route is locked / started) -->
   <div class="nav-hdr">
     <div class="turn-main">
       <div style="font-size:28px;font-weight:900" id="turnArrow">↱</div>
@@ -117,7 +120,7 @@
     <div class="and-then" id="andThenLine">and then follow highlighted route</div>
   </div>
 
-  <!-- Top search & quick presets -->
+  <!-- Top search bar & quick destination / Salik options -->
   <div class="top-box">
     <div class="search-card">
       <div class="s-row">
@@ -142,7 +145,7 @@
     </div>
   </div>
 
-  <!-- Left & right controls -->
+  <!-- Left & right floating controls -->
   <div class="side-l">
     <button class="fab" onclick="toggleMenu()" title="Settings">☰</button>
     <button class="fab" id="rotBtn" onclick="resetRot()" title="Reset North 0°">🧭</button>
@@ -155,7 +158,7 @@
 
   <div class="hud" id="hud"></div>
 
-  <!-- Quick manual road speed limit popup -->
+  <!-- Manual road speed limit selector popup -->
   <div class="quick-lim-pop" id="quickLimPop">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <span style="font-size:12px;font-weight:800;color:#38bdf8">Manual Road Speed Limit</span>
@@ -177,7 +180,7 @@
     </div>
   </div>
 
-  <!-- Speedometer & speed limit ring -->
+  <!-- Speedometer & clickable speed limit ring -->
   <div class="sp-wrap">
     <div class="spd-pill" id="spdPill">
       <div style="font-size:24px;font-weight:900;line-height:1" id="spdN">0</div>
@@ -289,11 +292,15 @@
     </div>
   </div>
 
-  <!-- Bottom sheet (single clean route bar in preview; compact live stats once locked) -->
+  <!-- Bottom sheet: shows route/options before selection; hides below options once route is selected -->
   <div class="sheet">
     <div class="grab"></div>
     <div class="preview-panel">
       <div id="routeOpts"></div>
+      <div class="ext-row">
+        <button class="btn-gmap" onclick="openOriginalMaps('google')">🗺️ Google Maps</button>
+        <button class="btn-amap" onclick="openOriginalMaps('apple')">🧭 Apple Maps</button>
+      </div>
       <div class="cta-row">
         <button class="btn-sec" onclick="shiftTime()">Leave later</button>
         <button class="btn-go" onclick="lockAndStartRoute()">Go now</button>
@@ -323,16 +330,16 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const APP_URL = "https://dineshrahe1.github.io/drive/";
-    const STORE_KEY = "uae_smart_drive_pro_v3";
+    const STORE_KEY = "uae_smart_drive_pro_v5";
     const OVER_LIMIT_COOLDOWN_MS = 7 * 60 * 1000;
 
-    // Strip Arabic script characters so UI text and road labels stay English
+    // Strip Arabic script characters so UI labels and route names remain English
     const stripEn = s => (s || "")
       .replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g, "")
       .replace(/\s+,/g, ",")
       .replace(/,\s*,+/g, ",")
       .replace(/^,\s*|,\s*$/g, "")
-      .trim() || "Highway / Main Road";
+      .trim() || "Sheikh Zayed Rd / E11";
 
     const PRESETS = {
       home: { n: "Home - Muwaileh Commercial, Sharjah", sub: "Sharjah, UAE", c: [25.3025, 55.4485] },
@@ -388,7 +395,17 @@
       document.body.classList.toggle("menu-open", drw.classList.contains("open"));
     };
 
-    /* Keep screen awake during driving */
+    /* Open native Google Maps or Apple Maps with current GPS & destination */
+    function openOriginalMaps(provider) {
+      const target = destC || PRESETS.home.c;
+      const qDest = encodeURIComponent((tI.value && tI.value.trim()) ? tI.value.trim() : `${target[0]},${target[1]}`);
+      const url = provider === "apple"
+        ? `https://maps.apple.com/?saddr=${cur[0]},${cur[1]}&daddr=${target[0]},${target[1]}&dirflg=d`
+        : `https://www.google.com/maps/dir/?api=1&origin=${cur[0]},${cur[1]}&destination=${target[0]},${target[1]}&destination_place_query=${qDest}&travelmode=driving`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    /* Screen Wake Lock helper */
     async function keepScreenAwake() {
       try {
         if ("wakeLock" in navigator && navigator.wakeLock.request) {
@@ -407,7 +424,7 @@
     }
     function forceWake() { ensureAudio(); keepScreenAwake(); showHud("🔆 Screen Wake Lock ON"); }
 
-    /* Audio synthesis for siren & voice alerts */
+    /* Audio siren & voice helper */
     function ensureAudio() {
       keepScreenAwake();
       try {
@@ -469,7 +486,7 @@
       setTimeout(() => speak("Over speed limit! Reduce speed immediately", true), 1300);
     }
 
-    /* Stable road speed limit logic */
+    /* Stable road limit & 7-minute over-limit voice logic */
     function isAbuDhabi(lat, lng) { return lat < 24.85 && lng < 54.95; }
     function resolveStableRoadLimit(spd) {
       if (st.roadLim !== "auto") return +st.roadLim;
@@ -530,7 +547,6 @@
     function setCustomSiren(v) { st.sirenAt = Math.max(30, +v || 98); save(); syncLimitUI(); }
     function stepSiren(d) { setCustomSiren((+st.sirenAt || 98) + d); }
 
-    /* Map tiles: clean English-labeled street tiles in street mode, Esri imagery in satellite mode */
     function setTiles() {
       if (tileL) map.removeLayer(tileL);
       const url = st.sat
@@ -543,7 +559,7 @@
       }).addTo(map);
       satBtn.classList.toggle("blue", st.sat);
     }
-    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "English Street HD"); }
+    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "Street Map HD"); }
     function applyRot() {
       document.getElementById("map").style.transform = `rotate(${st.rotDeg}deg)`;
       rotBtn.textContent = Math.round(st.rotDeg) === 0 ? "🧭" : "0°";
@@ -556,7 +572,6 @@
       return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
     };
 
-    /* Snap current position onto nearest point of active route so polyline never cuts across blocks */
     function snapToRoute(pts) {
       if (!pts || pts.length < 2) return pts || [];
       let bestIdx = 0, bestD = 1e9;
@@ -591,7 +606,6 @@
       if (doZoom && line.length >= 2) zoomRoute(line);
     }
 
-    /* Route & fuel/Salik stats */
     function calcMins(km, raw) {
       if (km <= 1.6) return Math.max(2, Math.min(3, Math.round(km * 1.5) || 2));
       return Math.max(2, raw);
@@ -633,11 +647,11 @@
       const fAed = (fL * st.fuelPrice).toFixed(2);
       routeOpts.innerHTML = `<div class="opt-card sel" onclick="selectRouteCard(${selOpt})">
         <div>
-          <div style="font-size:18.5px;font-weight:900">${o.mins} min</div>
-          <div style="font-size:12.5px;font-weight:700;color:#334155">${o.via}</div>
-          <div style="font-size:11.5px;color:#475569">${o.note} • Fuel ${fL}L (AED ${fAed})</div>
+          <div style="font-size:18px;font-weight:900">${o.mins} min</div>
+          <div style="font-size:12px;font-weight:700;color:#334155">${o.via}</div>
+          <div style="font-size:11px;color:#475569">${o.note} • Fuel ${fL}L (AED ${fAed})</div>
         </div>
-        <div style="font-size:14.5px;font-weight:800">${o.km} km</div>
+        <div style="font-size:14px;font-weight:800">${o.km} km</div>
       </div>`;
     }
 
@@ -674,7 +688,7 @@
       } catch (_) {}
       if (!routeList.length) {
         const km = Math.max(0.6, +(distM(cur[0], cur[1], destC[0], destC[1]) / 1000).toFixed(1));
-        routeList = [{ via: "Via Direct Road", mins: calcMins(km, Math.round(km * 1.5)), km, note: "Best route", pts: [cur, destC], steps: [] }];
+        routeList = [{ via: "Via Sheikh Zayed Rd / E11", mins: calcMins(km, Math.round(km * 1.5)), km, note: "Best route", pts: [cur, destC], steps: [] }];
       }
       selOpt = 0;
       const first = routeList[0];
@@ -705,6 +719,7 @@
       showHud("Saved current GPS as " + k.toUpperCase());
     }
 
+    /* Lock route & hide bottom preview options */
     function lockAndStartRoute(announce = true) {
       ensureAudio();
       keepScreenAwake();
@@ -734,7 +749,6 @@
       if (rCore) { map.removeLayer(rCore); rCore = null; }
     }
 
-    /* English-only place search */
     async function queryPlaces(q) {
       try {
         const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + " UAE")}&lat=${cur[0]}&lon=${cur[1]}&lang=en&limit=5`);
@@ -776,7 +790,6 @@
       r.start();
     }
 
-    /* Live GPS speed & alert monitoring */
     function checkZones(lat, lng) {
       let near = null, best = 1e9;
       ZONES.forEach(z => {
