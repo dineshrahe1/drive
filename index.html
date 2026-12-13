@@ -9,106 +9,112 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    /* Lock full viewport height with zero bottom gap */
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#0f172a}
+    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:#e2e8f0;color:#0f172a}
 
-    /* Full-bleed map layer with touch pan/pinch support */
-    #map{position:fixed;inset:-20%;width:140%;height:140%;z-index:1;transform-origin:center center;transition:transform .14s ease-out;touch-action:pan-x pan-y pinch-zoom}
+    /* Full-bleed map canvas */
+    #map{position:fixed;inset:-15%;width:130%;height:130%;z-index:1;transform-origin:center center;transition:transform .14s ease-out;touch-action:pan-x pan-y pinch-zoom}
 
-    /* Top search & quick preset options */
+    /* Top search & quick presets */
     .top-box{position:fixed;top:calc(env(safe-area-inset-top,10px) + 6px);left:12px;right:12px;z-index:1160}
     body.route-locked .top-box{display:none}
-    .search-card{background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-radius:18px;padding:9px 13px;box-shadow:0 10px 26px rgba(15,23,42,.18);border:1px solid #e2e8f0}
-    .s-row{display:flex;align-items:center;gap:10px;padding:3px 0}
-    .s-row + .s-row{border-top:1px solid #f1f5f9;margin-top:4px;padding-top:7px}
-    .s-row input{flex:1;border:none;outline:none;background:transparent;font-size:15px;font-weight:700;color:#0f172a;font-family:inherit}
-    .pill-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px}
-    .pill{background:rgba(255,255,255,.96);border:1px solid #e2e8f0;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.1);font-family:inherit}
+    .search-card{background:rgba(255,255,255,.98);backdrop-filter:blur(12px);border-radius:20px;padding:10px 14px;box-shadow:0 10px 26px rgba(15,23,42,.18);border:1.5px solid #cbd5e1}
+    .s-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+    .s-row + .s-row{border-top:1px solid #e2e8f0;margin-top:5px;padding-top:8px}
+    .s-row input{flex:1;border:none;outline:none;background:transparent;font-size:16px;font-weight:800;color:#0f172a;font-family:inherit}
+    .pill-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+    .pill{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.12);font-family:inherit}
 
-    /* Search suggestions list */
-    .sug{background:#fff;border:1px solid #e2e8f0;border-radius:14px;max-height:140px;overflow-y:auto;display:none;margin-top:6px;box-shadow:0 10px 24px rgba(15,23,42,.18)}
+    /* Search suggestions */
+    .sug{background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;max-height:156px;overflow-y:auto;display:none;margin-top:6px;box-shadow:0 12px 26px rgba(15,23,42,.2)}
     .sug.open{display:block}
-    .sugi{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:13.5px;font-weight:700}
+    .sugi{padding:11px 13px;border-bottom:1px solid #f1f5f9;font-size:14px;font-weight:800}
 
     /* Active navigation turn header */
     .nav-hdr{position:fixed;top:0;left:0;right:0;z-index:1220;background:#090d16;color:#fff;padding:calc(env(safe-area-inset-top,10px) + 6px) 14px 10px;display:none;box-shadow:0 10px 26px rgba(0,0,0,.45)}
     body.route-locked .nav-hdr{display:block}
     .turn-main{display:flex;align-items:center;gap:12px}
-    .and-then{font-size:12px;color:#93c5fd;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .and-then{font-size:12.5px;color:#93c5fd;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    /* Side floating action buttons */
-    .fab{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.97);color:#0f172a;border:1px solid #e2e8f0;font-size:17px;font-weight:800;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;font-family:inherit}
+    /* Side buttons */
+    .fab{width:46px;height:46px;border-radius:50%;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;font-size:18px;font-weight:800;box-shadow:0 6px 16px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;font-family:inherit}
     .fab.on{background:#16a34a;color:#fff;border-color:#15803d}
     .fab.blue{background:#0284c7;color:#fff;border-color:#0369a1}
-    .side-l{position:fixed;top:166px;left:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
-    .side-r{position:fixed;top:166px;right:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
-    body.route-locked .side-l,body.route-locked .side-r{top:104px}
+    .side-l{position:fixed;top:172px;left:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
+    .side-r{position:fixed;top:172px;right:12px;z-index:1120;display:flex;flex-direction:column;gap:8px}
+    body.route-locked .side-l,body.route-locked .side-r{top:106px}
 
-    /* Alert HUD banner */
-    .hud{position:fixed;top:156px;left:64px;right:64px;z-index:1260;background:#0f172a;color:#fff;padding:9px 12px;border-radius:14px;font-size:13px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+    /* Alert HUD */
+    .hud{position:fixed;top:162px;left:66px;right:66px;z-index:1260;background:#0f172a;color:#fff;padding:10px 13px;border-radius:15px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
     .hud.warn{background:#dc2626;display:block}
     .hud.info{display:block}
 
-    /* Speedometer, clickable manual speed limit badge & status pill */
-    .sp-wrap{position:fixed;left:12px;bottom:238px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .2s ease}
-    .spd-pill{width:62px;height:74px;border-radius:31px;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,23,42,.35);border:3px solid #38bdf8}
+    /* Speedometer & clickable manual speed limit */
+    .sp-wrap{position:fixed;left:12px;bottom:296px;z-index:1120;display:flex;align-items:flex-start;transition:bottom .2s ease}
+    .spd-pill{width:66px;height:78px;border-radius:33px;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,23,42,.35);border:3px solid #38bdf8}
     .spd-pill.warn{background:#b45309;border-color:#fbbf24}
     .spd-pill.over{background:#b91c1c;border-color:#fca5a5}
-    .lim-badge{width:44px;height:44px;border-radius:50%;background:#fff;color:#0f172a;border:4px solid #ef4444;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-8px;margin-top:-2px;box-shadow:0 6px 14px rgba(0,0,0,.28);cursor:pointer;font-family:inherit}
-    .lim-sub{position:fixed;left:12px;bottom:212px;z-index:1120;background:rgba(15,23,42,.92);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;transition:bottom .2s ease}
-    .haz-btn{position:fixed;right:12px;bottom:238px;z-index:1120;width:52px;height:52px;border-radius:16px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:bottom .2s ease}
-    body.route-locked .sp-wrap,body.route-locked .haz-btn{bottom:112px}
-    body.route-locked .lim-sub{bottom:86px}
+    .lim-badge{width:46px;height:46px;border-radius:50%;background:#fff;color:#0f172a;border:4px solid #ef4444;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-8px;margin-top:-2px;box-shadow:0 6px 14px rgba(0,0,0,.28);cursor:pointer;font-family:inherit}
+    .lim-sub{position:fixed;left:12px;bottom:268px;z-index:1120;background:rgba(15,23,42,.94);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;transition:bottom .2s ease}
+    .haz-btn{position:fixed;right:12px;bottom:296px;z-index:1120;width:54px;height:54px;border-radius:16px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:22px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:bottom .2s ease}
+    body.route-locked .sp-wrap,body.route-locked .haz-btn{bottom:116px}
+    body.route-locked .lim-sub{bottom:88px}
 
-    /* Quick manual road speed limit selector */
-    .quick-lim-pop{position:fixed;left:12px;bottom:298px;z-index:1280;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:16px;padding:10px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.45);width:236px}
+    /* Quick manual road speed limit popup */
+    .quick-lim-pop{position:fixed;left:12px;bottom:358px;z-index:1280;background:#ffffff;color:#0f172a;border:2px solid #cbd5e1;border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(15,23,42,.25);width:250px}
     .quick-lim-pop.open{display:block}
-    body.route-locked .quick-lim-pop{bottom:172px}
+    body.route-locked .quick-lim-pop{bottom:178px}
     .ql-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-    .ql-btn{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:9px;padding:7px 4px;font-size:12.5px;font-weight:800;font-family:inherit}
-    .ql-btn.active{background:#0284c7;border-color:#38bdf8}
+    .ql-btn{background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:900;font-family:inherit}
+    .ql-btn.active{background:#0284c7;color:#fff;border-color:#0369a1}
 
-    /* Bottom sheet: shows route/options in preview; hides preview options once route is selected/locked */
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:202px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -8px 24px rgba(15,23,42,.16);z-index:1150;padding:7px 14px calc(env(safe-area-inset-bottom,0px) + 6px);overflow:hidden}
-    body.route-locked .sheet{height:102px}
+    /* Bottom sheet: Morning style with all routes list + Fuel Saving / On-Time suggestion */
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:256px;background:#ffffff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -10px 28px rgba(15,23,42,.18);border-top:1.5px solid #cbd5e1;z-index:1150;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column}
+    body.route-locked .sheet{height:106px;overflow:hidden}
     body.route-locked .preview-panel{display:none}
     body.route-locked .trip-panel{display:block}
-    .grab{width:38px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 6px}
-    .opt-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
-    .opt-card.sel{background:#eff6ff;border-color:#0284c7}
-    .ext-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
-    .btn-gmap{background:#0f172a;color:#fff;border:none;border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;font-family:inherit}
-    .btn-amap{background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;font-family:inherit}
-    .cta-row{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:7px}
-    .btn-sec{background:#f1f5f9;color:#0f172a;border:none;border-radius:999px;padding:9px;font-size:14px;font-weight:800;font-family:inherit}
-    .btn-go{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:9px;font-size:15px;font-weight:900;box-shadow:0 4px 12px rgba(2,132,199,.3);font-family:inherit}
+    .grab{width:42px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 7px;flex-shrink:0}
+
+    .pick-tag{background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+
+    .route-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+    .rt-box{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:15px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+    .rt-box.sel{background:#eff6ff;border-color:#0284c7;border-width:2px}
+    .rt-time{font-size:19px;font-weight:900;color:#0f172a;line-height:1.1}
+    .rt-badge{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;margin-left:6px;background:#dcfce7;color:#166534}
+    .rt-via{font-size:13px;font-weight:800;color:#0f172a;margin-top:2px}
+    .rt-meta{font-size:11.5px;font-weight:700;color:#334155;margin-top:2px}
+    .rt-km{font-size:16px;font-weight:900;color:#0f172a;text-align:right;white-space:nowrap}
+
+    .cta-row{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:8px;flex-shrink:0}
+    .btn-sec{background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:10px;font-size:15px;font-weight:800;font-family:inherit}
+    .btn-go{background:#0284c7;color:#fff;border:none;border-radius:999px;padding:10px;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(2,132,199,.32);font-family:inherit}
 
     /* Compact active trip strip */
     .trip-panel{display:none}
     .stats-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .st-val{font-size:22px;font-weight:900;color:#0f172a;line-height:1.05}
-    .st-lbl{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:2px}
-    .plan-line{font-size:10.5px;font-weight:700;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;padding-top:4px;border-top:1px solid #f1f5f9}
-    .stop-btn{background:#ef4444;color:#fff;border:none;border-radius:13px;padding:8px 13px;font-size:13px;font-weight:800;font-family:inherit}
+    .st-val{font-size:23px;font-weight:900;color:#0f172a;line-height:1.05}
+    .st-lbl{font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-top:2px}
+    .plan-line{font-size:11px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;padding-top:4px;border-top:1px solid #e2e8f0}
+    .stop-btn{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:800;font-family:inherit}
 
-    /* Settings drawer */
-    .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:10px;overflow-y:auto;background:#0f172a;color:#f8fafc;border-radius:22px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+    /* WHITE BACKGROUND Settings Drawer with large boxes & readable text */
+    .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:10px;overflow-y:auto;background:#ffffff;color:#0f172a;border:2px solid #cbd5e1;border-radius:24px;padding:16px;z-index:1300;display:none;box-shadow:0 18px 42px rgba(15,23,42,.35)}
     .drw.open{display:block}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn,body.menu-open .quick-lim-pop{display:none}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:10px}
-    .card h4{font-size:12px;color:#38bdf8;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;font-weight:800}
-    .mr{display:flex;gap:6px;margin-bottom:8px;align-items:center}
-    .mi,.ms{flex:1;min-width:0;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:9px;padding:9px 8px;font-size:14px;font-weight:700;font-family:inherit}
-    .mb{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:800;white-space:nowrap;font-family:inherit}
-    .mb.g{background:#16a34a}.mb.r{background:#dc2626}.mb.w{background:#fff;color:#0f172a}.mb.y{background:#d97706}.mb.s{background:#334155}
-    .al-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;font-weight:700}
+    .card{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:14px;margin-bottom:12px}
+    .card h4{font-size:13px;color:#0369a1;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;font-weight:900}
+    .mr{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+    .mi,.ms{flex:1;min-width:0;background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;border-radius:11px;padding:10px 10px;font-size:15px;font-weight:800;font-family:inherit}
+    .mb{background:#0284c7;color:#fff;border:none;border-radius:12px;padding:10px 13px;font-size:14px;font-weight:800;white-space:nowrap;font-family:inherit}
+    .mb.g{background:#16a34a}.mb.r{background:#dc2626}.mb.w{background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8}.mb.y{background:#d97706}.mb.s{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
+    .al-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;font-weight:800}
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- Turn-by-turn navigation banner (shown once route is locked / started) -->
+  <!-- Turn-by-turn header when route is locked -->
   <div class="nav-hdr">
     <div class="turn-main">
       <div style="font-size:28px;font-weight:900" id="turnArrow">↱</div>
@@ -120,24 +126,24 @@
     <div class="and-then" id="andThenLine">and then follow highlighted route</div>
   </div>
 
-  <!-- Top search bar & quick destination / Salik options -->
+  <!-- Top search & quick presets -->
   <div class="top-box">
     <div class="search-card">
       <div class="s-row">
-        <span style="color:#0284c7;font-weight:900">◎</span>
+        <span style="color:#0284c7;font-weight:900;font-size:17px">◎</span>
         <input id="fromI" value="Your current GPS location" readonly />
-        <button class="fab" style="width:34px;height:34px;font-size:16px;box-shadow:none;background:#f1f5f9" onclick="toggleMenu()">☰</button>
+        <button class="fab" style="width:36px;height:36px;font-size:17px;box-shadow:none;background:#f1f5f9" onclick="toggleMenu()">☰</button>
       </div>
       <div class="s-row">
-        <span style="color:#ef4444;font-weight:900">○</span>
+        <span style="color:#ef4444;font-weight:900;font-size:17px">○</span>
         <input id="tI" placeholder="Search destination (e.g. Dubai Mall, JLT)" oninput="typeSearch()" onkeydown="if(event.key==='Enter')findP()" />
-        <button class="fab" style="width:34px;height:34px;font-size:16px;box-shadow:none;background:#f1f5f9" onclick="voiceSearch()">🎙️</button>
+        <button class="fab" style="width:36px;height:36px;font-size:17px;box-shadow:none;background:#f1f5f9" onclick="voiceSearch()">🎙️</button>
       </div>
     </div>
     <div class="sug" id="sugBox"></div>
     <div class="pill-bar">
       <button class="pill" onclick="toggleSalik()">Salik: <span id="salikTxt">0</span> ⌄</button>
-      <div style="display:flex;gap:5px">
+      <div style="display:flex;gap:6px">
         <button class="pill" onclick="goPreset('home')">🏠 Home</button>
         <button class="pill" onclick="goPreset('work')">💼 Work</button>
         <button class="pill" onclick="goPreset('sobha')">🔖 Sobha</button>
@@ -145,7 +151,7 @@
     </div>
   </div>
 
-  <!-- Left & right floating controls -->
+  <!-- Left & right controls -->
   <div class="side-l">
     <button class="fab" onclick="toggleMenu()" title="Settings">☰</button>
     <button class="fab" id="rotBtn" onclick="resetRot()" title="Reset North 0°">🧭</button>
@@ -158,11 +164,11 @@
 
   <div class="hud" id="hud"></div>
 
-  <!-- Manual road speed limit selector popup -->
+  <!-- Manual road speed limit popup -->
   <div class="quick-lim-pop" id="quickLimPop">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:12px;font-weight:800;color:#38bdf8">Manual Road Speed Limit</span>
-      <button onclick="closeQuickLim()" style="background:none;border:none;color:#94a3b8;font-weight:900;font-size:14px">✕</button>
+      <span style="font-size:13px;font-weight:900;color:#0369a1">Manual Road Speed Limit</span>
+      <button onclick="closeQuickLim()" style="background:none;border:none;color:#475569;font-weight:900;font-size:16px">✕</button>
     </div>
     <div class="ql-grid">
       <button class="ql-btn" data-ql="40" onclick="pickQuickLim(40)">40</button>
@@ -175,28 +181,28 @@
       <button class="ql-btn" data-ql="auto" onclick="pickQuickLim('auto')">Auto</button>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px">
-      <input type="number" id="customManualLimInput" placeholder="Custom km/h" style="flex:1;min-width:0;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:700" onkeydown="if(event.key==='Enter')applyCustomManualLim()" />
-      <button onclick="applyCustomManualLim()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800">Set</button>
+      <input type="number" id="customManualLimInput" placeholder="Custom km/h" style="flex:1;min-width:0;background:#f8fafc;color:#0f172a;border:1.5px solid #94a3b8;border-radius:9px;padding:7px 8px;font-size:14px;font-weight:800" onkeydown="if(event.key==='Enter')applyCustomManualLim()" />
+      <button onclick="applyCustomManualLim()" style="background:#16a34a;color:#fff;border:none;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:900">Set</button>
     </div>
   </div>
 
-  <!-- Speedometer & clickable speed limit ring -->
+  <!-- Speedometer & speed limit ring -->
   <div class="sp-wrap">
     <div class="spd-pill" id="spdPill">
-      <div style="font-size:24px;font-weight:900;line-height:1" id="spdN">0</div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:2px">km/h</div>
+      <div style="font-size:25px;font-weight:900;line-height:1" id="spdN">0</div>
+      <div style="font-size:10.5px;color:#cbd5e1;margin-top:2px">km/h</div>
     </div>
     <button class="lim-badge" id="limN" title="Tap for manual speed limit" onclick="toggleQuickLim()">80</button>
   </div>
   <div class="lim-sub" id="bufTag">DXB/SHJ • Siren @ 98 • 7m Alert</div>
   <button class="haz-btn" onclick="markHaz()">⚠+</button>
 
-  <!-- Settings drawer -->
+  <!-- WHITE BACKGROUND Settings drawer -->
   <div class="drw" id="drw">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div>
-        <div style="font-size:18px;font-weight:900">⚙️ UAE Smart Drive Pro Settings</div>
-        <div id="stT" style="font-size:12px;color:#4ade80;font-weight:700">Screen Wake Lock + Smart Speed Alerts Ready</div>
+        <div style="font-size:20px;font-weight:900;color:#0f172a">⚙️ UAE Smart Drive Pro Settings</div>
+        <div id="stT" style="font-size:13px;color:#15803d;font-weight:800">Screen Wake Lock + Smart Speed Alerts Ready</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -208,7 +214,7 @@
         <button class="mb g" id="regBtn" style="flex:1" onclick="toggleRegion()">DXB/SHJ (+20 Buf)</button>
       </div>
       <div class="mr" style="margin-bottom:0">
-        <span style="font-size:13px;color:#cbd5e1;width:92px">Road Limit:</span>
+        <span style="font-size:14px;font-weight:800;color:#334155;width:96px">Road Limit:</span>
         <select class="ms" id="roadSel" onchange="setRoadLim(this.value)">
           <option value="auto">Auto (Stable Lock)</option>
           <option value="40">40 km/h</option>
@@ -227,7 +233,7 @@
       <div class="mr">
         <button class="mb s" onclick="stepSiren(-5)">-5</button>
         <button class="mb s" onclick="stepSiren(-1)">-1</button>
-        <input type="number" class="mi" style="text-align:center;font-size:17px" id="sirAt" value="98" oninput="setCustomSiren(this.value)" />
+        <input type="number" class="mi" style="text-align:center;font-size:18px" id="sirAt" value="98" oninput="setCustomSiren(this.value)" />
         <button class="mb s" onclick="stepSiren(1)">+1</button>
         <button class="mb s" onclick="stepSiren(5)">+5</button>
       </div>
@@ -237,17 +243,17 @@
         <button class="mb s" style="flex:1" onclick="setCustomSiren(128)">128</button>
         <button class="mb r" style="flex:1.2" onclick="testSiren()">🚨 Test Siren</button>
       </div>
-      <div style="font-size:12px;color:#fbbf24" id="bufSummary"></div>
+      <div style="font-size:13px;font-weight:800;color:#b45309" id="bufSummary"></div>
     </div>
 
     <div class="card">
       <h4>3. Fuel (L/100km) &amp; Salik</h4>
       <div class="mr" style="margin-bottom:0">
-        <span style="font-size:12.5px;color:#cbd5e1">L/100km:</span>
+        <span style="font-size:13.5px;font-weight:800;color:#334155">L/100km:</span>
         <input type="number" step="0.1" class="mi" id="mL100" value="8.5" oninput="syncFuel()" />
-        <span style="font-size:12.5px;color:#cbd5e1">AED/L:</span>
+        <span style="font-size:13.5px;font-weight:800;color:#334155">AED/L:</span>
         <input type="number" step="0.01" class="mi" id="mFuelP" value="3.16" oninput="syncFuel()" />
-        <span style="font-size:12.5px;color:#cbd5e1">Salik:</span>
+        <span style="font-size:13.5px;font-weight:800;color:#334155">Salik:</span>
         <input type="number" class="mi" id="mSal" value="4" oninput="syncFuel()" />
       </div>
     </div>
@@ -269,7 +275,7 @@
           <option value="ml">Malayalam</option>
         </select>
         <input type="range" id="volR" min="20" max="100" value="100" style="flex:1" oninput="setVol(this.value)" />
-        <span id="volP" style="font-size:13px;font-weight:900;width:42px;text-align:right">100%</span>
+        <span id="volP" style="font-size:14px;font-weight:900;width:46px;text-align:right">100%</span>
       </div>
     </div>
 
@@ -279,28 +285,28 @@
     </div>
 
     <div class="card">
-      <h4>6. Saved Locations &amp; App Actions</h4>
+      <h4>6. Saved Locations, Map Cache &amp; App Actions</h4>
       <div class="mr">
         <button class="mb s" style="flex:1" onclick="saveCurAs('home')">Set Cur = Home</button>
         <button class="mb s" style="flex:1" onclick="saveCurAs('work')">Set Cur = Work</button>
       </div>
-      <div class="mr" style="margin-bottom:0">
+      <div class="mr">
+        <button class="mb g" style="flex:1" id="dlMapBtn" onclick="downloadAreaMap()">📥 Download Area Map</button>
         <button class="mb" style="flex:1" onclick="map.invalidateSize();showHud('Street map refreshed')">Street Update</button>
+      </div>
+      <div class="mr" style="margin-bottom:0">
         <button class="mb g" style="flex:1" onclick="shareApp()">Share App</button>
         <button class="mb r" style="flex:1" onclick="clrAll()">Reset App</button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom sheet: shows route/options before selection; hides below options once route is selected -->
+  <!-- Bottom sheet (Morning style + all available routes + fuel saving & on-time suggestion) -->
   <div class="sheet">
     <div class="grab"></div>
-    <div class="preview-panel">
-      <div id="routeOpts"></div>
-      <div class="ext-row">
-        <button class="btn-gmap" onclick="openOriginalMaps('google')">🗺️ Google Maps</button>
-        <button class="btn-amap" onclick="openOriginalMaps('apple')">🧭 Apple Maps</button>
-      </div>
+    <div class="preview-panel" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="pick-tag" id="smartPickTag">💡 Best Pick: Fuel Saving + On-Time route selected</div>
+      <div class="route-scroll" id="routeOpts"></div>
       <div class="cta-row">
         <button class="btn-sec" onclick="shiftTime()">Leave later</button>
         <button class="btn-go" onclick="lockAndStartRoute()">Go now</button>
@@ -330,10 +336,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const APP_URL = "https://dineshrahe1.github.io/drive/";
-    const STORE_KEY = "uae_smart_drive_pro_v5";
+    const STORE_KEY = "uae_smart_drive_pro_v6";
+    const TILE_CACHE_NAME = "uae-smart-drive-tiles-v1";
     const OVER_LIMIT_COOLDOWN_MS = 7 * 60 * 1000;
 
-    // Strip Arabic script characters so UI labels and route names remain English
+    // Strip Arabic characters so road & place labels stay clean English
     const stripEn = s => (s || "")
       .replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g, "")
       .replace(/\s+,/g, ",")
@@ -395,17 +402,68 @@
       document.body.classList.toggle("menu-open", drw.classList.contains("open"));
     };
 
-    /* Open native Google Maps or Apple Maps with current GPS & destination */
-    function openOriginalMaps(provider) {
-      const target = destC || PRESETS.home.c;
-      const qDest = encodeURIComponent((tI.value && tI.value.trim()) ? tI.value.trim() : `${target[0]},${target[1]}`);
-      const url = provider === "apple"
-        ? `https://maps.apple.com/?saddr=${cur[0]},${cur[1]}&daddr=${target[0]},${target[1]}&dirflg=d`
-        : `https://www.google.com/maps/dir/?api=1&origin=${cur[0]},${cur[1]}&destination=${target[0]},${target[1]}&destination_place_query=${qDest}&travelmode=driving`;
-      window.open(url, "_blank", "noopener,noreferrer");
+    /* Cached tile layer so downloaded tiles work offline/fast */
+    const CachedTileLayer = L.TileLayer.extend({
+      createTile(coords, done) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.setAttribute("role", "presentation");
+        img.crossOrigin = "anonymous";
+        const url = this.getTileUrl(coords);
+        L.DomEvent.on(img, "load", () => done(null, img));
+        L.DomEvent.on(img, "error", async () => {
+          try {
+            if ("caches" in window) {
+              const c = await caches.open(TILE_CACHE_NAME);
+              const hit = await c.match(url);
+              if (hit) {
+                const blob = await hit.blob();
+                img.src = URL.createObjectURL(blob);
+                return;
+              }
+            }
+          } catch (_) {}
+          done(new Error("Tile failed"), img);
+        });
+        img.src = url;
+        return img;
+      }
+    });
+
+    function latLngToTile(lat, lon, z) {
+      const n = Math.pow(2, z);
+      const x = Math.floor((lon + 180) / 360 * n);
+      const rad = lat * Math.PI / 180;
+      const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
+      return { x, y };
     }
 
-    /* Screen Wake Lock helper */
+    async function downloadAreaMap() {
+      if (!("caches" in window)) { showHud("Offline cache not supported on this browser", "warn"); return; }
+      dlMapBtn.textContent = "⏳ Caching...";
+      const cache = await caches.open(TILE_CACHE_NAME);
+      const center = destC ? [(cur[0] + destC[0]) / 2, (cur[1] + destC[1]) / 2] : cur;
+      const baseUrl = st.sat
+        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        : "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+      let saved = 0;
+      for (const z of [13, 14, 15, 16]) {
+        const t = latLngToTile(center[0], center[1], z);
+        for (let dx = -2; dx <= 2; dx++) {
+          for (let dy = -2; dy <= 2; dy++) {
+            const u = baseUrl.replace("{z}", z).replace("{x}", t.x + dx).replace("{y}", t.y + dy);
+            try {
+              const resp = await fetch(u, { mode: "cors" });
+              if (resp.ok) { await cache.put(u, resp.clone()); saved++; }
+            } catch (_) {}
+          }
+        }
+      }
+      dlMapBtn.textContent = "📥 Download Area Map";
+      showHud(`✅ Cached ${saved} map tiles for fast & offline use`);
+    }
+
+    /* Keep screen awake */
     async function keepScreenAwake() {
       try {
         if ("wakeLock" in navigator && navigator.wakeLock.request) {
@@ -424,7 +482,7 @@
     }
     function forceWake() { ensureAudio(); keepScreenAwake(); showHud("🔆 Screen Wake Lock ON"); }
 
-    /* Audio siren & voice helper */
+    /* Audio siren & voice */
     function ensureAudio() {
       keepScreenAwake();
       try {
@@ -486,7 +544,7 @@
       setTimeout(() => speak("Over speed limit! Reduce speed immediately", true), 1300);
     }
 
-    /* Stable road limit & 7-minute over-limit voice logic */
+    /* Stable road speed limit & 7-min over-limit cooldown */
     function isAbuDhabi(lat, lng) { return lat < 24.85 && lng < 54.95; }
     function resolveStableRoadLimit(spd) {
       if (st.roadLim !== "auto") return +st.roadLim;
@@ -547,19 +605,20 @@
     function setCustomSiren(v) { st.sirenAt = Math.max(30, +v || 98); save(); syncLimitUI(); }
     function stepSiren(d) { setCustomSiren((+st.sirenAt || 98) + d); }
 
+    /* High-contrast English street tiles + fast satellite fallback */
     function setTiles() {
       if (tileL) map.removeLayer(tileL);
       const url = st.sat
         ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-      tileL = L.tileLayer(url, {
+        : "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+      tileL = new CachedTileLayer(url, {
         maxZoom: 20,
         maxNativeZoom: 18,
         detectRetina: true
       }).addTo(map);
       satBtn.classList.toggle("blue", st.sat);
     }
-    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "Street Map HD"); }
+    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "English Street Map"); }
     function applyRot() {
       document.getElementById("map").style.transform = `rotate(${st.rotDeg}deg)`;
       rotBtn.textContent = Math.round(st.rotDeg) === 0 ? "🧭" : "0°";
@@ -583,14 +642,15 @@
       return tail.length >= 2 ? [cur, ...tail.slice(1)] : [cur, ...(destC ? [destC] : [])];
     }
 
+    /* Zoom in clearly on the route */
     function zoomRoute(pts) {
       if (!pts || pts.length < 2) return;
       map.invalidateSize();
       const sample = pts.length > 25 ? pts.filter((_, i) => i % Math.ceil(pts.length / 25) === 0 || i === pts.length - 1) : pts;
-      map.fitBounds(L.latLngBounds(sample), { padding: [90, 40], maxZoom: 17, animate: true });
+      map.fitBounds(L.latLngBounds(sample), { padding: [70, 32], maxZoom: 17, animate: true });
       setTimeout(() => {
         map.invalidateSize();
-        if (map.getZoom() < 15) map.setZoom(15, { animate: true });
+        if (map.getZoom() < 14) map.setZoom(14, { animate: true });
       }, 90);
     }
 
@@ -600,8 +660,8 @@
       if (rBorder) map.removeLayer(rBorder);
       if (rCore) map.removeLayer(rCore);
       if (line.length >= 2) {
-        rBorder = L.polyline(line, { color: "#1e1b4b", weight: 11, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(map);
-        rCore = L.polyline(line, { color: "#7c3aed", weight: 7.5, opacity: 0.98, lineCap: "round", lineJoin: "round" }).addTo(map);
+        rBorder = L.polyline(line, { color: "#1e1b4b", weight: 12, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
+        rCore = L.polyline(line, { color: "#7c3aed", weight: 8, opacity: 1, lineCap: "round", lineJoin: "round" }).addTo(map);
       }
       if (doZoom && line.length >= 2) zoomRoute(line);
     }
@@ -640,19 +700,39 @@
       if (startSnapshot) startPlanLine.textContent = startSnapshot;
     }
 
+    /* Score routes for Fuel Saving + On-Time arrival and list all routes with details */
+    function scoreRoute(rt) {
+      const fL = +(rt.km * st.l100 / 100).toFixed(1);
+      const fAed = +(fL * st.fuelPrice).toFixed(2);
+      const salAed = +(st.salikGates * st.salikRate).toFixed(2);
+      const totalCost = +(fAed + salAed).toFixed(2);
+      const score = (rt.mins * 1.15) + (totalCost * 2.2);
+      return { fL, fAed, salAed, totalCost, score };
+    }
+
     function renderRoutes() {
       if (!routeList.length) { routeOpts.innerHTML = ""; return; }
-      const o = routeList[selOpt] || routeList[0];
-      const fL = Math.max(0.1, +(o.km * st.l100 / 100).toFixed(1));
-      const fAed = (fL * st.fuelPrice).toFixed(2);
-      routeOpts.innerHTML = `<div class="opt-card sel" onclick="selectRouteCard(${selOpt})">
-        <div>
-          <div style="font-size:18px;font-weight:900">${o.mins} min</div>
-          <div style="font-size:12px;font-weight:700;color:#334155">${o.via}</div>
-          <div style="font-size:11px;color:#475569">${o.note} • Fuel ${fL}L (AED ${fAed})</div>
-        </div>
-        <div style="font-size:14px;font-weight:800">${o.km} km</div>
-      </div>`;
+      const scored = routeList.map((r, idx) => ({ r, idx, m: scoreRoute(r) }));
+      const best = scored.reduce((a, b) => b.m.score < a.m.score ? b : a, scored[0]);
+      const etaStr = new Date(Date.now() + (offsetMins + best.r.mins) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      smartPickTag.textContent = `💡 Best Pick (${best.r.via}): Fuel ${best.m.fL}L (AED ${best.m.fAed}) • Reach ${etaStr}`;
+
+      routeOpts.innerHTML = scored.map(({ r, idx, m }) => {
+        const isBest = idx === best.idx;
+        const isSel = idx === selOpt;
+        const arr = new Date(Date.now() + (offsetMins + r.mins) * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        return `<div class="rt-box ${isSel ? "sel" : ""}" onclick="selectRouteCard(${idx})">
+          <div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap">
+              <span class="rt-time">${r.mins} min</span>
+              ${isBest ? '<span class="rt-badge">FUEL + ON-TIME</span>' : ""}
+            </div>
+            <div class="rt-via">${r.via}</div>
+            <div class="rt-meta">ETA ${arr} • Fuel ${m.fL}L (AED ${m.fAed}) • Est AED ${m.totalCost}</div>
+          </div>
+          <div class="rt-km">${r.km} km</div>
+        </div>`;
+      }).join("");
     }
 
     function selectRouteCard(i) {
@@ -661,6 +741,7 @@
       if (!o) return;
       lastKm = Math.max(0.6, o.km);
       lastMins = Math.max(2, o.mins);
+      renderRoutes();
       drawLine(o.pts, true);
       updateStats();
       turnRoad.textContent = o.via.replace(/^Via\s+/i, "") + " → " + (tI.value || "Destination");
@@ -690,8 +771,9 @@
         const km = Math.max(0.6, +(distM(cur[0], cur[1], destC[0], destC[1]) / 1000).toFixed(1));
         routeList = [{ via: "Via Sheikh Zayed Rd / E11", mins: calcMins(km, Math.round(km * 1.5)), km, note: "Best route", pts: [cur, destC], steps: [] }];
       }
-      selOpt = 0;
-      const first = routeList[0];
+      const scored = routeList.map((r, idx) => ({ idx, sc: scoreRoute(r).score }));
+      selOpt = scored.reduce((a, b) => b.sc < a.sc ? b : a, scored[0]).idx;
+      const first = routeList[selOpt];
       lastKm = Math.max(0.6, first.km);
       lastMins = Math.max(2, first.mins);
       turnRoad.textContent = first.via.replace(/^Via\s+/i, "") + " → " + (tI.value || "Destination");
@@ -719,7 +801,6 @@
       showHud("Saved current GPS as " + k.toUpperCase());
     }
 
-    /* Lock route & hide bottom preview options */
     function lockAndStartRoute(announce = true) {
       ensureAudio();
       keepScreenAwake();
@@ -770,7 +851,7 @@
       searchTimer = setTimeout(async () => {
         const list = await queryPlaces(q);
         if (!list.length) { sugBox.classList.remove("open"); return; }
-        sugBox.innerHTML = list.map(it => `<div class="sugi" onclick="setDest([${it.c[0]},${it.c[1]}],'${it.n.replace(/'/g, "\\'")}')">📍 ${it.n} <span style="color:#64748b;font-weight:600">${it.sub}</span></div>`).join("");
+        sugBox.innerHTML = list.map(it => `<div class="sugi" onclick="setDest([${it.c[0]},${it.c[1]}],'${it.n.replace(/'/g, "\\'")}')">📍 ${it.n} <span style="color:#64748b;font-weight:700">${it.sub}</span></div>`).join("");
         sugBox.classList.add("open");
       }, 220);
     }
@@ -880,7 +961,7 @@
     function renderAlerts() {
       alertListBox.innerHTML = ALERTS.map(a => `<div class="al-item">
         <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${st.en[a.id] ? "checked" : ""} onchange="st.en['${a.id}']=this.checked?1:0;save()" /><span>${a.name}</span></label>
-        <button class="mb g" style="padding:6px 10px;font-size:12px" onclick="${a.id === "spd" ? "testSiren()" : "speakTest('" + a.say + "')"}">Test</button>
+        <button class="mb g" style="padding:7px 11px;font-size:12.5px" onclick="${a.id === "spd" ? "testSiren()" : "speakTest('" + a.say + "')"}">Test</button>
       </div>`).join("");
     }
     async function shareApp() {
