@@ -14,7 +14,7 @@
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
-    .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .hero-card {
       background: #ffffff;
@@ -73,11 +73,7 @@
       display: flex; justify-content: space-between; align-items: center;
       font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;
     }
-    .mini-pill {
-      background: #7c3aed; color: #fff; border: none; border-radius: 999px;
-      padding: 2px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
-    }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; color: #0f172a; }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; color: #0f172a; line-height: 1.25; }
     .kpi-sub { font-size: 10.5px; color: #475569; margin-top: 2px; font-weight: 600; }
     .txt-green { color: #059669; }
     .txt-red { color: #e11d48; }
@@ -89,7 +85,7 @@
     }
     .sec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
     .sec-top h2 { font-size: 14px; font-weight: 800; color: #0f172a; }
-    .sec-desc { font-size: 11px; color: #475569; margin-bottom: 6px; }
+    .sec-desc { font-size: 11px; color: #475569; margin-bottom: 6px; line-height: 1.4; }
 
     .drawer-panel {
       display: none; margin-top: 8px; background: #f8fafc;
@@ -98,7 +94,7 @@
     .drawer-panel.open { display: block; }
 
     .tbl-scroll { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; }
-    table.sheet-tbl { width: 100%; border-collapse: collapse; min-width: 960px; }
+    table.sheet-tbl { width: 100%; border-collapse: collapse; min-width: 980px; }
     table.sheet-tbl th {
       background: #ea580c; color: #ffffff; font-size: 10.5px; font-weight: 800;
       padding: 7px 6px; text-align: center; border: 1px solid #c2410c; white-space: nowrap;
@@ -118,10 +114,6 @@
       font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
       text-align: center;
     }
-    .remark-in {
-      width: 190px; min-height: 36px; text-align: left; resize: vertical;
-      font-family: inherit; white-space: normal;
-    }
 
     .total-row td {
       background: #e2e8f0 !important;
@@ -134,6 +126,14 @@
       color: #052e16;
       font-weight: 800;
       font-size: 11.5px;
+      padding: 6px 8px;
+    }
+    .summary-pool td {
+      background: #dbeafe !important;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 6px 8px;
     }
 
     .toast { text-align: center; font-size: 11.5px; font-weight: 700; color: #047857; min-height: 14px; }
@@ -164,13 +164,14 @@
     <div class="hero-card">
       <div class="badge-row">
         <span class="top-pill">🏢 OFFICE LOTTERY — UAE LOTTERY SHEET &amp; POOL</span>
-        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 08:05 AM UAE</span></span>
+        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 08:13 AM UAE</span></span>
       </div>
       <h1>Office Lottery Syndicate Dashboard — UAE Lottery</h1>
-      <div class="hero-sub">Draws #21 – #34 Tracker (Account • Paid By • Bal Account • Win Amount • Own Buy • Share)</div>
+      <div class="hero-sub">Office Lottery Win: 575 • Shanker Lottery Pool: 650+ • Draws #21 – #34</div>
       <div class="phones">
         <span class="ph-office">🏢 Lead: Dinesh (+971 50 983 6906)</span>
-        <span class="ph-pool">👥 Co-Lead: Shanker (+971 52 274 1121)</span>
+        <span class="ph-pool">👥 Co-Lead: Arun (+971 56 503 4261)</span>
+        <span class="ph-pool">🎯 Shanker Lottery: +971 52 274 1121 (650+)</span>
       </div>
 
       <div class="btn-row">
@@ -205,37 +206,37 @@
       <div class="kpi kpi-purple">
         <div class="kpi-head"><span>TOTAL ACCOUNT</span><span>💜</span></div>
         <div class="kpi-val" id="kpiAccount">1250</div>
-        <div class="kpi-sub" id="kpiAccountSub">Draws #21 – #34</div>
+        <div class="kpi-sub">Draws #21 – #34</div>
       </div>
 
       <div class="kpi kpi-green">
         <div class="kpi-head"><span>TOTAL PAID BY</span><span>💚</span></div>
         <div class="kpi-val txt-green" id="kpiPaid">1250</div>
-        <div class="kpi-sub" id="kpiPaidSub">Recorded payments</div>
+        <div class="kpi-sub">Recorded payments</div>
       </div>
 
       <div class="kpi kpi-blue">
         <div class="kpi-head"><span>BAL ACCOUNT</span><span>⚖️</span></div>
         <div class="kpi-val txt-blue" id="kpiBalAcc">0</div>
-        <div class="kpi-sub" id="kpiBalSub">Paid By minus Account</div>
+        <div class="kpi-sub">Paid By minus Account</div>
       </div>
 
       <div class="kpi kpi-gold">
-        <div class="kpi-head"><span>WIN AMOUNT</span><span>🏆</span></div>
-        <div class="kpi-val txt-gold" id="kpiWin">600</div>
-        <div class="kpi-sub" id="kpiWinSub">28 Oct 2026: 100 + prior 500</div>
+        <div class="kpi-head"><span>OFFICE LOTTERY WIN</span><span>🏆</span></div>
+        <div class="kpi-val txt-gold" id="kpiWin">575</div>
+        <div class="kpi-sub">Office lottery only: 575</div>
       </div>
 
-      <div class="kpi kpi-green">
-        <div class="kpi-head"><span>OWN BUY</span><span>🎟️</span></div>
-        <div class="kpi-val" id="kpiOwn">150</div>
-        <div class="kpi-sub">Total own buy</div>
+      <div class="kpi kpi-blue">
+        <div class="kpi-head"><span>SHANKER LOTTERY</span><span>🎯</span></div>
+        <div class="kpi-val txt-blue" id="kpiShanker">650+</div>
+        <div class="kpi-sub">Shanker pool: 650 plus</div>
       </div>
 
       <div class="kpi kpi-red">
         <div class="kpi-head"><span>MEMBER BALANCE</span><span>📊</span></div>
         <div class="kpi-val" id="kpiMembers">Arun: -300 | Dinesh: -50</div>
-        <div class="kpi-sub">Account Bal: Arun-0, Dinesh-0</div>
+        <div class="kpi-sub">Own Buy: 150 • Account Bal: 0</div>
       </div>
     </div>
 
@@ -244,7 +245,7 @@
         <h2>📋 UAE Lottery Office Sheet (#21 – #34)</h2>
       </div>
       <div class="sec-desc">
-        Edit any cell directly (`Taken by`, `Account`, `Paid By`, `Win Amount`, `Own Buy`, `Name`, `Share`). Totals and summary rows update automatically.
+        Office Lottery Win = <b>575</b> only • Shanker Lottery = <b>650+</b>. Edit any cell directly (<code>Taken by</code>, <code>Account</code>, <code>Paid By</code>, <code>Bal Account</code>, <code>Win Amount</code>, <code>Own Buy</code>, <code>Name</code>, <code>Share</code>).
       </div>
       <div class="tbl-scroll">
         <table class="sheet-tbl">
@@ -272,17 +273,19 @@
 
   <script>
     const LIVE_URL = "https://dineshrahe1.github.io/drive/office-lottery.html";
-    const STORAGE_KEY = "office_lottery_sheet_v1";
+    const STORAGE_KEY = "office_lottery_sheet_v3";
 
     const initialState = {
-      updated: "Sun, Dec 13, 2026 • 08:05 AM UAE",
+      updated: "Sun, Dec 13, 2026 • 08:13 AM UAE",
       totalAccountOverride: 1250,
       totalPaidOverride: 1250,
       totalBalOverride: 0,
-      totalWinOverride: 600,
+      totalWinOverride: 575,
+      shankerLotteryValue: "650+",
       totalOwnBuy: 150,
       summaryNote1: { bal: "Arun-0", win: "Arun-300", label: "Balance" },
       summaryNote2: { bal: "Dinesh-0", win: "Dinesh-50", label: "Balance" },
+      summaryNote3: { left: "Office Lottery: 575", mid: "Shanker Lottery: 650+", right: "Combined: 1225+" },
       rows: [
         { num: 21, day: "Saturday", date: "17 Oct 2026", takenBy: "-", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "-", name: "", share: "" },
         { num: 22, day: "Wednesday", date: "21 Oct 2026", takenBy: "Arun", account: 50, paidBy: 50, balAccount: -50, winAmount: 0, ownBuy: "", name: "", share: "" },
@@ -323,7 +326,7 @@
         const extraWin = state.rows.slice(14).reduce((s, r) => s + Number(r.winAmount || 0), 0);
         state.totalAccountOverride = 1250 + extraAcc;
         state.totalPaidOverride = 1250 + extraPaid;
-        state.totalWinOverride = 600 + extraWin;
+        state.totalWinOverride = 575 + extraWin;
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       render();
@@ -336,7 +339,7 @@
       document.getElementById("kpiPaid").textContent = state.totalPaidOverride;
       document.getElementById("kpiBalAcc").textContent = state.totalBalOverride;
       document.getElementById("kpiWin").textContent = state.totalWinOverride;
-      document.getElementById("kpiOwn").textContent = state.totalOwnBuy;
+      document.getElementById("kpiShanker").textContent = state.shankerLotteryValue;
 
       const bodyHtml = state.rows.map((r, i) => {
         const isWinHit = Number(r.winAmount) > 0;
@@ -389,6 +392,11 @@
           <td>${state.summaryNote2.label}</td>
           <td></td>
           <td></td>
+        </tr>
+        <tr class="summary-pool">
+          <td colspan="6">${state.summaryNote3.left}</td>
+          <td colspan="3">${state.summaryNote3.mid}</td>
+          <td colspan="3">${state.summaryNote3.right}</td>
         </tr>
       `;
 
@@ -478,7 +486,7 @@
     }
 
     async function shareWebsiteLink() {
-      const txt = `Office Lottery Syndicate — UAE Lottery\nUpdated: ${state.updated}\n${LIVE_URL}`;
+      const txt = `Office Lottery Syndicate — UAE Lottery\nOffice Lottery Win: 575 • Shanker Lottery: 650+\nLead: Dinesh (+971 50 983 6906)\nCo-Lead: Arun (+971 56 503 4261)\nUpdated: ${state.updated}\n${LIVE_URL}`;
       if (navigator.share) {
         try { await navigator.share({ title: "Office Lottery Syndicate", text: txt, url: LIVE_URL }); return; } catch (_) {}
       }
@@ -497,7 +505,8 @@
           r.num, `"${r.day}"`, `"${r.date}"`, `"${r.takenBy}"`,
           r.account, r.paidBy, r.balAccount, r.winAmount, `"${r.ownBuy}"`, `"${r.name}"`, `"${r.share}"`
         ]),
-        ["TOTAL", "", "", "", state.totalAccountOverride, state.totalPaidOverride, state.totalBalOverride, state.totalWinOverride, state.totalOwnBuy, "", ""]
+        ["TOTAL", "", "", "", state.totalAccountOverride, state.totalPaidOverride, state.totalBalOverride, state.totalWinOverride, state.totalOwnBuy, "", ""],
+        ["SHANKER LOTTERY", "", "", "", "", "", "", state.shankerLotteryValue, "", "", ""]
       ];
       const csv = rows.map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -515,7 +524,7 @@
     function exportWhatsAppImage() {
       const c = document.createElement("canvas");
       c.width = 920;
-      c.height = 170 + state.rows.length * 36 + 70;
+      c.height = 175 + state.rows.length * 36 + 75;
       const ctx = c.getContext("2d");
 
       ctx.fillStyle = "#fefce8";
@@ -532,7 +541,7 @@
 
       ctx.fillStyle = "#047857";
       ctx.font = "bold 14px Arial, sans-serif";
-      ctx.fillText(`TOTAL — Account: ${state.totalAccountOverride} | Paid By: ${state.totalPaidOverride} | Bal: ${state.totalBalOverride} | Win: ${state.totalWinOverride} | Own Buy: ${state.totalOwnBuy}`, 32, 78);
+      ctx.fillText(`TOTAL — Account: ${state.totalAccountOverride} | Paid By: ${state.totalPaidOverride} | Bal: ${state.totalBalOverride} | Office Win: ${state.totalWinOverride} | Shanker: ${state.shankerLotteryValue}`, 32, 78);
 
       ctx.fillStyle = "#334155";
       ctx.font = "bold 13px Arial, sans-serif";
