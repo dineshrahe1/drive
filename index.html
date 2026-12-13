@@ -159,6 +159,7 @@
     .rec-row .mb{padding:9px 4px}
     .rec-row .mb[disabled]{opacity:.4}
     body[data-mode=nav] .plan-line{display:none}
+    html,body{touch-action:manipulation}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
   </style>
 </head>
@@ -390,7 +391,6 @@
     <div class="p p-idle">
       <button class="chip" onclick="goPreset('home')">🏠 Home</button>
       <button class="chip" onclick="goPreset('work')">💼 Work</button>
-      <button class="chip" onclick="goPreset('sobha')">🔖 Sobha</button>
       <button class="chip" onclick="findFuel()">⛽ Petrol</button>
       <button class="chip" onclick="toggleSalik()">Salik gates: <span id="salikTxt">0</span></button>
     </div>
@@ -402,6 +402,7 @@
         <div class="dest-name" id="destTitle">📍 Destination</div>
         <button class="xbtn" onclick="cancelRoute()">✕</button>
       </div>
+      <div class="goal-row"><button class="chip" onclick="saveDestAs('home')">🏠 Save as Home</button><button class="chip" onclick="saveDestAs('work')">💼 Save as Work</button></div>
       <div class="goal-row" id="goalRow"></div>
       <div class="pick-tag" id="smartPickTag"></div>
       <div class="route-scroll" id="routeOpts"></div>
@@ -476,8 +477,8 @@
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {} };
 
     const PRESETS = {
-      home: { n: "Home - Muwaileh, Sharjah", c: st.homeC || DEF.homeC },
-      work: { n: "Work - Sobha Central, JLT", c: st.workC || DEF.workC },
+      home: { n: st.homeN || "Home - Muwaileh, Sharjah", c: st.homeC || DEF.homeC },
+      work: { n: st.workN || "Work - Sobha Central, JLT", c: st.workC || DEF.workC },
       sobha: { n: "Sobha Hartland, Dubai", c: [25.1762, 55.3084] }
     };
 
@@ -1018,9 +1019,18 @@
       recenter();
     }
     function goPreset(k) { const p = PRESETS[k]; setDest(p.c, p.n); }
+    function saveDestAs(k) {
+      if (!destC) return;
+      const n = (k === "home" ? "Home - " : "Work - ") + destName;
+      if (k === "home") { st.homeC = [...destC]; st.homeN = n; } else { st.workC = [...destC]; st.workN = n; }
+      PRESETS[k] = { n, c: [...destC] }; save();
+      showHud((k === "home" ? "🏠 Home" : "💼 Work") + " saved: " + destName);
+    }
     function saveCurAs(k) {
       if (!haveFix) { showHud("Wait for GPS first", "warn"); return; }
       if (k === "home") { st.homeC = [...cur]; PRESETS.home.c = [...cur]; } else { st.workC = [...cur]; PRESETS.work.c = [...cur]; }
+      if (k === "home") st.homeN = ""; else st.workN = "";
+      PRESETS[k].n = k === "home" ? "Home" : "Work";
       save(); showHud("Saved this spot as " + k.toUpperCase());
     }
 
@@ -1897,6 +1907,9 @@
       if (popup && p) popup.setLngLat(c);
       el.innerHTML = `<b>${esc(nm)}</b>${p && p.cat ? `<div style="font-size:12px;opacity:.7">${esc(p.cat)}</div>` : ""}${adr && p ? `<div style="font-size:12px;opacity:.8;margin-top:3px">${esc(adr)}</div>` : ""}<button class="pop-btn" onclick="setDest([${c[1]},${c[0]}],'${esc(nm).replace(/'/g, "")}')">📍 Go here</button>`;
     }
+
+    document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+    document.addEventListener("dblclick", e => { if (!e.target.closest("#map")) e.preventDefault(); }, { passive: false });
 
     /* ================= Coming back to the app ================= */
     function onReturn() {
