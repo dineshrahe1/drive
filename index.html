@@ -7,46 +7,53 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#e5e7eb;color:#111827}
-    #map{position:fixed;inset:-18%;width:136%;height:136%;z-index:1;transform-origin:center center;transition:transform .25s ease-out}
-    .en-map{filter:contrast(1.06) saturate(1.1) brightness(1.02)}
-    .tl{position:fixed;top:calc(env(safe-area-inset-top,12px) + 8px);left:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
-    .tr{position:fixed;top:calc(env(safe-area-inset-top,12px) + 8px);right:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
-    .fab{width:54px;height:54px;border-radius:50%;background:#fff;color:#111827;border:2px solid #cbd5e1;font-size:22px;font-weight:900;box-shadow:0 5px 16px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center}
-    .fab.sp{background:#16a34a;color:#fff;border-color:#15803d}
-    .fab.on{background:#0284c7;color:#fff;border-color:#0369a1}
-    .hud{position:fixed;top:calc(env(safe-area-inset-top,12px) + 10px);left:76px;right:76px;z-index:1250;background:#0f172a;color:#fff;padding:11px 14px;border-radius:14px;font-size:13px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.32)}
+    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827}
+    #map{position:fixed;inset:-22%;width:144%;height:144%;z-index:1;transform-origin:center center;transition:transform .25s ease-out}
+    .waze-look{filter:grayscale(.35) contrast(1.08) brightness(1.04)}
+    .tl{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
+    .tr{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);right:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
+    .fab{width:52px;height:52px;border-radius:50%;background:#fff;color:#111827;border:none;font-size:22px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+    .fab.sp{background:#1ed760;color:#fff}
+    .fab.act{background:#0284c7;color:#fff}
+    .turn-banner{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:76px;right:76px;z-index:1200;background:#0f172a;color:#fff;padding:10px 14px;border-radius:16px;display:none;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+    .turn-banner.open{display:block}
+    .hud{position:fixed;top:calc(env(safe-area-inset-top,10px) + 74px);left:76px;right:76px;z-index:1250;background:#111827;color:#fff;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:800;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
     .hud.warn{background:#dc2626;display:block}.hud.info{display:block}
-    .rot-bar{position:fixed;top:calc(env(safe-area-inset-top,12px) + 142px);left:14px;z-index:1100;background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:6px;display:none;flex-direction:column;gap:6px;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+    .rot-bar{position:fixed;top:calc(env(safe-area-inset-top,10px) + 134px);left:14px;z-index:1100;background:#fff;border-radius:14px;padding:6px;display:none;flex-direction:column;gap:6px;box-shadow:0 5px 16px rgba(0,0,0,.2)}
     .rot-bar.open{display:flex}
-    .rot-b{width:42px;height:36px;border-radius:9px;border:none;background:#f1f5f9;font-size:12px;font-weight:900;color:#0f172a}
+    .rot-b{width:46px;height:36px;border-radius:9px;border:none;background:#f3f4f6;font-size:12px;font-weight:900;color:#111827}
     .rot-b.on{background:#0284c7;color:#fff}
-    .sp-wrap{position:fixed;left:14px;bottom:308px;z-index:1100;display:flex;align-items:flex-start}
-    .spd-pill{width:72px;height:86px;border-radius:36px;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.32);border:3px solid #38bdf8}
+    .sp-wrap{position:fixed;left:14px;bottom:322px;z-index:1100;display:flex;align-items:flex-start}
+    .spd-pill{width:68px;height:82px;border-radius:34px;background:#26292e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);border:3px solid #38bdf8}
     .spd-pill.warn{background:#b45309;border-color:#fbbf24}
     .spd-pill.over{background:#b91c1c;border-color:#fca5a5}
-    .lim-badge{width:50px;height:50px;border-radius:50%;background:#fff;color:#111827;border:5px solid #dc2626;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-12px;margin-top:-4px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-    .lim-sub{position:fixed;left:14px;bottom:284px;z-index:1100;background:#0f172a;color:#f9fafb;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
-    .haz-btn{position:fixed;right:14px;bottom:308px;z-index:1100;width:60px;height:60px;border-radius:16px;background:#facc15;color:#111827;border:2px solid #ca8a04;font-size:24px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:276px;background:#fff;border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:1150;padding:8px 14px 14px;overflow-y:auto}
-    .grab{width:40px;height:4px;background:#cbd5e1;border-radius:99px;margin:0 auto 8px}
+    .lim-badge{width:46px;height:46px;border-radius:50%;background:#fff;color:#111827;border:4px solid #ef4444;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-10px;margin-top:-4px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+    .lim-sub{position:fixed;left:14px;bottom:298px;z-index:1100;background:rgba(17,24,39,.9);color:#fff;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+    .haz-btn{position:fixed;right:14px;bottom:322px;z-index:1100;width:58px;height:58px;border-radius:16px;background:#facc15;color:#111827;border:2px solid #eab308;font-size:24px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center}
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:292px;background:#fff;border-top-left-radius:26px;border-top-right-radius:26px;box-shadow:0 -6px 24px rgba(0,0,0,.15);z-index:1150;padding:8px 16px 14px;overflow-y:auto}
+    .grab{width:40px;height:4px;background:#d1d5db;border-radius:99px;margin:0 auto 10px}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn,body.menu-open .rot-bar{display:none}
-    .sbar{display:flex;align-items:center;gap:8px;background:#f1f5f9;border-radius:14px;padding:10px 12px;margin-bottom:8px}
-    .sbar input{flex:1;border:none;outline:none;background:transparent;font-size:15px;font-weight:700;color:#111827}
+    .sbar{display:flex;align-items:center;gap:10px;background:#f3f4f6;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+    .sbar input{flex:1;border:none;outline:none;background:transparent;font-size:17px;font-weight:700;color:#111827}
     .sbar button{border:none;background:transparent;font-size:20px}
-    .sug{background:#fff;border:1px solid #cbd5e1;border-radius:12px;max-height:120px;overflow-y:auto;display:none;margin-bottom:8px}
-    .sug.open{display:block}.sugi{padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:700}
-    .qcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-    .qcard{background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px 8px;font-size:13px;font-weight:900;color:#111827;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
-    .chip{background:#f1f5f9;border:1.5px solid #e2e8f0;border-radius:12px;padding:8px 6px;font-size:12px;font-weight:900;color:#111827;text-align:center}
-    .chip.on{background:#0284c7;color:#fff;border-color:#0284c7}.chip.drv{background:#16a34a;color:#fff;border-color:#16a34a}
-    .sub-box{background:#f8fafc;border:1.5px solid #94a3b8;border-radius:12px;padding:8px 10px;margin-bottom:8px;display:none;align-items:center;gap:8px;font-size:12px;font-weight:800}
+    .sug{background:#fff;border:1px solid #e5e7eb;border-radius:14px;max-height:130px;overflow-y:auto;display:none;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+    .sug.open{display:block}.sugi{padding:10px 12px;border-bottom:1px solid #f3f4f6;font-size:14px;font-weight:700}
+    .qcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .qcard{background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;padding:11px 8px;font-size:14px;font-weight:800;color:#111827;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+    .chip{background:#f3f4f6;border:none;border-radius:12px;padding:9px 4px;font-size:12px;font-weight:800;color:#111827;text-align:center}
+    .chip.on{background:#0284c7;color:#fff}
+    .sub-box{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;margin-bottom:8px;display:none;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:800}
     .sub-box.open{display:flex}
-    .sub-box input,.sub-box select{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:800;width:86px}
-    .meta-strip{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#0f172a;background:#eff6ff;padding:6px 10px;border-radius:10px;margin-bottom:6px}
-    .rec{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f1f5f9}
-    .drw{position:fixed;top:calc(env(safe-area-inset-top,12px) + 64px);left:12px;right:12px;max-height:84dvh;overflow-y:auto;background:#0f172a;color:#f9fafb;border-radius:20px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+    .sub-box input{background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font-size:13.5px;font-weight:800;width:86px}
+    .tpill{border:none;background:#e2e8f0;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}
+    .tpill.on{background:#0284c7;color:#fff}
+    .go-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+    .go-btn{flex:1;background:#0284c7;color:#fff;border:none;border-radius:999px;padding:13px 16px;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(2,132,199,.35)}
+    .go-btn.active{background:#16a34a}
+    .clr-btn{background:#f3f4f6;color:#111827;border:none;border-radius:999px;padding:13px 14px;font-size:14px;font-weight:800}
+    .rec{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #f3f4f6}
+    .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 64px);left:12px;right:12px;max-height:84dvh;overflow-y:auto;background:#0f172a;color:#f9fafb;border-radius:20px;padding:14px;z-index:1300;display:none;box-shadow:0 18px 40px rgba(0,0,0,.55)}
     .drw.open{display:block}.drw h4{font-size:11px;color:#38bdf8;text-transform:uppercase;margin:12px 0 6px}
     .mr{display:flex;gap:6px;margin-bottom:8px;align-items:center}
     .mi,.ms{flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:700}
@@ -59,11 +66,17 @@
   <div id="map"></div>
   <div class="tl">
     <button class="fab" onclick="toggleMenu()">☰</button>
-    <button class="fab" id="rotBtn" onclick="toggleRotBar()" title="Map Rotation">🧭</button>
+    <button class="fab" onclick="toggleRotBar()">🧭</button>
   </div>
   <div class="tr">
     <button class="fab sp" onclick="showHud('Spotify / CarPlay Audio Safe ON')">🎧</button>
     <button class="fab" id="sndFab" onclick="cycleSound()">🔊</button>
+    <button class="fab" id="satFab" onclick="toggleMapStyle()" title="Map / Satellite">🛰️</button>
+  </div>
+
+  <div class="turn-banner" id="turnBox">
+    <div style="font-size:15px;font-weight:900" id="turnMain">⬆️ Head toward destination</div>
+    <div style="font-size:11.5px;color:#93c5fd;margin-top:2px" id="turnSub">Follow highlighted route</div>
   </div>
   <div class="hud" id="hud"></div>
 
@@ -76,12 +89,12 @@
 
   <div class="sp-wrap">
     <div class="spd-pill" id="spdPill">
-      <div style="font-size:27px;font-weight:900;line-height:1" id="spdN">0</div>
-      <div style="font-size:10px;color:#cbd5e1;margin-top:2px">km/h</div>
+      <div style="font-size:26px;font-weight:900;line-height:1" id="spdN">0</div>
+      <div style="font-size:10px;color:#d1d5db;margin-top:2px">km/h</div>
     </div>
     <div class="lim-badge" id="limN">110</div>
   </div>
-  <div class="lim-sub" id="bufTag">DXB/SHJ +20 • Siren @ 128 • 0°</div>
+  <div class="lim-sub" id="bufTag">DXB/SHJ +20 • Siren @ 128</div>
   <button class="haz-btn" onclick="markHaz()">⚠+</button>
 
   <div class="drw" id="drw">
@@ -89,7 +102,6 @@
       <span id="stT" style="font-size:12px;color:#4ade80;font-weight:800">Spotify safe • Auto-resume ON</span>
       <button class="mb r" onclick="toggleMenu()">✕ Close</button>
     </div>
-
     <h4>UAE Limit, Buffer &amp; Siren Trigger</h4>
     <div class="mr">
       <button class="mb w" id="mDrv" style="flex:1" onclick="toggleDrive()">▶ Start Drive</button>
@@ -128,7 +140,7 @@
       </select>
       <input type="range" id="volR" min="0" max="100" value="100" style="width:80px" oninput="setVol(this.value)"/>
       <span id="volP" style="font-size:11.5px;font-weight:800">100%</span>
-      <button class="mb g" onclick="playTest('Loud speed siren test! Limit ' + st.sirenAt + ' kilometers per hour')">Siren Test</button>
+      <button class="mb g" onclick="playTest('Speed siren active at ' + st.sirenAt + ' kilometers per hour')">Siren Test</button>
     </div>
 
     <div class="mr">
@@ -142,7 +154,7 @@
     <div class="grab"></div>
     <div class="sbar">
       <span>🔍</span>
-      <input id="tI" placeholder="Where to? (English)" oninput="typeSearch()" onkeydown="if(event.key==='Enter')findP()"/>
+      <input id="tI" placeholder="Where to?" oninput="typeSearch()" onkeydown="if(event.key==='Enter')findP()"/>
       <button onclick="voiceSearch()">🎙️</button>
     </div>
     <div class="sug" id="sugBox"></div>
@@ -156,7 +168,7 @@
       <button class="chip" id="fuelChip" onclick="openFuelMode()">⛽ Fuel</button>
       <button class="chip" id="timeChip" onclick="openTimeMode()">⏱️ On Time</button>
       <button class="chip" id="balChip" onclick="setMode('balanced')">⚖️ Balanced</button>
-      <button class="chip" id="salChip" onclick="toggleSalikCount()">🚧 Salik +1</button>
+      <button class="chip" id="salChip" onclick="toggleSalikCount()">🚧 Salik (0)</button>
     </div>
 
     <div class="sub-box" id="fuelBox">
@@ -166,24 +178,27 @@
     </div>
 
     <div class="sub-box" id="timeBox">
-      <span>Arrive / Leave:</span>
-      <select id="timePick" onchange="setTargetTime(this.value)">
-        <option value="now">Leave Now</option>
-        <option value="+15m">+15 min</option>
-        <option value="+30m">+30 min</option>
-        <option value="+45m">+45 min</option>
-        <option value="+1h">+1 hour</option>
-      </select>
+      <div style="display:flex;gap:4px">
+        <button class="tpill on" onclick="quickTime(0,this)">Now</button>
+        <button class="tpill" onclick="quickTime(15,this)">+15m</button>
+        <button class="tpill" onclick="quickTime(30,this)">+30m</button>
+        <input type="time" id="exactTime" onchange="calcEta()" style="width:92px" />
+      </div>
       <span id="etaTxt" style="color:#0284c7"></span>
     </div>
 
-    <div class="meta-strip" id="navMeta">Ready • Tap place, Home/Work, or map</div>
+    <div class="go-row">
+      <button class="go-btn" id="goBtn" onclick="startGoNav()">▶ Go Now</button>
+      <button class="clr-btn" onclick="clrRoute()">✕</button>
+    </div>
+
+    <div style="font-size:12.5px;font-weight:800;color:#4b5563;margin-bottom:4px" id="navMeta">Recent</div>
     <div id="recL"></div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v25";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v27";
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -200,21 +215,28 @@
       {id:"haz",name:"⚠️ Road Hazard / Accident",say:"Road hazard ahead"},
       {id:"gas",name:"⛽ ADNOC / ENOC Station",say:"Fuel station nearby"}
     ];
-    const DEF={drv:false,region:"dxb",roadLim:"auto",sirenAt:128,customSiren:true,mode:"fuel",kml:13,salikGates:0,salikRate:4,timeOpt:"now",autoRot:true,rotDeg:0,lang:"en",snd:"both",vol:1.0,en:{cam:1,e311:1,sig:1,spd:1,srv:1,trn:1,haz:1,gas:1},pins:[],rec:[
+    const DEF={drv:false,sat:false,region:"dxb",roadLim:"auto",sirenAt:128,customSiren:true,mode:"fuel",kml:13,salikGates:0,salikRate:4,addMins:0,autoRot:true,rotDeg:0,lang:"en",snd:"both",vol:1.0,en:{cam:1,e311:1,sig:1,spd:1,srv:1,trn:1,haz:1,gas:1},rec:[
       {title:"Work - Sobha Central, JLT Dubai",sub:"Sheikh Zayed Rd, Dubai",lat:25.0695,lng:55.1412},
       {title:"Jumeirah Islands",sub:"Dubai, UAE",lat:25.0598,lng:55.1582}
     ]};
     const ZONES=[{t:"e311",n:"E311 Camera (500m)",lat:25.268,lng:55.435},{t:"cam",n:"Speed Radar (500m)",lat:25.245,lng:55.375},{t:"sig",n:"Traffic Signal (500m)",lat:25.295,lng:55.432},{t:"gas",n:"ADNOC / ENOC Station",lat:25.278,lng:55.412}];
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
-    let map,me,tM,rL,wId=null,actx=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=12,lastMins=15;
+    let map,tileL,me,tM,rL,wId=null,actx=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=12,lastMins=15,steps=[];
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
     const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4200);};
 
+    function setTiles(){
+      if(tileL)map.removeLayer(tileL);
+      const u=st.sat?"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+      tileL=L.tileLayer(u,{maxZoom:19,className:st.sat?"":"waze-look"}).addTo(map);
+      satFab.classList.toggle("act",st.sat);
+    }
+    function toggleMapStyle(){st.sat=!st.sat;save();setTiles();showHud(st.sat?"Satellite View":"Clean Street View");}
+
     function applyRot(){
-      const el=document.getElementById("map");
-      el.style.transform=`rotate(${st.rotDeg}deg)`;
+      document.getElementById("map").style.transform=`rotate(${st.rotDeg}deg)`;
       autoRotB.classList.toggle("on",st.autoRot);
       syncLimitUI();
     }
@@ -257,7 +279,6 @@
     }
     function playTest(msg){sirenSound(true);speak(msg,true);showHud("🚨 "+msg,"warn");}
     function alertNow(id,m){if(st.snd==="mute"||!st.en[id])return;if(st.snd!=="voice")sirenSound(false);if(st.snd!=="siren")speak(m,false);}
-
     function renderAlerts(){
       alertListBox.innerHTML=ALERTS.map(a=>`<div class="al-item"><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" ${st.en[a.id]?"checked":""} onchange="st.en['${a.id}']=this.checked?1:0;save()"/><span>${a.name}</span></label><button class="mb g" style="padding:5px 10px;font-size:11.5px" onclick="playTest('${a.say}')">Test</button></div>`).join("");
     }
@@ -279,7 +300,7 @@
       regBtn.textContent=st.region==="abudhabi"?"Abu Dhabi (0 Buf)":"DXB/SHJ (+20 Buf)";
       regBtn.className="mb "+(st.region==="abudhabi"?"r":"g");
       sirAt.value=info.trigger;
-      bufTag.textContent=`${st.region==="abudhabi"?"AUH 0 Buf":"DXB/SHJ +20"} • Siren @ ${info.trigger} • ${Math.round(st.rotDeg)}°`;
+      bufTag.textContent=`${st.region==="abudhabi"?"AUH 0 Buf":"DXB/SHJ +20"} • Siren @ ${info.trigger}`;
       bufSummary.textContent=`Road ${info.road} + Buffer ${info.buf} = Radar ${info.radarLimit} km/h | Siren @ ${info.trigger} km/h`;
     }
     function toggleRegion(){st.region=st.region==="dxb"?"abudhabi":"dxb";if(!st.customSiren)st.sirenAt=getRoadInfo(0).radarLimit-2;save();syncLimitUI();}
@@ -287,21 +308,9 @@
     function setCustomSiren(v){st.customSiren=true;st.sirenAt=+v||128;save();syncLimitUI();}
     function autoSirenCalc(){st.customSiren=false;st.sirenAt=getRoadInfo(0).radarLimit-2;save();syncLimitUI();showHud("Siren auto-set @ "+st.sirenAt+" km/h");}
 
-    function openFuelMode(){
-      st.mode="fuel";save();updModeUI();
-      fuelBox.classList.toggle("open");timeBox.classList.remove("open");
-      syncFuelBox();drawRoute();
-    }
-    function openTimeMode(){
-      st.mode="time";save();updModeUI();
-      timeBox.classList.toggle("open");fuelBox.classList.remove("open");
-      setTargetTime(timePick.value);drawRoute();
-    }
-    function setMode(m){
-      st.mode=m;save();updModeUI();
-      fuelBox.classList.remove("open");timeBox.classList.remove("open");
-      drawRoute();
-    }
+    function openFuelMode(){st.mode="fuel";save();updModeUI();fuelBox.classList.toggle("open");timeBox.classList.remove("open");syncFuelBox();drawRoute();}
+    function openTimeMode(){st.mode="time";save();updModeUI();timeBox.classList.toggle("open");fuelBox.classList.remove("open");calcEta();drawRoute();}
+    function setMode(m){st.mode=m;save();updModeUI();fuelBox.classList.remove("open");timeBox.classList.remove("open");drawRoute();}
     function syncFuelBox(){
       st.kml=Math.max(4,+fuelKml.value||+mMil.value||13);
       st.salikRate=Math.max(0,+mSal.value||4);
@@ -310,17 +319,21 @@
       fuelCostTxt.textContent=`${liters}L • AED ${cost}`;
       save();
     }
-    function setTargetTime(val){
-      st.timeOpt=val;save();
-      const addM={now:0,"+15m":15,"+30m":30,"+45m":45,"+1h":60}[val]||0;
-      const d=new Date(Date.now()+(addM+lastMins)*60000);
-      etaTxt.textContent="ETA "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    function syncMenuFuel(){fuelKml.value=fuelKml.value;mMil.value=fuelKml.value;syncFuelBox();}
+    function quickTime(mins,btn){
+      st.addMins=mins;save();
+      document.querySelectorAll(".tpill").forEach(b=>b.classList.remove("on"));
+      if(btn)btn.classList.add("on");
+      const d=new Date(Date.now()+mins*60000);
+      exactTime.value=d.toTimeString().slice(0,5);
+      calcEta();
     }
-    function toggleSalikCount(){
-      st.salikGates=(st.salikGates+1)%7;save();
-      updModeUI();drawRoute();
-      showHud(`Salik Gates: ${st.salikGates} (AED ${st.salikGates*st.salikRate})`);
+    function calcEta(){
+      const base=exactTime.value?(()=>{const[h,m]=exactTime.value.split(":");const x=new Date();x.setHours(+h,+m,0,0);return x.getTime();})():Date.now();
+      const arr=new Date(base+lastMins*60000);
+      etaTxt.textContent="Arrive "+arr.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     }
+    function toggleSalikCount(){st.salikGates=(st.salikGates+1)%7;save();updModeUI();drawRoute();showHud(`Salik Gates: ${st.salikGates} (AED ${st.salikGates*st.salikRate})`);}
     function updModeUI(){
       fuelChip.classList.toggle("on",st.mode==="fuel");
       timeChip.classList.toggle("on",st.mode==="time");
@@ -351,20 +364,38 @@
       if(!tC)return;if(rL)map.removeLayer(rL);
       const col=st.mode==="fuel"?"#16a34a":st.mode==="time"?"#0284c7":"#7c3aed";
       let pts=[cur,tC],km=+(distM(cur[0],cur[1],tC[0],tC[1])/1000).toFixed(1),mins=Math.max(1,Math.round(km*1.15));
+      steps=[];
       try{
-        const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${cur[1]},${cur[0]};${tC[1]},${tC[0]}?overview=full&geometries=geojson`);
+        const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${cur[1]},${cur[0]};${tC[1]},${tC[0]}?overview=full&geometries=geojson&steps=true`);
         const d=await res.json();
-        if(d.routes&&d.routes[0]){pts=d.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);km=+(d.routes[0].distance/1000).toFixed(1);mins=Math.max(1,Math.round(d.routes[0].duration/60));}
+        if(d.routes&&d.routes[0]){
+          pts=d.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);
+          km=+(d.routes[0].distance/1000).toFixed(1);
+          mins=Math.max(1,Math.round(d.routes[0].duration/60));
+          steps=(d.routes[0].legs[0]?.steps||[]).map(s=>`${s.maneuver.type} ${s.name?("onto "+stripEn(s.name)):""}`.trim());
+        }
       }catch(_){}
       lastKm=km;lastMins=mins;
       rL=L.polyline(pts,{color:col,weight:7,opacity:.92}).addTo(map);
       map.fitBounds(rL.getBounds(),{padding:[80,80]});
       const fuelL=(km/st.kml).toFixed(1),fuelAed=(fuelL*2.61).toFixed(2),salAed=st.salikGates*st.salikRate;
-      navMeta.textContent=`${mins}m • ${km}km • ⛽${fuelL}L(AED ${fuelAed}) • 🚧Salik AED ${salAed}`;
-      syncFuelBox();setTargetTime(timePick.value);
+      navMeta.textContent=`${mins} min • ${km} km • ⛽ ${fuelL}L (AED ${fuelAed}) • 🚧 Salik AED ${salAed}`;
+      goBtn.textContent=`▶ Go Now (${mins} min)`;
+      syncFuelBox();calcEta();
     }
 
-    function clrRoute(){tC=null;tI.value="";navMeta.textContent="Ready • Tap place, Home/Work, or map";sugBox.classList.remove("open");if(tM){map.removeLayer(tM);tM=null;}if(rL){map.removeLayer(rL);rL=null;}}
+    function startGoNav(){
+      if(!tC){goPreset("work");return;}
+      st.drv=true;save();syncDrv();track();
+      turnBox.classList.add("open");
+      const first=steps[1]||steps[0]||("Head to "+tI.value);
+      turnMain.textContent="⬆️ "+first;
+      turnSub.textContent=navMeta.textContent;
+      speak("Starting navigation. "+first,true);
+      map.setView(cur,16);
+    }
+
+    function clrRoute(){tC=null;tI.value="";navMeta.textContent="Recent";goBtn.textContent="▶ Go Now";goBtn.classList.remove("active");turnBox.classList.remove("open");sugBox.classList.remove("open");if(tM){map.removeLayer(tM);tM=null;}if(rL){map.removeLayer(rL);rL=null;}}
     async function revName(lat,lng){
       try{const r=await fetch(`https://photon.komoot.io/reverse?lon=${lng}&lat=${lat}&lang=en`);const d=await r.json();if(d.features&&d.features[0]){const p=d.features[0].properties;return stripEn([p.name,p.street,p.city].filter(Boolean).slice(0,2).join(", "));}}catch(_){}
       return`${lat.toFixed(4)}, ${lng.toFixed(4)}`;
@@ -394,7 +425,7 @@
     async function findP(){const q=tI.value.trim();if(!q)return;const list=await queryPlaces(q);if(list[0])setPt(list[0].c,list[0].n,list[0].sub);else showHud("Place not found","warn");}
     function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showHud("Type destination above");return;}const r=new SR();r.lang="en-US";r.onresult=e=>{tI.value=e.results[0][0].transcript;findP();};r.start();}
 
-    function syncDrv(){mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";stT.textContent=st.drv?"Active • Auto-resumes":"Spotify safe • Auto-resume ON";}
+    function syncDrv(){mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";goBtn.classList.toggle("active",st.drv);stT.textContent=st.drv?"Active • Auto-resumes":"Spotify safe • Auto-resume ON";}
     function track(){
       if(!navigator.geolocation)return;if(wId!==null)navigator.geolocation.clearWatch(wId);
       wId=navigator.geolocation.watchPosition(p=>{
@@ -412,19 +443,20 @@
 
     function toggleDrive(){st.drv=!st.drv;save();syncDrv();if(st.drv)track();else if(wId!==null){navigator.geolocation.clearWatch(wId);wId=null;}}
     function markHaz(){addRec("Road Hazard","Reported on map",cur[0],cur[1]);sirenSound(true);showHud("Hazard marked");}
-    function updRoad(){map.invalidateSize();showHud("English street data refreshed");}
+    function updRoad(){map.invalidateSize();showHud("Street data refreshed");}
     async function shareA(){if(navigator.share){try{await navigator.share({title:"UAE Map",url:APP_U});return;}catch(_){}}try{await navigator.clipboard.writeText(APP_U);showHud("Link copied");}catch(_){}}
-    function clrAll(){st.rec=[];st.pins=[];st.salikGates=0;save();updModeUI();drawRec();showHud("Cleared");}
-    function drawRec(){recL.innerHTML=st.rec.map(r=>`<div class="rec" onclick="setPt([${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}','${r.sub.replace(/'/g,"\\'")}')"><span style="font-size:18px">🕒</span><div><div style="font-size:13.5px;font-weight:800">${stripEn(r.title)}</div><div style="font-size:11.5px;color:#64748b">${stripEn(r.sub)}</div></div></div>`).join("");}
+    function clrAll(){st.rec=[];st.salikGates=0;save();updModeUI();drawRec();showHud("Cleared");}
+    function drawRec(){recL.innerHTML=st.rec.map(r=>`<div class="rec" onclick="setPt([${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}','${r.sub.replace(/'/g,"\\'")}')"><span style="font-size:18px">🕒</span><div><div style="font-size:14.5px;font-weight:800">${stripEn(r.title)}</div><div style="font-size:12px;color:#6b7280">${stripEn(r.sub)}</div></div></div>`).join("");}
 
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&map){map.invalidateSize();if(st.drv){syncDrv();track();}}});
     window.addEventListener("DOMContentLoaded",()=>{
       langS.value=st.lang;roadSel.value=st.roadLim;volR.value=Math.round(st.vol*100);volP.textContent=Math.round(st.vol*100)+"%";
-      fuelKml.value=st.kml;mMil.value=st.kml;mSal.value=st.salikRate;timePick.value=st.timeOpt;
+      fuelKml.value=st.kml;mMil.value=st.kml;mSal.value=st.salikRate;
+      quickTime(0,document.querySelector(".tpill"));
       updSnd();updModeUI();applyRot();renderAlerts();syncDrv();drawRec();
       map=L.map("map",{zoomControl:false}).setView(cur,15);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,className:"en-map"}).addTo(map);
-      me=L.circleMarker(cur,{radius:11,color:"#fff",weight:3,fillColor:"#0ea5e9",fillOpacity:1}).addTo(map);
+      setTiles();
+      me=L.circleMarker(cur,{radius:11,color:"#fff",weight:3,fillColor:"#0284c7",fillOpacity:1}).addTo(map);
       map.on("click",async e=>{const c=[e.latlng.lat,e.latlng.lng];tI.value="Loading...";setPt(c,await revName(c[0],c[1]),"Pinned on map");});
       setTimeout(()=>map.invalidateSize(),200);if(st.drv)track();
     });
