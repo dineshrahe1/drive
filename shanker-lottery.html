@@ -1,120 +1,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dinesh &amp; Shanker — UAE Lottery Syndicate (50/50)</title>
-<style>
-  :root {
-    --bg: #090d16;
-    --card: #111827;
-    --border: #1f2937;
-    --gold: #fbbf24;
-    --green: #34d399;
-    --blue: #60a5fa;
-    --text: #f9fafb;
-    --muted: #9ca3af;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: auto; }
-  .top { background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-  .top h1 { font-size: 18px; color: var(--gold); }
-  .top p { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .tag { display: inline-block; margin-top: 8px; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.4); color: var(--gold); font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
-  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-  .box small { color: var(--muted); font-size: 11px; display: block; }
-  .box strong { font-size: 17px; display: block; margin-top: 2px; }
-  .gold { color: var(--gold); }
-  .green { color: var(--green); }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .panel h2 { font-size: 14px; color: var(--gold); margin-bottom: 10px; }
-  .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  .row:last-child { border-bottom: none; }
-  .draw-card { background: #161f33; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-  .draw-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
-  .balls { display: flex; gap: 5px; flex-wrap: wrap; }
-  .b { width: 26px; height: 26px; border-radius: 50%; background: #1f2937; border: 1px solid #4b5563; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-  .b.m { background: var(--gold); color: #090d16; border-color: var(--gold); }
-  .pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
-  .bought { background: rgba(52, 211, 153, 0.16); color: var(--green); }
-  .plan { background: rgba(96, 165, 250, 0.16); color: var(--blue); }
-  .foot { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 0 16px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinesh & Shanker — UAE Lottery (50/50)</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0e1627;
+      --card-2: #131f36;
+      --line: #1f3152;
+      --text: #eef3ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --red: #f87171;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #12203d 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    #captureArea {
+      background: linear-gradient(180deg, #0d172c 0%, #09101f 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .hero {
+      background: linear-gradient(135deg, #16183b 0%, #0e172c 100%);
+      border: 1px solid #2b3566;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 21px; }
+    .hero p { margin: 0; color: #b7c6e3; font-size: 13px; }
+    .badge-time {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .lbl { font-size: 12px; color: var(--muted); }
+    .stat .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .gold { color: var(--gold); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+    .row-line:last-child { border-bottom: none; }
+    .draw-card {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .draw-card:last-child { margin-bottom: 0; }
+    .draw-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pill-bought { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .pill-sched { background: rgba(37,99,235,0.22); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); }
+    .balls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ball {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: #1a2b4c; border: 1px solid #355082; color: #fff;
+    }
+    .ball.month {
+      background: var(--gold); color: #111827; border-color: #fde68a;
+    }
+    .ball.hit {
+      background: var(--green); color: #052e16; border-color: #86efac;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button, select, input {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid #2b4370;
+      background: #13223d;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--blue); border-color: #3b82f6; }
+    button.gold-btn { background: #92400e; border-color: var(--gold); color: #fef3c7; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+    .footer-tag {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
+  <div class="wrap">
+    <div id="captureArea">
+      <div class="hero">
+        <h1>Dinesh &amp; Shanker — UAE Lottery (50/50)</h1>
+        <p>Lucky Day Saturday Series · AED 100 Each = AED 200/Month (4 Tickets)</p>
+        <div class="badge-time" id="lastUpdatedBadge">Last Updated: 12 Dec 2026, 7:30 PM GST</div>
+      </div>
 
-<div class="top">
-  <h1>Dinesh &amp; Shanker — UAE Lottery (50/50)</h1>
-  <p>Lucky Day Saturday Series • AED 100 Each = AED 200/Month (4 Tickets)</p>
-  <span class="tag">Last Updated: 12 Dec 2026, 7:30 PM GST</span>
-</div>
+      <div class="grid-2">
+        <div class="stat">
+          <div class="lbl">Total Pool</div>
+          <div class="val gold" id="poolVal">AED 200</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Tickets Bought</div>
+          <div class="val" id="ticketsVal">1 / 4 (AED 50)</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Total Winnings</div>
+          <div class="val green" id="winVal">AED 0</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Net Profit / Loss</div>
+          <div class="val red" id="pnlVal">-AED 50 (-25%)</div>
+        </div>
+      </div>
 
-<div class="cards">
-  <div class="box"><small>Total Pool</small><strong class="gold">AED 200</strong></div>
-  <div class="box"><small>Tickets Bought</small><strong>1 / 4 (AED 50)</strong></div>
-  <div class="box"><small>Total Winnings</small><strong class="green">AED 0</strong></div>
-  <div class="box"><small>Net Profit / Loss</small><strong>-AED 50 (-25%)</strong></div>
-</div>
+      <div class="section">
+        <h2>Contributions (50/50 Split)</h2>
+        <div class="row-line"><span>Dinesh</span><span class="green">AED 100 (Paid)</span></div>
+        <div class="row-line"><span>Shanker</span><span class="green">AED 100 (Paid)</span></div>
+      </div>
 
-<div class="panel">
-  <h2>Contributions (50/50 Split)</h2>
-  <div class="row"><span>Dinesh</span><span class="green">AED 100 (Paid)</span></div>
-  <div class="row"><span>Shanker</span><span class="green">AED 100 (Paid)</span></div>
-</div>
+      <div class="section">
+        <h2>
+          <span>Saturday Draw Schedule &amp; Lucky Picks</span>
+          <span style="font-size:12px;color:#93c5fd;">Buy Window: Sat 11:30 AM – 12:30 PM GST</span>
+        </h2>
+        <div id="drawsContainer"></div>
+      </div>
 
-<div class="panel">
-  <h2>Saturday Draw Schedule &amp; Lucky Picks</h2>
+      <div class="section">
+        <h2>Public Ticket Winning Full Track Comparison</h2>
+        <div id="publicCompareContainer"></div>
+        <div class="note">Public Lucky Day reference draws: Draw 261209 (Wed 09 Dec 2026 — Days: 2, 10, 17, 20, 21, 30 | Month: 3) &amp; Draw 261212 (Sat 12 Dec 2026 — 3 Lucky Chance AED 50,000 IDs: AZ2338334, AQ1457392, BE2851403).</div>
+      </div>
 
-  <div class="draw-card">
-    <div class="draw-head">
-      <span><b>Draw 1:</b> Sat, 12 Dec 2026 (11:30 AM – 12:30 PM)</span>
-      <span class="pill bought">BOUGHT</span>
+      <div class="section">
+        <h2>Astrology, Numerology &amp; Buy Timing</h2>
+        <div class="row-line"><span>Numerology &amp; Thirukanitham Focus</span><span class="gold">Life Path / Saturday Moon Balance</span></div>
+        <div class="row-line"><span>Recommended Buy Date &amp; Time</span><span class="green">Saturdays · 11:30 AM – 12:30 PM GST (Before 9:30 PM Draw, Rahu Kalam Checked)</span></div>
+        <div class="note">Astrology &amp; numerology are used purely as structured number-selection guides; lottery outcomes remain chance-based.</div>
+      </div>
+
+      <div class="section">
+        <h2>Update Log History</h2>
+        <div id="logContainer"></div>
+      </div>
+
+      <div class="footer-tag">View-Only Live Tracker · Updated by Dinesh</div>
     </div>
-    <div class="balls">
-      <span class="b">04</span><span class="b">09</span><span class="b">14</span>
-      <span class="b">17</span><span class="b">25</span><span class="b">30</span>
-      <span class="b m">06</span>
+
+    <div class="section">
+      <h2>Click &amp; Update Log / Share / Image</h2>
+      <div class="form-grid">
+        <select id="drawSelect">
+          <option value="0">Draw 1 (Sat 12 Dec 2026)</option>
+          <option value="1">Draw 2 (Sat 19 Dec 2026)</option>
+          <option value="2">Draw 3 (Sat 26 Dec 2026)</option>
+          <option value="3">Draw 4 (Sat 02 Jan 2027)</option>
+        </select>
+        <select id="statusSelect">
+          <option value="BOUGHT">BOUGHT</option>
+          <option value="SCHEDULED">SCHEDULED</option>
+        </select>
+        <input type="number" id="winInput" placeholder="Winnings added (AED)" value="0" min="0" />
+        <input type="text" id="noteInput" placeholder="Update note (e.g. Checked Draw 1 result)" />
+      </div>
+
+      <div class="toolbar">
+        <button class="primary" onclick="applyUpdate()">Update &amp; Log</button>
+        <button onclick="copyShareText()">Select &amp; Share Summary</button>
+        <button onclick="copyPageLink()">Copy Live Link</button>
+        <button class="gold-btn" onclick="downloadCardImage()">Create Image (.PNG)</button>
+      </div>
+      <div class="note" id="actionStatus">Ready. Changes update live in this browser &amp; can be exported as image/text.</div>
     </div>
   </div>
 
-  <div class="draw-card">
-    <div class="draw-head">
-      <span><b>Draw 2:</b> Sat, 19 Dec 2026 (11:30 AM – 12:30 PM)</span>
-      <span class="pill plan">SCHEDULED</span>
-    </div>
-    <div class="balls">
-      <span class="b">03</span><span class="b">08</span><span class="b">15</span>
-      <span class="b">21</span><span class="b">27</span><span class="b">31</span>
-      <span class="b m">08</span>
-    </div>
-  </div>
-
-  <div class="draw-card">
-    <div class="draw-head">
-      <span><b>Draw 3:</b> Sat, 26 Dec 2026 (11:30 AM – 12:30 PM)</span>
-      <span class="pill plan">SCHEDULED</span>
-    </div>
-    <div class="balls">
-      <span class="b">02</span><span class="b">11</span><span class="b">16</span>
-      <span class="b">20</span><span class="b">24</span><span class="b">29</span>
-      <span class="b m">03</span>
-    </div>
-  </div>
-
-  <div class="draw-card">
-    <div class="draw-head">
-      <span><b>Draw 4:</b> Sat, 02 Jan 2027 (11:30 AM – 12:30 PM)</span>
-      <span class="pill plan">SCHEDULED</span>
-    </div>
-    <div class="balls">
-      <span class="b">05</span><span class="b">10</span><span class="b">18</span>
-      <span class="b">22</span><span class="b">26</span><span class="b">28</span>
-      <span class="b m">10</span>
-    </div>
-  </div>
-</div>
-
-<div class="foot">View-Only Live Tracker • Updated by Dinesh</div>
-</body>
-</html>
+  <script>
+    const PAGE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
+    const state = {
+      pool: 200,
+      ticketPrice: 50,
+      totalTickets: 4,
+      winnings: 0,
+      lastUpdated: "12 Dec 2026, 7:30 PM GST",
+      draws: [
+        { label: "Draw 1: Sat, 12 Dec 2026 (11:30 AM – 12:30 PM)", status: "BOUGHT", days: [4, 9, 14, 17,
