@@ -8,20 +8,20 @@
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,sans-serif;background:#eef2f6;color:#0f172a}
-    #map{position:fixed;inset:0;background:#eef2f6;z-index:1}
+    #map{position:fixed;inset:0;z-index:1}
     .tl{position:fixed;top:14px;left:14px;z-index:1100;display:flex;flex-direction:column;gap:8px}
-    .tr{position:fixed;top:14px;right:14px;z-index:1100;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-    .rb{width:46px;height:46px;border-radius:50%;background:#fff;color:#0f172a;border:1px solid #cbd5e1;font-size:19px;font-weight:800;box-shadow:0 5px 14px rgba(0,0,0,.18)}
-    .pill{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:800;box-shadow:0 5px 14px rgba(0,0,0,.18)}
-    .hud{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:1250;background:#0f172a;color:#fff;padding:7px 13px;border-radius:12px;font-size:11.5px;font-weight:800;display:none;max-width:92vw;text-align:center}
+    .tr{position:fixed;top:14px;right:14px;z-index:1100;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+    .rb{width:46px;height:46px;border-radius:50%;background:#fff;color:#0f172a;border:1px solid #cbd5e1;font-size:19px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+    .pill{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+    .hud{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:1250;background:#0f172a;color:#fff;padding:7px 13px;border-radius:12px;font-size:11.5px;font-weight:800;display:none;max-width:90vw;text-align:center}
     .hud.warn{background:#dc2626;display:block}.hud.info{display:block}
-    .spb{position:fixed;left:14px;bottom:310px;z-index:1100;display:flex;align-items:center;gap:8px}
-    .spc{width:72px;height:72px;border-radius:50%;background:#0f172a;color:#fff;border:4px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .spb{position:fixed;left:14px;bottom:298px;z-index:1100;display:flex;align-items:center;gap:8px}
+    .spc{width:70px;height:70px;border-radius:50%;background:#0f172a;color:#fff;border:4px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center}
     .spc.over{border-color:#ef4444;background:#7f1d1d}
-    .lc{width:56px;height:56px;border-radius:50%;background:#fff;color:#0f172a;border:5px solid #dc2626;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center}
-    .hb{position:fixed;right:14px;bottom:318px;z-index:1100;width:52px;height:52px;border-radius:15px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:20px;font-weight:900}
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:296px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -8px 24px rgba(0,0,0,.2);z-index:1150;padding:10px 14px 14px;overflow-y:auto}
-    .grip{width:40px;height:5px;border-radius:999px;background:#cbd5e1;margin:0 auto 8px}
+    .lc{width:54px;height:54px;border-radius:50%;background:#fff;color:#0f172a;border:5px solid #dc2626;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center}
+    .hb{position:fixed;right:14px;bottom:304px;z-index:1100;width:50px;height:50px;border-radius:14px;background:#facc15;color:#0f172a;border:2px solid #eab308;font-size:19px;font-weight:900}
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:284px;background:#fff;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -8px 24px rgba(0,0,0,.2);z-index:1150;padding:10px 14px 14px;overflow-y:auto}
+    body.menu-open .sheet,body.menu-open .spb,body.menu-open .hb{display:none}
     .rc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:7px;margin-bottom:7px;display:flex;flex-direction:column;gap:5px}
     .rr{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:5px 9px}
     .rr.on{border-color:#0284c7}.dot{width:9px;height:9px;border-radius:50%}
@@ -30,13 +30,13 @@
     .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:7px}
     .chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:800;white-space:nowrap}
     .chip.on{background:#0284c7;color:#fff}.chip.drv{background:#16a34a;color:#fff}
-    .drw{position:fixed;top:70px;right:14px;width:min(340px,92vw);max-height:74dvh;overflow-y:auto;background:#0f172a;color:#f8fafc;border-radius:16px;padding:13px;z-index:1300;display:none;box-shadow:0 14px 32px rgba(0,0,0,.45)}
-    .drw.open{display:block}.drw h4{font-size:10.5px;color:#38bdf8;text-transform:uppercase;margin:9px 0 5px}
-    .mr{display:flex;gap:6px;margin-bottom:7px;align-items:center}
-    .mi,.ms{flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:11.5px}
-    .mb{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:800}
+    .drw{position:fixed;top:68px;left:14px;right:14px;max-height:82dvh;overflow-y:auto;background:#0f172a;color:#f8fafc;border-radius:18px;padding:14px;z-index:1300;display:none;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+    .drw.open{display:block}.drw h4{font-size:10.5px;color:#38bdf8;text-transform:uppercase;margin:10px 0 5px}
+    .mr{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+    .mi,.ms{flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:12px}
+    .mb{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800}
     .mb.g{background:#16a34a}.mb.r{background:#dc2626}.mb.w{background:#fff;color:#0f172a}
-    .tg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+    .tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
     .rec{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700}
   </style>
 </head>
@@ -52,22 +52,23 @@
   <button class="hb" onclick="markHaz()">⚠+</button>
 
   <div class="drw" id="drw">
-    <div id="stT" style="font-size:11px;color:#4ade80;font-weight:700">Spotify safe • Auto-resume ON</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span id="stT" style="font-size:11.5px;color:#4ade80;font-weight:700">Spotify safe • Auto-resume ON</span>
+      <button class="mb r" onclick="toggleMenu()">✕</button>
+    </div>
     <h4>Drive &amp; Speed Limit</h4>
     <div class="mr"><button class="mb w" id="mDrv" style="flex:1" onclick="toggleDrive()">▶ Start Drive</button><button class="mb g" id="autoL" style="flex:1" onclick="toggleAutoL()">Auto: ON</button></div>
-    <div class="mr"><span style="font-size:11px;color:#94a3b8;width:82px">Manual Limit:</span><select class="ms" id="manL" onchange="setManL(this.value)"><option value="unknown">Unknown (?/80)</option><option value="60">60</option><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="140">140</option></select></div>
-    <h4>Alert Voice List &amp; Siren Vol</h4>
+    <div class="mr"><span style="font-size:11px;color:#94a3b8;width:85px">Manual Limit:</span><select class="ms" id="manL" onchange="setManL(this.value)"><option value="unknown">Unknown (?/80)</option><option value="60">60 km/h</option><option value="80">80 km/h</option><option value="100">100 km/h</option><option value="120">120 km/h</option><option value="140">140 km/h</option></select></div>
+    <h4>Alert Voice List &amp; Volume</h4>
     <div class="mr"><select class="ms" id="vSel" onchange="saveP()"><option value="Speed camera ahead in 500 meters">Radar 500m</option><option value="Traffic signal ahead in 500 meters">Signal 500m</option><option value="Check road speed limit">Speed Limit</option><option value="Road alert ahead">Road Hazard</option></select><button class="mb g" onclick="testV()">Test</button></div>
-    <div class="mr"><select class="ms" id="langS" onchange="saveP()"><option value="en">EN</option><option value="ta">TA</option><option value="hi">HI</option><option value="ml">ML</option></select><input type="range" id="volR" min="0" max="100" value="65" style="width:70px" oninput="setVol(this.value)"/><span id="volP" style="font-size:11px;font-weight:800">65%</span></div>
+    <div class="mr"><select class="ms" id="langS" onchange="saveP()"><option value="en">English</option><option value="ta">Tamil</option><option value="hi">Hindi</option><option value="ml">Malayalam</option></select><input type="range" id="volR" min="0" max="100" value="80" style="width:75px" oninput="setVol(this.value)"/><span id="volP" style="font-size:11px;font-weight:800">80%</span></div>
     <h4>Trip Fuel &amp; Time</h4>
     <div class="tg"><input type="number" class="mi" id="tKm" value="55" oninput="calcT()"/><input type="number" class="mi" id="tSp" value="90" oninput="calcT()"/><input type="number" class="mi" id="tKl" value="12" oninput="calcT()"/><input type="number" step="0.01" class="mi" id="tPr" value="2.61" oninput="calcT()"/></div>
-    <div id="tOut" style="font-size:11.5px;font-weight:700;margin-bottom:7px"></div>
-    <h4>Route &amp; History</h4>
+    <div id="tOut" style="font-size:12px;font-weight:700;margin-bottom:8px"></div>
     <div class="mr"><button class="mb" style="flex:1" onclick="updRoad()">Street Update</button><button class="mb g" onclick="shareA()">Share</button><button class="mb r" onclick="clrAll()">Clear</button></div>
   </div>
 
   <div class="sheet" id="sheet">
-    <div class="grip" onclick="map&&map.invalidateSize()"></div>
     <div class="rc">
       <div class="rr" id="fR" onclick="setBox('from')"><span class="dot" style="background:#16a34a"></span><input id="fI" placeholder="From: GPS or tap map..." onfocus="setBox('from')" onkeydown="if(event.key==='Enter')findP('from')"/><button class="go" onclick="gpsF()">GPS</button></div>
       <div class="rr on" id="tR" onclick="setBox('to')"><span class="dot" style="background:#dc2626"></span><input id="tI" placeholder="Where to? Type or tap map..." onfocus="setBox('to')" onkeydown="if(event.key==='Enter')findP('to')"/><button class="go" onclick="findP('to')">Go</button></div>
@@ -80,150 +81,99 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v15";
-    const DEF={drv:false,autoL:true,manL:"unknown",mode:"fuel",voice:"Speed camera ahead in 500 meters",lang:"en",snd:"both",vol:0.65,pins:[],rec:[]};
-    const ZONES=[
-      {t:"cam",n:"Speed Radar (500m)",lat:25.245,lng:55.375},
-      {t:"cam",n:"E311 Camera (500m)",lat:25.218,lng:55.512},
-      {t:"sig",n:"Traffic Signal (500m)",lat:25.295,lng:55.432},
-      {t:"fuel",n:"ADNOC / ENOC Station",lat:25.278,lng:55.412}
-    ];
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v16";
+    const DEF={drv:false,autoL:true,manL:"unknown",mode:"fuel",voice:"Speed camera ahead in 500 meters",lang:"en",snd:"both",vol:0.8,pins:[],rec:[]};
+    const ZONES=[{t:"cam",n:"Speed Radar (500m)",lat:25.245,lng:55.375},{t:"cam",n:"E311 Camera (500m)",lat:25.218,lng:55.512},{t:"sig",n:"Traffic Signal (500m)",lat:25.295,lng:55.432},{t:"fuel",n:"ADNOC / ENOC Station",lat:25.278,lng:55.412}];
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
     let map,me,fM,tM,rL,wId=null,actx=null,lastSpk=0,lastZ="",box="to",cur=[25.2048,55.2708],fC=null,tC=null;
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
-    const toggleMenu=()=>drw.classList.toggle("open");
+    const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
     const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4500);};
-
     function setBox(w){box=w;fR.classList.toggle("on",w==="from");tR.classList.toggle("on",w==="to");hint.textContent=w==="from"?"Tap map: From":"Tap map: Where to?";}
-    function updSnd(){const m={both:"🔊 Voice + Chime",siren:"🔔 Soft Chime",voice:"🗣️ Voice Only",mute:"🔇 Muted"};sndPill.textContent=m[st.snd];}
+    function updSnd(){sndPill.textContent={both:"🔊 Voice + Chime",siren:"🔔 Soft Chime",voice:"🗣️ Voice Only",mute:"🔇 Muted"}[st.snd];}
     function cycleSound(){const o=["both","siren","voice","mute"];st.snd=o[(o.indexOf(st.snd)+1)%o.length];save();updSnd();}
     function saveP(){st.lang=langS.value;st.voice=vSel.value;save();}
     function setVol(v){st.vol=+v/100;volP.textContent=v+"%";save();}
-    function testV(){saveP();alertNow(st.voice);}
 
-    function chime(){
-      if(st.vol<=0)return;
+    function chime(force){
+      if(st.vol<=0&&!force)return;
       try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
-      const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(660,actx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(880,actx.currentTime+.12);g.gain.setValueAtTime(Math.min(.09,st.vol*.09),actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.18);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.19);}catch(_){}
+      const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.setValueAtTime(660,actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(990,actx.currentTime+.16);g.gain.setValueAtTime(Math.max(.18,st.vol*.25),actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.26);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.27);}catch(_){}
     }
-    function speak(t){
-      if(!("speechSynthesis"in window)||st.vol<=0||Date.now()-lastSpk<5000)return;
-      lastSpk=Date.now();const u=new SpeechSynthesisUtterance(t);u.volume=Math.min(.8,st.vol);u.rate=1.05;
+    function speak(t,force){
+      if(!("speechSynthesis"in window))return;if(!force&&(st.vol<=0||Date.now()-lastSpk<4500))return;
+      lastSpk=Date.now();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.volume=Math.max(.6,st.vol);u.rate=1.0;
       u.lang=st.lang==="ta"?"ta-IN":st.lang==="hi"?"hi-IN":st.lang==="ml"?"ml-IN":"en-US";speechSynthesis.speak(u);
     }
-    function alertNow(m){if(st.snd==="mute")return;if(st.snd!=="voice")chime();if(st.snd!=="siren")speak(m);}
+    function testV(){saveP();chime(true);speak(st.voice,true);showHud("🔊 "+st.voice);}
+    function alertNow(m){if(st.snd==="mute")return;if(st.snd!=="voice")chime(false);if(st.snd!=="siren")speak(m,false);}
 
     const distM=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
-
-    function getLim(acc,spd,isService){
-      if(!st.autoL)return st.manL==="unknown"?{b:"?",c:80}:{b:st.manL,c:+st.manL};
-      if(isService||(acc&&acc>22)||(spd>5&&spd<60))return{b:"60",c:60};
-      if(spd>=85)return{b:"120",c:120};
-      return{b:"?",c:80};
-    }
-    function setManL(v){st.autoL=false;st.manL=v;autoL.textContent="Auto: OFF";limN.textContent=getLim(0,0,false).b;save();}
-    function toggleAutoL(){st.autoL=!st.autoL;autoL.textContent="Auto: "+(st.autoL?"ON":"OFF");limN.textContent=getLim(0,0,false).b;save();}
-
+    function getLim(acc,spd){if(!st.autoL)return st.manL==="unknown"?{b:"?",c:80}:{b:st.manL,c:+st.manL};if((acc&&acc>22)||(spd>5&&spd<60))return{b:"60",c:60};if(spd>=85)return{b:"120",c:120};return{b:"?",c:80};}
+    function setManL(v){st.autoL=false;st.manL=v;autoL.textContent="Auto: OFF";limN.textContent=getLim(0,0).b;save();}
+    function toggleAutoL(){st.autoL=!st.autoL;autoL.textContent="Auto: "+(st.autoL?"ON":"OFF");limN.textContent=getLim(0,0).b;save();}
     function setMode(m){st.mode=m;tSp.value=m==="fuel"?85:m==="time"?110:95;tKl.value=m==="fuel"?14:m==="time"?11:12.5;calcT();save();drawChips();drawRoute();}
 
     function checkZ(lat,lng){
-      let near=null,best=1e9;
-      ZONES.forEach(z=>{const d=distM(lat,lng,z.lat,z.lng);if(d<best){best=d;near={...z,d:Math.round(d)};}});
-      if(near&&near.d<=500){
-        showHud(`🚨 ${near.d}m: ${near.n}`,"warn");
-        const k=near.n+near.lat;
-        if(lastZ!==k){lastZ=k;alertNow(near.t==="cam"?st.voice:`${near.n} in ${near.d} meters`);addRec(near.n,near.d+"m",near.lat,near.lng);}
-      }else lastZ="";
+      let near=null,best=1e9;ZONES.forEach(z=>{const d=distM(lat,lng,z.lat,z.lng);if(d<best){best=d;near={...z,d:Math.round(d)};}});
+      if(near&&near.d<=500){showHud(`🚨 ${near.d}m: ${near.n}`,"warn");const k=near.n+near.lat;if(lastZ!==k){lastZ=k;alertNow(near.t==="cam"?st.voice:`${near.n} in ${near.d} meters`);addRec(near.n,near.d+"m",near.lat,near.lng);}}else lastZ="";
     }
-
     function addRec(title,sub,lat,lng){st.rec=st.rec.filter(x=>x.title!==title);st.rec.unshift({title,sub,lat,lng});st.rec=st.rec.slice(0,8);save();drawRec();}
-
     function setPt(w,c,lbl){
       if(w==="from"){fC=c;fI.value=lbl;if(fM)map.removeLayer(fM);fM=L.circleMarker(c,{radius:8,color:"#fff",weight:2,fillColor:"#16a34a",fillOpacity:1}).addTo(map);}
       else{tC=c;tI.value=lbl;if(tM)map.removeLayer(tM);tM=L.circleMarker(c,{radius:9,color:"#fff",weight:2,fillColor:"#dc2626",fillOpacity:1}).addTo(map);addRec(lbl,st.mode.toUpperCase(),c[0],c[1]);checkZ(c[0],c[1]);}
       drawRoute();
     }
 
-    function drawRoute(){
+    async function drawRoute(){
       const s=fC||cur;if(!tC)return;if(rL)map.removeLayer(rL);
       const col=st.mode==="fuel"?"#16a34a":st.mode==="time"?"#dc2626":"#0284c7";
-      rL=L.polyline([s,tC],{color:col,weight:5}).addTo(map);map.fitBounds(rL.getBounds(),{padding:[60,60]});
-      const km=(distM(s[0],s[1],tC[0],tC[1])/1000).toFixed(1);
-      const lanes=km>20?"4 Lanes":"3 Lanes";
-      navMeta.textContent=`${km} km • ${lanes} • Turn Ahead`;
-      tKm.value=Math.max(1,Math.round(+km));calcT();
+      let pts=[s,tC],km=(distM(s[0],s[1],tC[0],tC[1])/1000).toFixed(1),mins=Math.max(1,Math.round(+km*1.1));
+      try{
+        const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${s[1]},${s[0]};${tC[1]},${tC[0]}?overview=full&geometries=geojson`);
+        const d=await res.json();
+        if(d.routes&&d.routes[0]){pts=d.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);km=(d.routes[0].distance/1000).toFixed(1);mins=Math.max(1,Math.round(d.routes[0].duration/60));}
+      }catch(_){}
+      rL=L.polyline(pts,{color:col,weight:6,opacity:.9}).addTo(map);map.fitBounds(rL.getBounds(),{padding:[60,60]});
+      navMeta.textContent=`${km} km • ${mins} min • ${+km>15?"4 Lanes":"3 Lanes"}`;tKm.value=Math.max(1,Math.round(+km));calcT();
     }
 
     function clrRoute(){fC=null;tC=null;fI.value="";tI.value="";navMeta.textContent="";if(fM){map.removeLayer(fM);fM=null;}if(tM){map.removeLayer(tM);tM=null;}if(rL){map.removeLayer(rL);rL=null;}}
-
-    async function revName(lat,lng){
-      try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`);const d=await r.json();if(d&&d.display_name)return d.display_name.split(",").slice(0,2).join(", ");}catch(_){}
-      return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-    }
-    async function findP(w){
-      const q=(w==="from"?fI.value:tI.value).trim();if(!q)return;
-      try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=en&limit=1&q=${encodeURIComponent(q+" UAE")}`);const d=await r.json();
-      if(d&&d[0]){const c=[+d[0].lat,+d[0].lon];setPt(w,c,d[0].display_name.split(",").slice(0,2).join(", "));map.setView(c,14);}}catch(_){}
-    }
+    async function revName(lat,lng){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat=${lat}&lon=${lng}`);const d=await r.json();if(d&&d.display_name)return d.display_name.split(",").slice(0,2).join(", ");}catch(_){}return`${lat.toFixed(4)}, ${lng.toFixed(4)}`;}
+    async function findP(w){const q=(w==="from"?fI.value:tI.value).trim();if(!q)return;try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&accept-language=en&limit=1&q=${encodeURIComponent(q+" UAE")}`);const d=await r.json();if(d&&d[0]){const c=[+d[0].lat,+d[0].lon];setPt(w,c,d[0].display_name.split(",").slice(0,2).join(", "));map.setView(c,14);}}catch(_){}}
     function gpsF(){setPt("from",cur,"Current GPS");setBox("to");if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{cur=[p.coords.latitude,p.coords.longitude];me.setLatLng(cur);setPt("from",cur,"Current GPS");});}
-
-    function syncDrv(){
-      mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";
-      const dc=document.getElementById("dChip");if(dc){dc.textContent=st.drv?"⏹ Driving":"▶ Start Drive";dc.classList.toggle("drv",st.drv);}
-      stT.textContent=st.drv?"Active • Auto-resumes":"Spotify safe • Auto-resume ON";
-    }
+    function syncDrv(){mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";const dc=document.getElementById("dChip");if(dc){dc.textContent=st.drv?"⏹ Driving":"▶ Start Drive";dc.classList.toggle("drv",st.drv);}stT.textContent=st.drv?"Active • Auto-resumes":"Spotify safe • Auto-resume ON";}
 
     function track(){
       if(!navigator.geolocation)return;if(wId!==null)navigator.geolocation.clearWatch(wId);
       wId=navigator.geolocation.watchPosition(p=>{
-        const{latitude:la,longitude:lo,speed,accuracy}=p.coords,kmh=speed?Math.round(speed*3.6):0;
-        cur=[la,lo];me.setLatLng(cur);
-        if(!tC){map.panTo(cur);map.setZoom(kmh>85?14:15);}
-        const loObj=getLim(accuracy,kmh,false);
-        limN.textContent=loObj.b;spdN.textContent=kmh;spc.classList.toggle("over",kmh>loObj.c);
-        if(kmh>loObj.c)alertNow("Speed above "+loObj.c);
-        checkZ(la,lo);
+        const{latitude:la,longitude:lo,speed,accuracy}=p.coords,kmh=speed?Math.round(speed*3.6):0;cur=[la,lo];me.setLatLng(cur);
+        if(!tC){map.panTo(cur);map.setZoom(kmh>85?14:15);}const loObj=getLim(accuracy,kmh);limN.textContent=loObj.b;spdN.textContent=kmh;
+        spc.classList.toggle("over",kmh>loObj.c);if(kmh>loObj.c)alertNow("Speed above "+loObj.c);checkZ(la,lo);
       },()=>showHud("GPS waiting"),{enableHighAccuracy:true,maximumAge:1500});
     }
 
     function toggleDrive(){st.drv=!st.drv;save();syncDrv();if(st.drv)track();else if(wId!==null){navigator.geolocation.clearWatch(wId);wId=null;}}
-    function markHaz(){addRec("Marked Alert","Map pin",cur[0],cur[1]);chime();showHud("Road alert saved");}
+    function markHaz(){addRec("Marked Alert","Map pin",cur[0],cur[1]);chime(true);showHud("Road alert saved");}
     function savePin(){const n=tI.value.trim()||"Saved Spot";st.pins.unshift({n,lat:(tC||cur)[0],lng:(tC||cur)[1]});save();drawChips();showHud("Saved "+n);}
-    function findFuel(){const s=ZONES.find(z=>z.t==="fuel")||{lat:25.278,lng:55.412,n:"Fuel Station"};setPt("to",[s.lat,s.lng],s.n);map.setView([s.lat,s.lng],14);showHud("⛽ "+s.n);}
+    function findFuel(){const s=ZONES.find(z=>z.t==="fuel");setPt("to",[s.lat,s.lng],s.n);map.setView([s.lat,s.lng],14);}
     function updRoad(){map.invalidateSize();showHud("Street data refreshed");}
     function recenter(){map.setView(cur,15);map.invalidateSize();if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{cur=[p.coords.latitude,p.coords.longitude];me.setLatLng(cur);map.setView(cur,15);});}
     function calcT(){const km=+tKm.value||0,sp=+tSp.value||80,kml=+tKl.value||12,pr=+tPr.value||2.61;tOut.textContent=`${Math.max(1,Math.round(km/sp*60))}m • ${(km/kml).toFixed(1)}L • AED ${((km/kml)*pr).toFixed(2)}`;}
     async function shareA(){if(navigator.share){try{await navigator.share({title:"UAE Map",url:APP_U});return;}catch(_){}}try{await navigator.clipboard.writeText(APP_U);showHud("Link copied");}catch(_){}}
     function clrAll(){st.rec=[];st.pins=[];save();drawChips();drawRec();showHud("History cleared");}
-
-    function drawChips(){
-      chips.innerHTML=`<button class="chip ${st.drv?"drv":""}" id="dChip" onclick="toggleDrive()">${st.drv?"⏹ Driving":"▶ Start Drive"}</button>
-        <button class="chip ${st.mode==="fuel"?"on":""}" onclick="setMode('fuel')">⛽ Fuel Save</button>
-        <button class="chip ${st.mode==="time"?"on":""}" onclick="setMode('time')">⏱️ On Time</button>
-        <button class="chip ${st.mode==="balanced"?"on":""}" onclick="setMode('balanced')">⚖️ Balanced</button>
-        <button class="chip" onclick="savePin()">➕ Save</button><button class="chip" onclick="clrRoute()">✕ Clear</button>`+
-        st.pins.map(p=>`<button class="chip" onclick="setPt('to',[${p.lat},${p.lng}],'${p.n.replace(/'/g,"\\'")}')">📌 ${p.n}</button>`).join("");
-    }
+    function drawChips(){chips.innerHTML=`<button class="chip ${st.drv?"drv":""}" id="dChip" onclick="toggleDrive()">${st.drv?"⏹ Driving":"▶ Start Drive"}</button><button class="chip ${st.mode==="fuel"?"on":""}" onclick="setMode('fuel')">⛽ Fuel Save</button><button class="chip ${st.mode==="time"?"on":""}" onclick="setMode('time')">⏱️ On Time</button><button class="chip ${st.mode==="balanced"?"on":""}" onclick="setMode('balanced')">⚖️ Balanced</button><button class="chip" onclick="savePin()">➕ Save</button><button class="chip" onclick="clrRoute()">✕ Clear</button>`+st.pins.map(p=>`<button class="chip" onclick="setPt('to',[${p.lat},${p.lng}],'${p.n.replace(/'/g,"\\'")}')">📌 ${p.n}</button>`).join("");}
     function drawRec(){recL.innerHTML=st.rec.length?st.rec.map(r=>`<div class="rec" onclick="setPt('to',[${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}')"><span>🕒 ${r.title} (${r.sub})</span><span>Set ›</span></div>`).join(""):`<div style="font-size:11px;color:#64748b">Tap map or search Where to?</div>`;}
 
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&map){map.invalidateSize();if(st.drv){syncDrv();track();}}});
-
     window.addEventListener("DOMContentLoaded",()=>{
       langS.value=st.lang;vSel.value=st.voice;manL.value=st.manL;volR.value=Math.round(st.vol*100);volP.textContent=Math.round(st.vol*100)+"%";
-      autoL.textContent="Auto: "+(st.autoL?"ON":"OFF");limN.textContent=getLim(0,0,false).b;
-      updSnd();drawChips();syncDrv();calcT();drawRec();
-
-      map=L.map("map",{zoomControl:false,preferCanvas:true}).setView(cur,13);
-      const Grid=L.GridLayer.extend({createTile:function(c){const t=document.createElement("canvas"),s=this.getTileSize();t.width=s.x;t.height=s.y;
-        const x=t.getContext("2d");x.fillStyle="#f1f5f9";x.fillRect(0,0,s.x,s.y);x.strokeStyle="#cbd5e1";x.lineWidth=1;
-        for(let i=0;i<=s.x;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,s.y);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(s.x,i);x.stroke();}
-        x.strokeStyle="#64748b";x.lineWidth=2;x.beginPath();x.moveTo(0,s.y/2);x.lineTo(s.x,s.y/2);x.stroke();x.beginPath();x.moveTo(s.x/2,0);x.lineTo(s.x/2,s.y);x.stroke();return t;}});
-      new Grid().addTo(map);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(map);
-
+      autoL.textContent="Auto: "+(st.autoL?"ON":"OFF");limN.textContent=getLim(0,0).b;updSnd();drawChips();syncDrv();calcT();drawRec();
+      map=L.map("map",{zoomControl:false}).setView(cur,13);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd"}).addTo(map);
       me=L.circleMarker(cur,{radius:9,color:"#fff",weight:2.5,fillColor:"#0284c7",fillOpacity:1}).addTo(map);
       map.on("click",async e=>{const c=[e.latlng.lat,e.latlng.lng],tg=box;(tg==="from"?fI:tI).value="Loading...";setPt(tg,c,await revName(c[0],c[1]));if(tg==="from")setBox("to");});
       setTimeout(()=>map.invalidateSize(),200);if(st.drv)track();
