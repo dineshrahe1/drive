@@ -65,6 +65,7 @@
     <h4>Trip Fuel &amp; Time</h4>
     <div class="tg"><input type="number" class="mi" id="tKm" value="55" oninput="calcT()"/><input type="number" class="mi" id="tSp" value="90" oninput="calcT()"/><input type="number" class="mi" id="tKl" value="12" oninput="calcT()"/><input type="number" step="0.01" class="mi" id="tPr" value="2.61" oninput="calcT()"/></div>
     <div id="tOut" style="font-size:12px;font-weight:700;margin-bottom:8px"></div>
+    <h4>Route &amp; History</h4>
     <div class="mr"><button class="mb" style="flex:1" onclick="updRoad()">Street Update</button><button class="mb g" onclick="shareA()">Share</button><button class="mb r" onclick="clrAll()">Clear</button></div>
   </div>
 
@@ -81,7 +82,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v16";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v18";
     const DEF={drv:false,autoL:true,manL:"unknown",mode:"fuel",voice:"Speed camera ahead in 500 meters",lang:"en",snd:"both",vol:0.8,pins:[],rec:[]};
     const ZONES=[{t:"cam",n:"Speed Radar (500m)",lat:25.245,lng:55.375},{t:"cam",n:"E311 Camera (500m)",lat:25.218,lng:55.512},{t:"sig",n:"Traffic Signal (500m)",lat:25.295,lng:55.432},{t:"fuel",n:"ADNOC / ENOC Station",lat:25.278,lng:55.412}];
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
@@ -173,7 +174,7 @@
       langS.value=st.lang;vSel.value=st.voice;manL.value=st.manL;volR.value=Math.round(st.vol*100);volP.textContent=Math.round(st.vol*100)+"%";
       autoL.textContent="Auto: "+(st.autoL?"ON":"OFF");limN.textContent=getLim(0,0).b;updSnd();drawChips();syncDrv();calcT();drawRec();
       map=L.map("map",{zoomControl:false}).setView(cur,13);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd"}).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(map);
       me=L.circleMarker(cur,{radius:9,color:"#fff",weight:2.5,fillColor:"#0284c7",fillOpacity:1}).addTo(map);
       map.on("click",async e=>{const c=[e.latlng.lat,e.latlng.lng],tg=box;(tg==="from"?fI:tI).value="Loading...";setPt(tg,c,await revName(c[0],c[1]));if(tg==="from")setBox("to");});
       setTimeout(()=>map.invalidateSize(),200);if(st.drv)track();
