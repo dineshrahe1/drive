@@ -98,7 +98,7 @@
     .plan-line{font-size:11px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;padding-top:4px;border-top:1px solid #e2e8f0}
     .stop-btn{background:#ef4444;color:#fff;border:none;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:800;font-family:inherit}
 
-    /* WHITE BACKGROUND Settings Drawer with large boxes & readable text */
+    /* WHITE BACKGROUND Settings Drawer */
     .drw{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:10px;right:10px;bottom:10px;overflow-y:auto;background:#ffffff;color:#0f172a;border:2px solid #cbd5e1;border-radius:24px;padding:16px;z-index:1300;display:none;box-shadow:0 18px 42px rgba(15,23,42,.35)}
     .drw.open{display:block}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn,body.menu-open .quick-lim-pop{display:none}
@@ -285,10 +285,13 @@
     </div>
 
     <div class="card">
-      <h4>6. Saved Locations, Map Cache &amp; App Actions</h4>
+      <h4>6. Saved Locations, Map Cache &amp; HD Map Token</h4>
       <div class="mr">
         <button class="mb s" style="flex:1" onclick="saveCurAs('home')">Set Cur = Home</button>
         <button class="mb s" style="flex:1" onclick="saveCurAs('work')">Set Cur = Work</button>
+      </div>
+      <div class="mr">
+        <input type="text" class="mi" id="mapboxTokI" placeholder="Optional: Mapbox Token (English HD Map)" onchange="saveMapboxTok(this.value)" />
       </div>
       <div class="mr">
         <button class="mb g" style="flex:1" id="dlMapBtn" onclick="downloadAreaMap()">📥 Download Area Map</button>
@@ -336,8 +339,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const APP_URL = "https://dineshrahe1.github.io/drive/";
-    const STORE_KEY = "uae_smart_drive_pro_v6";
-    const TILE_CACHE_NAME = "uae-smart-drive-tiles-v1";
+    const STORE_KEY = "uae_smart_drive_pro_v7";
+    const TILE_CACHE_NAME = "uae-smart-drive-tiles-v2";
     const OVER_LIMIT_COOLDOWN_MS = 7 * 60 * 1000;
 
     // Strip Arabic characters so road & place labels stay clean English
@@ -374,7 +377,7 @@
     const DEF = {
       drv: false, sat: false, region: "dxb", roadLim: "auto", sirenAt: 98,
       l100: 8.5, fuelPrice: 3.16, salikGates: 0, salikRate: 4,
-      rotDeg: 0, lang: "en", snd: "voice", vol: 1.0,
+      rotDeg: 0, lang: "en", snd: "voice", vol: 1.0, mapboxTok: "",
       homeC: [25.3025, 55.4485], workC: [25.0695, 55.1412],
       en: { cam: 1, e311: 1, sig: 1, spd: 1, srv: 1, haz: 1, gas: 1 }
     };
@@ -402,13 +405,27 @@
       document.body.classList.toggle("menu-open", drw.classList.contains("open"));
     };
 
+    function getActiveTileUrl() {
+      if (st.sat) return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+      if (st.mapboxTok && st.mapboxTok.trim().length > 10) {
+        return `https://api.mapbox.com/styles/v1/mapbox/navigation-day-v1/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(st.mapboxTok.trim())}`;
+      }
+      return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    }
+
+    function saveMapboxTok(v) {
+      st.mapboxTok = (v || "").trim();
+      save();
+      setTiles();
+      showHud(st.mapboxTok ? "✅ Mapbox Navigation HD enabled" : "Switched to Standard Street Map");
+    }
+
     /* Cached tile layer so downloaded tiles work offline/fast */
     const CachedTileLayer = L.TileLayer.extend({
       createTile(coords, done) {
         const img = document.createElement("img");
         img.alt = "";
         img.setAttribute("role", "presentation");
-        img.crossOrigin = "anonymous";
         const url = this.getTileUrl(coords);
         L.DomEvent.on(img, "load", () => done(null, img));
         L.DomEvent.on(img, "error", async () => {
@@ -443,9 +460,7 @@
       dlMapBtn.textContent = "⏳ Caching...";
       const cache = await caches.open(TILE_CACHE_NAME);
       const center = destC ? [(cur[0] + destC[0]) / 2, (cur[1] + destC[1]) / 2] : cur;
-      const baseUrl = st.sat
-        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+      const baseUrl = getActiveTileUrl();
       let saved = 0;
       for (const z of [13, 14, 15, 16]) {
         const t = latLngToTile(center[0], center[1], z);
@@ -453,7 +468,7 @@
           for (let dy = -2; dy <= 2; dy++) {
             const u = baseUrl.replace("{z}", z).replace("{x}", t.x + dx).replace("{y}", t.y + dy);
             try {
-              const resp = await fetch(u, { mode: "cors" });
+              const resp = await fetch(u);
               if (resp.ok) { await cache.put(u, resp.clone()); saved++; }
             } catch (_) {}
           }
@@ -605,20 +620,17 @@
     function setCustomSiren(v) { st.sirenAt = Math.max(30, +v || 98); save(); syncLimitUI(); }
     function stepSiren(d) { setCustomSiren((+st.sirenAt || 98) + d); }
 
-    /* High-contrast English street tiles + fast satellite fallback */
+    /* Working key-free OpenStreetMap street tiles + Esri satellite tiles */
     function setTiles() {
       if (tileL) map.removeLayer(tileL);
-      const url = st.sat
-        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        : "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
-      tileL = new CachedTileLayer(url, {
-        maxZoom: 20,
-        maxNativeZoom: 18,
+      tileL = new CachedTileLayer(getActiveTileUrl(), {
+        maxZoom: 19,
+        maxNativeZoom: 19,
         detectRetina: true
       }).addTo(map);
       satBtn.classList.toggle("blue", st.sat);
     }
-    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "English Street Map"); }
+    function toggleSat() { st.sat = !st.sat; save(); setTiles(); showHud(st.sat ? "Satellite HD" : "Street Map"); }
     function applyRot() {
       document.getElementById("map").style.transform = `rotate(${st.rotDeg}deg)`;
       rotBtn.textContent = Math.round(st.rotDeg) === 0 ? "🧭" : "0°";
@@ -642,7 +654,6 @@
       return tail.length >= 2 ? [cur, ...tail.slice(1)] : [cur, ...(destC ? [destC] : [])];
     }
 
-    /* Zoom in clearly on the route */
     function zoomRoute(pts) {
       if (!pts || pts.length < 2) return;
       map.invalidateSize();
@@ -700,7 +711,6 @@
       if (startSnapshot) startPlanLine.textContent = startSnapshot;
     }
 
-    /* Score routes for Fuel Saving + On-Time arrival and list all routes with details */
     function scoreRoute(rt) {
       const fL = +(rt.km * st.l100 / 100).toFixed(1);
       const fAed = +(fL * st.fuelPrice).toFixed(2);
@@ -997,6 +1007,7 @@
       mFuelP.value = st.fuelPrice;
       mSal.value = st.salikRate;
       salikTxt.textContent = st.salikGates;
+      mapboxTokI.value = st.mapboxTok || "";
 
       applyRot();
       renderAlerts();
@@ -1004,7 +1015,7 @@
       syncLimitUI();
       updateStats();
 
-      map = L.map("map", { zoomControl: false, maxZoom: 20, zoomSnap: 0.5 }).setView(cur, 16);
+      map = L.map("map", { zoomControl: false, maxZoom: 19, zoomSnap: 0.5 }).setView(cur, 16);
       setTiles();
       meM = L.circleMarker(cur, { radius: 10, color: "#fff", weight: 3, fillColor: "#0284c7", fillOpacity: 1 }).addTo(map);
       map.on("click", e => {
