@@ -17,59 +17,11 @@
     .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .hero-card {
-      position: relative;
       background: #ffffff;
       border: 2px solid #facc15;
       border-radius: 14px;
       padding: 10px 12px;
-      overflow: hidden;
     }
-    .hero-main { position: relative; z-index: 1; padding-right: 112px; }
-    @media (max-width: 560px) { .hero-main { padding-right: 0; } }
-
-    .lottery-punch {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 98px;
-      height: 98px;
-      border-radius: 50%;
-      border: 3px dashed #d97706;
-      background: radial-gradient(circle, #fffbeb 55%, #fef3c7 100%);
-      color: #92400e;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      transform: rotate(-10deg);
-      box-shadow: inset 0 0 0 2px #fde68a, 0 2px 6px rgba(180, 83, 9, 0.14);
-      pointer-events: none;
-      z-index: 2;
-      padding: 6px;
-    }
-    @media (max-width: 560px) {
-      .lottery-punch {
-        position: static;
-        transform: rotate(-4deg);
-        margin: 8px 0 4px auto;
-        width: 92px;
-        height: 92px;
-      }
-    }
-    .punch-top { font-size: 8.5px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; color: #b45309; }
-    .punch-mid {
-      margin: 3px 0;
-      padding: 2px 6px;
-      border-top: 1.5px solid #d97706;
-      border-bottom: 1.5px solid #d97706;
-      font-size: 10.5px;
-      font-weight: 900;
-      color: #78350f;
-      line-height: 1.15;
-    }
-    .punch-bot { font-size: 8px; font-weight: 800; letter-spacing: 0.5px; color: #b45309; }
-
     .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
     .top-pill {
       background: #fef9c3; border: 1px solid #fde047; color: #854d0e;
@@ -218,32 +170,24 @@
 <body>
   <div class="container">
     <div class="hero-card">
-      <div class="lottery-punch" aria-hidden="true">
-        <span class="punch-top">UAE LOTTERY</span>
-        <span class="punch-mid">50/50<br />POOL</span>
-        <span class="punch-bot">LUCKY DAY</span>
+      <div class="badge-row">
+        <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
+        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:55 AM UAE</span></span>
+      </div>
+      <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
+      <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
+      <div class="phones">
+        <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
+        <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
       </div>
 
-      <div class="hero-main">
-        <div class="badge-row">
-          <span class="top-pill">✨ UAE LOTTERY — LUCKY DAY (9:30 PM) • 50/50 SPLIT</span>
-          <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:51 AM UAE</span></span>
-        </div>
-        <h1>Dinesh &amp; Shanker — UAE Lottery Syndicate Dashboard</h1>
-        <div class="hero-sub">AED 200/Month Plan (AED 100 + AED 100 • AED 50/Ticket)</div>
-        <div class="phones">
-          <span class="ph-dinesh">📱 Dinesh: +971 50 983 6906</span>
-          <span class="ph-shanker">📱 Shanker: +971 52 274 1121</span>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
-          <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
-          <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
-          <button type="button" class="btn btn-coins" onclick="burstCoins(28)">🪙 Gold Coins</button>
-          <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
-          <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
-        </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
+        <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
+        <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
+        <button type="button" class="btn btn-coins" onclick="burstCoins(28)">🪙 Gold Coins</button>
+        <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
+        <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
       </div>
 
       <div id="excelLogPanel" class="excel-panel">
@@ -393,10 +337,10 @@
 
   <script>
     const LIVE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
-    const STORAGE_KEY = "dinesh_shanker_v11";
+    const STORAGE_KEY = "dinesh_shanker_v12";
 
     const initialState = {
-      updated: "Sun, Dec 13, 2026 • 07:51 AM UAE",
+      updated: "Sun, Dec 13, 2026 • 07:55 AM UAE",
       logs: [
         { date: "2026-12-12", member: "Dinesh", amt: 100, note: "50/50 Pool Share", status: "Paid" },
         { date: "2026-12-12", member: "Shanker", amt: 100, note: "50/50 Pool Share", status: "Paid" }
