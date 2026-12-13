@@ -625,6 +625,7 @@
       }
       if (curStyle !== want) return;
       map.setStyle(s, { diff: false });
+      if (s && s.__vec) vecCheck();
     }
     function updThemeBtn() { $("themeBtn").textContent = st.theme === "day" ? "☀️" : st.theme === "night" ? "🌙" : "🌓"; }
     function setTheme(v) { st.theme = v; save(); $("themeSel").value = v; applyStyle(); }
@@ -1830,7 +1831,7 @@
           vecCache[nm] = JSON.stringify(j); ttTpl.vec = true; lsSet("ttTpl", ttTpl);
         } catch (e) { if (navigator.onLine) { vecCache[nm] = false; if (/^40/.test(e.message)) { ttTpl.vec = false; lsSet("ttTpl", ttTpl); } } return null; }
       }
-      const s = JSON.parse(vecCache[nm]);
+      const s = JSON.parse(vecCache[nm]); s.__vec = 1;
       (s.layers || []).forEach(l => { const tf = l.layout && l.layout["text-field"]; if (tf && JSON.stringify(tf).includes("name")) l.layout["text-field"] = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], tf]; });
       return s;
     }
@@ -1844,7 +1845,7 @@
       const ours = ["route-line", "route-casing", "alt-line", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
       const f = fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties) && !/road|street|highway|transport|shield|route|motorway/i.test((x.layer.id || "") + (x.sourceLayer || "")))
              || fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties));
-      if (!f) return;
+      if (!f) { if (!isNav()) tapNoData(e); return; }
       const nm = placeName(f.properties), g = f.geometry, c = g && g.type === "Point" ? g.coordinates : [e.lngLat.lng, e.lngLat.lat];
       const cat = cleanName(f.properties.category || f.properties.class || f.properties.subclass || f.properties.type || "").replace(/_/g, " ");
       const id = "pa" + Date.now();
@@ -1859,6 +1860,42 @@
       } catch (_) {}
       try { const j = await (await fetch(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&lang=en`)).json(); const p = j.features && j.features[0] && j.features[0].properties; if (p) return [p.street, p.district || p.city].filter(Boolean).join(", "); } catch (_) {}
       return "";
+    }
+
+    // If the HD map does not draw within 7 s, go back to the normal TomTom map for good
+    let vecErr = 0;
+    function vecCheck() {
+      vecErr = 0;
+      const onErr = () => { vecErr++; };
+      map.on("error", onErr);
+      clearTimeout(vecCheck.t);
+      vecCheck.t = setTimeout(() => {
+        map.off && map.off("error", onErr);
+        let n = 0; try { n = map.queryRenderedFeatures().filter(f => !["route", "alts", "trf", "fuel", "dest", "haz"].includes(f.source)).length; } catch (_) {}
+        if (!n || !map.getLayer("route-line")) {
+          ttTpl.vec = false; lsSet("ttTpl", ttTpl); curStyle = ""; applyStyle(true);
+        }
+      }, 7000);
+    }
+    // Normal map has no shop data: look up the nearest named place
+    async function nearPlace(la, lo) {
+      try {
+        const q = `[out:json][timeout:8];(node(around:45,${la},${lo})[name];way(around:30,${la},${lo})[name][!highway];);out center 8;`;
+        const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
+        let best = null, bd = 1e9;
+        (j.elements || []).forEach(e => { const a = e.lat ?? e.center?.lat, o = e.lon ?? e.center?.lon; if (a == null) return; const d = distM(la, lo, a, o); if (d < bd) { bd = d; best = { n: cleanName(e.tags["name:en"] || e.tags.name), c: [o, a], cat: (e.tags.shop || e.tags.amenity || e.tags.tourism || "").replace(/_/g, " ") }; } });
+        return best;
+      } catch (_) { return null; }
+    }
+
+    async function tapNoData(e) {
+      const la = e.lngLat.lat, lo = e.lngLat.lng, id = "pn" + Date.now();
+      openPop([lo, la], `<div id="${id}">⏳ Finding place…</div>`);
+      const [p, adr] = await Promise.all([nearPlace(la, lo), placeAddress(la, lo)]);
+      const el = document.getElementById(id); if (!el) return;
+      const c = p ? p.c : [lo, la], nm = p ? p.n : (adr || "Dropped pin");
+      if (popup && p) popup.setLngLat(c);
+      el.innerHTML = `<b>${esc(nm)}</b>${p && p.cat ? `<div style="font-size:12px;opacity:.7">${esc(p.cat)}</div>` : ""}${adr && p ? `<div style="font-size:12px;opacity:.8;margin-top:3px">${esc(adr)}</div>` : ""}<button class="pop-btn" onclick="setDest([${c[1]},${c[0]}],'${esc(nm).replace(/'/g, "")}')">📍 Go here</button>`;
     }
 
     /* ================= Coming back to the app ================= */
