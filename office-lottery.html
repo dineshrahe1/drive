@@ -1,147 +1,761 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Office Team — UAE Lottery Lucky Day Chart</title>
-<style>
-  :root {
-    --bg: #0b1120;
-    --card: #131c31;
-    --card2: #18233c;
-    --border: #263554;
-    --gold: #f5b942;
-    --green: #22c55e;
-    --red: #ef4444;
-    --blue: #38bdf8;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 780px; margin: auto; }
-  .header { background: linear-gradient(135deg, #172554, #0f172a); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-  .header h1 { font-size: 18px; color: var(--gold); margin-bottom: 4px; }
-  .header p { font-size: 12px; color: var(--muted); }
-  .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11px; }
-  .badge { background: rgba(245, 185, 66, 0.14); border: 1px solid rgba(245, 185, 66, 0.35); color: var(--gold); padding: 4px 8px; border-radius: 6px; font-weight: 600; }
-  .badge.blue { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: var(--blue); }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-  .stat label { font-size: 11px; color: var(--muted); display: block; }
-  .stat .val { font-size: 17px; font-weight: 700; margin-top: 2px; }
-  .green { color: var(--green); }
-  .red { color: var(--red); }
-  .gold { color: var(--gold); }
-  .section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .section h2 { font-size: 14px; color: var(--gold); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .members { display: flex; flex-wrap: wrap; gap: 6px; }
-  .member-chip { background: var(--card2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 11px; }
-  .balls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .ball { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; border: 1px solid #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-  .ball.mo { background: var(--gold); color: #0b1120; border-color: var(--gold); }
-  .status-pill { padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; }
-  .status-bought { background: rgba(34, 197, 94, 0.16); color: var(--green); }
-  .status-next { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
-  .footer { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 0 18px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Lottery Syndicate Dashboard — UAE Lucky Day</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #fefce8 0%, #f5f5dc 50%, #f0fdf4 100%);
+      color: #1e293b;
+      padding: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+
+    .hero-card {
+      background: #ffffff;
+      border: 2px solid #facc15;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+    .top-pill {
+      background: #fef9c3; border: 1px solid #fde047; color: #854d0e;
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .time-bar {
+      background: #0f172a; color: #f8fafc;
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    }
+    .time-bar span { color: #facc15; }
+    .hero-card h1 { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .hero-sub { font-size: 11.5px; color: #475569; margin-top: 2px; font-weight: 600; }
+    .phones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 11.5px; font-weight: 700; }
+    .ph-office { color: #047857; }
+    .ph-pool { color: #1d4ed8; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .btn {
+      border: none; border-radius: 999px; padding: 6px 11px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-wa { background: #10b981; color: #fff; }
+    .btn-link { background: #4f46e5; color: #fff; }
+    .btn-exp { background: #0284c7; color: #fff; }
+    .btn-coins { background: #f59e0b; color: #1e293b; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-reset { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-del {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+      border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi {
+      background: #ffffff; border-radius: 12px; padding: 8px 10px; border: 2px solid #cbd5e1;
+    }
+    .kpi-purple { border-color: #a855f7; }
+    .kpi-green { border-color: #22c55e; }
+    .kpi-red { border-color: #f43f5e; }
+    .kpi-blue { border-color: #38bdf8; }
+    .kpi-gold { border-color: #eab308; }
+    .kpi-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;
+    }
+    .mini-pill {
+      background: #7c3aed; color: #fff; border: none; border-radius: 999px;
+      padding: 2px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 2px; color: #0f172a; }
+    .kpi-sub { font-size: 10.5px; color: #475569; margin-top: 2px; font-weight: 600; }
+    .txt-green { color: #059669; }
+    .txt-red { color: #e11d48; }
+    .txt-blue { color: #2563eb; }
+    .txt-gold { color: #b45309; }
+
+    .section-card {
+      background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 10px 12px;
+    }
+    .sec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .sec-top h2 { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .sec-desc { font-size: 11px; color: #475569; margin-bottom: 6px; }
+
+    .excel-panel {
+      display: none; margin-top: 8px; background: #f8fafc;
+      border: 1.5px solid #94a3b8; border-radius: 10px; padding: 8px;
+    }
+    .excel-panel.open { display: block; }
+    .excel-table { width: 100%; border-collapse: collapse; min-width: 580px; background: #fff; }
+    .excel-table th, .excel-table td {
+      border: 1px solid #cbd5e1; padding: 5px 6px; font-size: 11.5px; text-align: left;
+    }
+    .excel-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+
+    .tbl-scroll { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; }
+    table.main-tbl { width: 100%; border-collapse: collapse; min-width: 880px; }
+    table.main-tbl th {
+      background: #0f172a; color: #f8fafc; font-size: 10px; font-weight: 800;
+      text-transform: uppercase; padding: 7px 8px; text-align: left; white-space: nowrap;
+    }
+    table.main-tbl.brown th { background: #5c3a14; color: #fef3c7; }
+    table.main-tbl td {
+      padding: 6px 8px; border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle; background: #fff;
+    }
+    .nowrap { white-space: nowrap; }
+    .balls { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .ball-day {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #e68a1e; color: #fff; font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ball-mo {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #6d28d9; color: #fff; font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .cell-in {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
+      font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
+    }
+    .remark-box {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
+      font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
+      width: 230px; min-height: 44px; line-height: 1.35; resize: vertical;
+      font-family: inherit; white-space: normal;
+    }
+    .past-remark {
+      font-size: 11.5px; font-weight: 600; color: #334155;
+      line-height: 1.4; min-width: 240px; white-space: normal;
+    }
+    .status-sel {
+      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .st-bought { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; }
+    .st-sched { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+    .toast { text-align: center; font-size: 11.5px; font-weight: 700; color: #047857; min-height: 14px; }
+
+    .gold-coin {
+      position: fixed;
+      top: -30px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #facc15 45%, #d97706 100%);
+      border: 2px solid #b45309;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35);
+      pointer-events: none;
+      z-index: 9999;
+      animation: goldFall 1.9s linear forwards;
+    }
+    @keyframes goldFall {
+      to {
+        transform: translateY(108vh) rotate(440deg);
+        opacity: 0.15;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <div class="hero-card">
+      <div class="badge-row">
+        <span class="top-pill">🏢 OFFICE LOTTERY — UAE LUCKY DAY (9:30 PM) • EQUAL SHARE</span>
+        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:59 AM UAE</span></span>
+      </div>
+      <h1>Office Lottery Syndicate Dashboard — UAE Lucky Day</h1>
+      <div class="hero-sub">Team Pool Plan (Equal Member Share • AED 50/Ticket)</div>
+      <div class="phones">
+        <span class="ph-office">🏢 Office Pool Coordinator: Dinesh (+971 50 983 6906)</span>
+        <span class="ph-pool">👥 Co-Lead: Shanker (+971 52 274 1121)</span>
+      </div>
 
-<div class="header">
-  <h1>Office Team — UAE Lottery Live Chart</h1>
-  <p>Weekly Syndicate (Saturday &amp; Wednesday) • Equal Split (20% Each)</p>
-  <div class="meta-bar">
-    <span class="badge">Updated: 12 Dec 2026, 7:30 PM GST</span>
-    <span class="badge blue">Prize Custody: Ticket Buyer</span>
+      <div class="btn-row">
+        <button type="button" class="btn btn-wa" onclick="exportWhatsAppImage()">📸 WhatsApp Image</button>
+        <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
+        <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
+        <button type="button" class="btn btn-coins" onclick="burstCoins(28)">🪙 Gold Coins</button>
+        <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
+        <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
+      </div>
+
+      <div id="excelLogPanel" class="excel-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+          <b>📊 Office Member Contribution &amp; Payment Log</b>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-wa" style="padding:4px 9px;font-size:11px;" onclick="addExcelLogRow()">+ Add Row</button>
+            <button type="button" class="btn btn-reset" style="padding:4px 9px;font-size:11px;" onclick="hideLogPanel()">Hide Log ✕</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="excel-table">
+            <thead>
+              <tr>
+                <th>Select Date</th>
+                <th>Member</th>
+                <th>Amount (AED)</th>
+                <th>Note</th>
+                <th>Status</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="excelLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="addDrawPanel" class="excel-panel">
+        <b>+ Add Office Draw Row</b>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
+          <input id="ndDate" class="cell-in" style="width:100%;" placeholder="Sat, 19 Dec 2026" />
+          <input id="ndDays" class="cell-in" style="width:100%;" placeholder="03,08,15,21,27,31" />
+          <input id="ndMo" class="cell-in" style="width:100%;" type="number" value="08" min="1" max="12" />
+          <input id="ndAmt" class="cell-in" style="width:100%;" type="number" value="50" min="0" />
+          <input id="ndRemark" class="cell-in" style="width:100%;" placeholder="Office group pick reason" />
+          <button type="button" class="btn btn-dark" onclick="createDrawRow()">Save Draw</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastMsg"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi-purple">
+        <div class="kpi-head">
+          <span>CONTRIBUTED POOL</span>
+          <button type="button" class="mini-pill" id="logToggleBtn" onclick="toggleLogPanel()">Log ✎</button>
+        </div>
+        <div class="kpi-val" id="kpiPool">AED 200.00</div>
+        <div class="kpi-sub" id="kpiPoolSub">2 Entries • Equal Team Pool</div>
+      </div>
+
+      <div class="kpi kpi-green">
+        <div class="kpi-head"><span>TICKETS &amp; AMOUNT</span><span>🎟️</span></div>
+        <div class="kpi-val"><span class="txt-green" id="kpiBought">1</span> Bought &nbsp; <span class="txt-blue" id="kpiBal">3</span> Bal</div>
+        <div class="kpi-sub" id="kpiBoughtSub">Spent: AED 50 • Total Draws: 4</div>
+      </div>
+
+      <div class="kpi kpi-red">
+        <div class="kpi-head"><span>CASH POOL AMOUNT</span><span>🏦</span></div>
+        <div class="kpi-val txt-green" id="kpiCash">AED 150.00</div>
+        <div class="kpi-sub txt-green" id="kpiCashSub">Remaining office pool</div>
+      </div>
+
+      <div class="kpi kpi-blue">
+        <div class="kpi-head"><span>SCHEDULED AMOUNT</span><span>🎫</span></div>
+        <div class="kpi-val" id="kpiSched">AED 200.00</div>
+        <div class="kpi-sub" id="kpiSchedSub">4 draws scheduled</div>
+      </div>
+
+      <div class="kpi kpi-gold">
+        <div class="kpi-head"><span>WINNINGS AMOUNT</span><span>🏆</span></div>
+        <div class="kpi-val txt-gold" id="kpiWin">AED 0.00</div>
+        <div class="kpi-sub" id="kpiWinSub">0 winning draws</div>
+      </div>
+
+      <div class="kpi kpi-red">
+        <div class="kpi-head"><span>NET P&amp;L AMOUNT</span><span class="txt-red" id="kpiPct">-100.0%</span></div>
+        <div class="kpi-val txt-red" id="kpiPnl">-AED 50.00</div>
+        <div class="kpi-sub" id="kpiPnlSub">Per Member (2): -AED 25 | Win/Ea: AED 0</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-top">
+        <h2>📅 Office Syndicate Schedule, Lucky Numbers, Official Result &amp; Remarks</h2>
+      </div>
+      <div class="sec-desc">
+        Office pool draw tracker before <b>9:30 PM UAE draw</b>. Remarks wrap cleanly so every office member can read full notes easily.
+      </div>
+      <div class="tbl-scroll">
+        <table class="main-tbl">
+          <thead>
+            <tr>
+              <th>Draw Date &amp; Buy Time</th>
+              <th>Lucky Days (6)</th>
+              <th>Mo</th>
+              <th>Amount</th>
+              <th>Chance ID</th>
+              <th>Full Official Number</th>
+              <th>Status</th>
+              <th>Win (AED)</th>
+              <th>Why These Numbers Chosen (Full Remark)</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="mainBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-top">
+        <h2>📜 UAE Lottery Past Winning History &amp; Easy Pattern Notes</h2>
+        <button type="button" class="btn btn-dark" onclick="toggleDrawer('pastWinPanel')">+ Add Past Win</button>
+      </div>
+      <div class="sec-desc">
+        Past official UAE Lottery Lucky Day results recorded for office group pattern review and number selection.
+      </div>
+
+      <div id="pastWinPanel" class="excel-panel" style="margin-bottom:8px;">
+        <b>+ Add Winning Draw</b>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
+          <input id="pwDate" class="cell-in" style="width:100%;" placeholder="Sat, 19 Dec 2026" />
+          <input id="pwDays" class="cell-in" style="width:100%;" placeholder="03,08,15,21,27,31" />
+          <input id="pwMo" class="cell-in" style="width:100%;" type="number" value="08" />
+          <input id="pwNote" class="cell-in" style="width:100%;" placeholder="Easy pattern note" />
+          <button type="button" class="btn btn-wa" onclick="addPastWinRow()">Save</button>
+        </div>
+      </div>
+
+      <div class="tbl-scroll">
+        <table class="main-tbl brown">
+          <thead>
+            <tr>
+              <th>Draw Date &amp; Time</th>
+              <th>Winning Numbers (6 Days + Month)</th>
+              <th>Easy Pattern / Match Remark</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="pastBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
-</div>
 
-<div class="grid">
-  <div class="stat"><label>Total Pool (5 Members)</label><div class="val gold">AED 250</div></div>
-  <div class="stat"><label>Ticket Cost / Draw</label><div class="val">AED 50</div></div>
-  <div class="stat"><label>Total Winnings</label><div class="val green">AED 0</div></div>
-  <div class="stat"><label>Net P/L</label><div class="val">AED 0 (0%)</div></div>
-</div>
+  <script>
+    const LIVE_URL = "https://dineshrahe1.github.io/drive/office-lottery.html";
+    const STORAGE_KEY = "office_lottery_v1";
 
-<div class="section">
-  <h2>Syndicate Members (AED 50 Each)</h2>
-  <div class="members">
-    <div class="member-chip"><span class="dot"></span>Arun — Paid</div>
-    <div class="member-chip"><span class="dot"></span>Karthik — Paid</div>
-    <div class="member-chip"><span class="dot"></span>Seeni — Paid</div>
-    <div class="member-chip"><span class="dot"></span>Suresh — Paid</div>
-    <div class="member-chip"><span class="dot"></span>Dinesh — Paid</div>
-  </div>
-</div>
+    const initialState = {
+      updated: "Sun, Dec 13, 2026 • 07:59 AM UAE",
+      logs: [
+        { date: "2026-12-12", member: "Dinesh", amt: 100, note: "Office Pool Share", status: "Paid" },
+        { date: "2026-12-12", member: "Shanker", amt: 100, note: "Office Pool Share", status: "Paid" }
+      ],
+      draws: [
+        {
+          date: "Sat, 12 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [4, 9, 14, 17, 25, 30],
+          mo: 6,
+          amt: 50,
+          chanceId: "AZ2338334",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Bought",
+          win: 0,
+          remark: "Office group pick combining team lucky numbers (9, 14, 25) with recent hot numbers (17, 30) and Month 06."
+        },
+        {
+          date: "Sat, 19 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [3, 8, 15, 21, 27, 31],
+          mo: 8,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "Office pool Saturday pick mixing team birth dates (3, 8, 21) with overdue high numbers (27, 31) and Month 08."
+        },
+        {
+          date: "Sat, 26 Dec 2026",
+          time: "11:30 AM – 12:30 PM",
+          days: [2, 11, 16, 20, 24, 29],
+          mo: 3,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "Office group balanced pick using repeat numbers (11, 20) plus low-to-high spread (2, 16, 24, 29) and Month 03."
+        },
+        {
+          date: "Sat, 02 Jan 2027",
+          time: "11:30 AM – 12:30 PM",
+          days: [5, 10, 18, 22, 26, 28],
+          mo: 10,
+          amt: 50,
+          chanceId: "PENDING",
+          official: "06-11-12-18-19-20 + M: 10",
+          status: "Schedule",
+          win: 0,
+          remark: "First draw of the new year for the office pool: combines past winning 18 with 5-series and 10-series picks + Month 10."
+        }
+      ],
+      pastWins: [
+        { date: "Sat, 12 Dec 2026", time: "9:30 PM UAE", days: [6, 11, 12, 18, 19, 20], mo: 10, remark: "Official Draw 261212: consecutive cluster (11-12 & 18-19-20) + Month 10." },
+        { date: "Wed, 09 Dec 2026", time: "9:30 PM UAE", days: [2, 10, 17, 20, 21, 30], mo: 3, remark: "Official Draw 261209: 2 numbers (17, 30) matched our Draw 1 office ticket." },
+        { date: "Sat, 29 Nov 2026", time: "9:30 PM UAE", days: [5, 9, 14, 18, 24, 29], mo: 6, remark: "3 numbers (9, 14, 18) + Month 06 matched our group core selection." },
+        { date: "Sat, 15 Nov 2026", time: "9:30 PM UAE", days: [3, 11, 16, 20, 25, 31], mo: 8, remark: "High-20s & 30s hit pattern (20, 25, 31) with Month 08." },
+        { date: "Wed, 28 Oct 2026", time: "9:30 PM UAE", days: [4, 9, 14, 19, 25, 29], mo: 8, remark: "Strong 4-9-14-25 root cluster tracked for Saturday draws." },
+        { date: "Sat, 10 Oct 2026", time: "9:30 PM UAE", days: [3, 11, 16, 22, 27, 30], mo: 6, remark: "Balanced 3 odd + 3 even numbers (11, 27, 30) with Month 06." }
+      ]
+    };
 
-<div class="section">
-  <h2>AI Chosen Lucky Number Chart</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Draw</th>
-        <th>Window</th>
-        <th>AI Picks (Days + Month)</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><b>Sat, 12 Dec</b></td>
-        <td>11:30 AM – 12:30 PM</td>
-        <td>
-          <div class="balls">
-            <span class="ball">03</span><span class="ball">08</span><span class="ball">14</span>
-            <span class="ball">19</span><span class="ball">24</span><span class="ball">29</span>
-            <span class="ball mo">07</span>
-          </div>
-        </td>
-        <td><span class="status-pill status-bought">BOUGHT</span></td>
-      </tr>
-      <tr>
-        <td><b>Wed, 16 Dec</b></td>
-        <td>11:30 AM – 12:30 PM</td>
-        <td>
-          <div class="balls">
-            <span class="ball">02</span><span class="ball">09</span><span class="ball">15</span>
-            <span class="ball">21</span><span class="ball">27</span><span class="ball">31</span>
-            <span class="ball mo">04</span>
-          </div>
-        </td>
-        <td><span class="status-pill status-next">UPCOMING</span></td>
-      </tr>
-      <tr>
-        <td><b>Sat, 19 Dec</b></td>
-        <td>11:30 AM – 12:30 PM</td>
-        <td>
-          <div class="balls">
-            <span class="ball">05</span><span class="ball">11</span><span class="ball">16</span>
-            <span class="ball">22</span><span class="ball">26</span><span class="ball">30</span>
-            <span class="ball mo">09</span>
-          </div>
-        </td>
-        <td><span class="status-pill status-next">UPCOMING</span></td>
-      </tr>
-      <tr>
-        <td><b>Wed, 23 Dec</b></td>
-        <td>11:30 AM – 12:30 PM</td>
-        <td>
-          <div class="balls">
-            <span class="ball">01</span><span class="ball">07</span><span class="ball">13</span>
-            <span class="ball">18</span><span class="ball">25</span><span class="ball">28</span>
-            <span class="ball mo">11</span>
-          </div>
-        </td>
-        <td><span class="status-pill status-next">UPCOMING</span></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || initialState;
+    const p2 = n => String(n).padStart(2, "0");
 
-<div class="footer">View-Only Public Dashboard • Managed by Dinesh</div>
-</body>
-</html>
+    function nowUae() {
+      const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
+      const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      let h = d.getHours();
+      const m = p2(d.getMinutes());
+      const ap = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${days[d.getDay()]}, ${mos[d.getMonth()]} ${p2(d.getDate())}, ${d.getFullYear()} • ${p2(h)}:${m} ${ap} UAE`;
+    }
+
+    function persist() {
+      state.updated = nowUae();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      document.getElementById("reportTime").textContent = state.updated;
+
+      const pool = state.logs.reduce((s, x) => s + Number(x.amt || 0), 0);
+      const members = Array.from(new Set(state.logs.map(x => (x.member || "").trim()).filter(Boolean)));
+      const shareDivisor = Math.max(1, members.length);
+
+      const boughtList = state.draws.filter(d => d.status === "Bought");
+      const spent = boughtList.reduce((s, d) => s + Number(d.amt || 50), 0);
+      const schedAmt = state.draws.reduce((s, d) => s + Number(d.amt || 50), 0);
+      const cashBal = pool - spent;
+      const totalWin = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
+      const winCount = state.draws.filter(d => Number(d.win || 0) > 0).length;
+      const pnl = totalWin - spent;
+      const pct = spent > 0 ? ((pnl / spent) * 100).toFixed(1) : "0.0";
+
+      const breakdownText = members.length
+        ? members.map(m => {
+            const sum = state.logs.filter(x => (x.member || "").trim() === m).reduce((s, x) => s + Number(x.amt || 0), 0);
+            return `${m}: AED ${sum}`;
+          }).join(" • ")
+        : "No contributions yet";
+
+      document.getElementById("kpiPool").textContent = `AED ${pool.toFixed(2)}`;
+      document.getElementById("kpiPoolSub").textContent = breakdownText;
+      document.getElementById("kpiBought").textContent = boughtList.length;
+      document.getElementById("kpiBal").textContent = Math.max(0, state.draws.length - boughtList.length);
+      document.getElementById("kpiBoughtSub").textContent = `Spent: AED ${spent} • Total Draws: ${state.draws.length}`;
+
+      const cashEl = document.getElementById("kpiCash");
+      cashEl.textContent = `${cashBal < 0 ? "-" : ""}AED ${Math.abs(cashBal).toFixed(2)}`;
+      cashEl.className = "kpi-val " + (cashBal >= 0 ? "txt-green" : "txt-red");
+      document.getElementById("kpiCashSub").textContent = cashBal >= 0 ? "Remaining office pool" : "Shortfall amount";
+
+      document.getElementById("kpiSched").textContent = `AED ${schedAmt.toFixed(2)}`;
+      document.getElementById("kpiSchedSub").textContent = `${state.draws.length} draws scheduled`;
+
+      document.getElementById("kpiWin").textContent = `AED ${totalWin.toFixed(2)}`;
+      document.getElementById("kpiWinSub").textContent = `${winCount} winning draws`;
+
+      const pnlEl = document.getElementById("kpiPnl");
+      pnlEl.textContent = `${pnl >= 0 ? "+" : "-"}AED ${Math.abs(pnl).toFixed(2)}`;
+      pnlEl.className = "kpi-val " + (pnl >= 0 ? "txt-green" : "txt-red");
+      const pctEl = document.getElementById("kpiPct");
+      pctEl.textContent = `${pnl >= 0 ? "+" : ""}${pct}%`;
+      pctEl.className = pnl >= 0 ? "txt-green" : "txt-red";
+      document.getElementById("kpiPnlSub").textContent = `Per Member (${shareDivisor}): ${pnl >= 0 ? "+" : "-"}AED ${Math.abs(pnl / shareDivisor).toFixed(0)} | Win/Ea: AED ${(totalWin / shareDivisor).toFixed(0)}`;
+
+      document.getElementById("excelLogBody").innerHTML = state.logs.map((r, i) => `
+        <tr>
+          <td><input type="date" class="cell-in" style="width:122px;" value="${r.date}" onchange="editLog(${i}, 'date', this.value)" /></td>
+          <td><input class="cell-in" style="width:105px;" value="${r.member}" onchange="editLog(${i}, 'member', this.value)" /></td>
+          <td><input class="cell-in" style="width:72px;" type="number" value="${r.amt}" onchange="editLog(${i}, 'amt', this.value)" /></td>
+          <td><input class="cell-in" style="width:130px;" value="${r.note}" onchange="editLog(${i}, 'note', this.value)" /></td>
+          <td><input class="cell-in" style="width:70px;" value="${r.status}" onchange="editLog(${i}, 'status', this.value)" /></td>
+          <td><button type="button" class="btn-del" onclick="deleteLogRow(${i})">Delete</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("mainBody").innerHTML = state.draws.map((d, i) => `
+        <tr>
+          <td class="nowrap"><b>${d.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${d.time}</span></td>
+          <td class="nowrap"><div class="balls">${d.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}</div></td>
+          <td class="nowrap"><span class="ball-mo">${p2(d.mo)}</span></td>
+          <td class="nowrap"><b>AED ${Number(d.amt || 50)}</b></td>
+          <td class="nowrap"><input class="cell-in" style="width:86px;" value="${d.chanceId}" onchange="editDraw(${i}, 'chanceId', this.value)" /></td>
+          <td class="nowrap"><input class="cell-in" style="width:168px;" value="${d.official}" onchange="editDraw(${i}, 'official', this.value)" /></td>
+          <td class="nowrap">
+            <select class="status-sel ${d.status === "Bought" ? "st-bought" : "st-sched"}" onchange="editDraw(${i}, 'status', this.value)">
+              <option value="Bought" ${d.status === "Bought" ? "selected" : ""}>Bought ✓</option>
+              <option value="Schedule" ${d.status === "Schedule" ? "selected" : ""}>Schedule</option>
+            </select>
+          </td>
+          <td class="nowrap"><input class="cell-in" style="width:66px;" type="number" min="0" value="${d.win}" onchange="editWin(${i}, this.value)" /></td>
+          <td><textarea class="remark-box" onchange="editDraw(${i}, 'remark', this.value)">${d.remark}</textarea></td>
+          <td class="nowrap"><button type="button" class="btn-del" onclick="confirmDeleteDraw(${i})">Delete</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("pastBody").innerHTML = state.pastWins.map((w, i) => `
+        <tr>
+          <td class="nowrap"><b>${w.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${w.time}</span></td>
+          <td class="nowrap">
+            <div class="balls">
+              ${w.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}
+              <span class="ball-mo">${p2(w.mo)}</span>
+              <span style="margin-left:6px;font-size:11px;font-weight:700;color:#0f172a;">(${w.days.map(p2).join("-")} + M:${p2(w.mo)})</span>
+            </div>
+          </td>
+          <td class="past-remark">${w.remark}</td>
+          <td class="nowrap"><button type="button" class="btn-del" onclick="deletePastWin(${i})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleDrawer(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function toggleLogPanel() {
+      const panel = document.getElementById("excelLogPanel");
+      const btn = document.getElementById("logToggleBtn");
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "Hide Log" : "Log ✎";
+    }
+
+    function hideLogPanel() {
+      document.getElementById("excelLogPanel").classList.remove("open");
+      document.getElementById("logToggleBtn").textContent = "Log ✎";
+    }
+
+    function addExcelLogRow() {
+      state.logs.push({ date: "2026-12-13", member: "Team Member", amt: 100, note: "Office Pool Share", status: "Paid" });
+      persist();
+      showMsg("Added office log row.");
+    }
+
+    function deleteLogRow(i) {
+      const row = state.logs[i];
+      if (!row) return;
+      if (!window.confirm(`Delete log entry: ${row.member} - AED ${row.amt} (${row.date})?`)) return;
+      state.logs.splice(i, 1);
+      persist();
+      showMsg("Log row deleted.");
+    }
+
+    function editLog(i, k, v) {
+      state.logs[i][k] = k === "amt" ? Math.max(0, Number(v || 0)) : v;
+      persist();
+      showMsg("Office log updated.");
+    }
+
+    function editDraw(i, k, v) {
+      state.draws[i][k] = v;
+      persist();
+      showMsg("Draw updated.");
+    }
+
+    function editWin(i, v) {
+      const amt = Math.max(0, Number(v || 0));
+      state.draws[i].win = amt;
+      persist();
+      if (amt > 0) {
+        burstCoins(34);
+        showMsg(`🎉 AED ${amt} prize win! Gold coin shower activated!`);
+      } else {
+        showMsg("Winnings updated.");
+      }
+    }
+
+    function confirmDeleteDraw(i) {
+      const target = state.draws[i];
+      if (!target) return;
+      if (!window.confirm(`Confirm delete draw: ${target.date}?`)) return;
+      state.draws.splice(i, 1);
+      persist();
+      showMsg(`Deleted ${target.date}`);
+    }
+
+    function deletePastWin(i) {
+      const target = state.pastWins[i];
+      if (!target) return;
+      if (!window.confirm(`Delete past record: ${target.date}?`)) return;
+      state.pastWins.splice(i, 1);
+      persist();
+      showMsg("Past record deleted.");
+    }
+
+    function createDrawRow() {
+      const date = document.getElementById("ndDate").value.trim() || "Sat, 19 Dec 2026";
+      const days = document.getElementById("ndDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+      const mo = parseInt(document.getElementById("ndMo").value, 10) || 8;
+      const amt = Math.max(0, Number(document.getElementById("ndAmt").value || 50));
+      const remark = document.getElementById("ndRemark").value.trim() || "Office group pick from numerology & pattern balance.";
+      state.draws.push({
+        date,
+        time: "11:30 AM – 12:30 PM",
+        days: days.length === 6 ? days : [3, 8, 15, 21, 27, 31],
+        mo,
+        amt,
+        chanceId: "PENDING",
+        official: "06-11-12-18-19-20 + M: 10",
+        status: "Schedule",
+        win: 0,
+        remark
+      });
+      document.getElementById("addDrawPanel").classList.remove("open");
+      persist();
+      showMsg("New office draw row added.");
+    }
+
+    function addPastWinRow() {
+      const date = document.getElementById("pwDate").value.trim() || "Sat, 19 Dec 2026";
+      const days = document.getElementById("pwDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+      const mo = parseInt(document.getElementById("pwMo").value, 10) || 8;
+      const remark = document.getElementById("pwNote").value.trim() || "Added official result for pattern tracking.";
+      state.pastWins.unshift({
+        date,
+        time: "9:30 PM UAE",
+        days: days.length === 6 ? days : [3, 8, 15, 21, 27, 31],
+        mo,
+        remark
+      });
+      document.getElementById("pastWinPanel").classList.remove("open");
+      persist();
+      showMsg("Past win record added.");
+    }
+
+    function resetData() {
+      if (!window.confirm("Reset all changes to default?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(initialState));
+      render();
+      showMsg("Reset complete.");
+    }
+
+    function burstCoins(count = 28) {
+      for (let i = 0; i < count; i++) {
+        const coin = document.createElement("div");
+        coin.className = "gold-coin";
+        coin.style.left = Math.random() * 94 + "vw";
+        coin.style.animationDelay = (Math.random() * 0.55) + "s";
+        document.body.appendChild(coin);
+        setTimeout(() => coin.remove(), 2500);
+      }
+    }
+
+    async function shareWebsiteLink() {
+      const txt = `Office Lottery Syndicate — UAE Lucky Day\nUpdated: ${state.updated}\nDraw Time: 9:30 PM UAE\n${LIVE_URL}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "Office Lottery Syndicate", text: txt, url: LIVE_URL }); return; } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(LIVE_URL);
+        showMsg("Link copied: " + LIVE_URL);
+      } catch (_) {
+        prompt("Copy link:", LIVE_URL);
+      }
+    }
+
+    function exportReport() {
+      const rows = [
+        ["Draw Date", "Lucky Days", "Month", "Amount (AED)", "Status", "Win (AED)", "Official Number", "Why Chosen"],
+        ...state.draws.map(d => [
+          d.date,
+          d.days.map(p2).join(" "),
+          p2(d.mo),
+          d.amt,
+          d.status,
+          d.win,
+          `"${d.official}"`,
+          `"${d.remark}"`
+        ])
+      ];
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "office-lottery-report.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showMsg("Exported report: office-lottery-report.csv");
+    }
+
+    function exportWhatsAppImage() {
+      const pool = state.logs.reduce((s, x) => s + Number(x.amt || 0), 0);
+      const spent = state.draws.filter(d => d.status === "Bought").reduce((s, d) => s + Number(d.amt || 50), 0);
+      const bal = pool - spent;
+      const win = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
+
+      const c = document.createElement("canvas");
+      const rowH = 54;
+      c.width = 900;
+      c.height = 175 + state.draws.length * rowH + 36;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#fefce8";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.fillRect(16, 16, c.width - 32, c.height - 32);
+      ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px Arial, sans-serif";
+      ctx.fillText("Office Lottery Syndicate — UAE Lucky Day Summary", 36, 54);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 14px Arial, sans-serif";
+      ctx.fillText(`Updated: ${state.updated}   |   Draw Time: 9:30 PM UAE`, 36, 80);
+
+      ctx.fillStyle = "#047857";
+      ctx.font = "bold 15px Arial, sans-serif";
+      ctx.fillText(`Pool: AED ${pool}   |   Spent: AED ${spent}   |   Balance: AED ${bal}   |   Win: AED ${win}`, 36, 108);
+
+      let y = 132;
+      state.draws.forEach(d => {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(36, y, c.width - 72, rowH - 8);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(36, y, c.width - 72, rowH - 8);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 14px Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${d.date}  (${d.status} • AED ${d.amt})`, 50, y + 28);
+
+        d.days.forEach((n, idx) => {
+          ctx.beginPath();
+          ctx.arc(410 + idx * 36, y + 23, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#e68a1e";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p2(n), 410 + idx * 36, y + 27);
+        });
+
+        ctx.beginPath();
+        ctx.arc(638, y + 23, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "#6d28d9";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(p2(d.mo), 638, y + 27);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 13px Arial, sans-serif";
+        ctx.fillText(d.chanceId && d.chance
