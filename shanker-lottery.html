@@ -4,269 +4,700 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dinesh & Shanker — UAE Lottery (50/50)</title>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0e1627;
-      --card-2: #131f36;
-      --line: #1f3152;
-      --text: #eef3ff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #fbbf24;
+      --bg-0: #060911;
+      --bg-1: #0c1220;
+      --bg-2: #121b2e;
+      --bg-3: #18243d;
+      --stroke: rgba(148, 163, 184, 0.16);
+      --stroke-strong: rgba(148, 163, 184, 0.28);
+      --text-1: #f8fafc;
+      --text-2: #cbd5e1;
+      --text-3: #8b9bb4;
+      --gold: #f5b921;
+      --gold-soft: rgba(245, 185, 33, 0.14);
       --green: #22c55e;
-      --red: #f87171;
-      --blue: #2563eb;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #12203d 0%, var(--bg) 55%);
-      color: var(--text);
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -80px, rgba(59, 130, 246, 0.18), transparent 70%),
+        radial-gradient(600px 320px at 85% 5%, rgba(245, 185, 33, 0.10), transparent 65%),
+        var(--bg-0);
+      color: var(--text-1);
+      line-height: 1.45;
+      padding: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .export-surface {
+      background: linear-gradient(180deg, var(--bg-1) 0%, #080d18 100%);
+      border: 1px solid var(--stroke-strong);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, #171d3a 0%, #0d1629 55%, #111b31 100%);
+      border: 1px solid rgba(99, 125, 196, 0.28);
+      border-radius: var(--radius-lg);
       padding: 16px;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
-    #captureArea {
-      background: linear-gradient(180deg, #0d172c 0%, #09101f 100%);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+
+    .header-banner h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
     }
-    .hero {
-      background: linear-gradient(135deg, #16183b 0%, #0e172c 100%);
-      border: 1px solid #2b3566;
-      border-radius: 14px;
-      padding: 16px;
+
+    .header-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-2);
     }
-    .hero h1 { margin: 0 0 6px; font-size: 21px; }
-    .hero p { margin: 0; color: #b7c6e3; font-size: 13px; }
-    .badge-time {
-      display: inline-block;
+
+    .updated-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       margin-top: 10px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 185, 33, 0.38);
       color: var(--gold);
       font-size: 12px;
       font-weight: 600;
     }
-    .grid-2 {
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 12px;
     }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+
+    .kpi-card {
+      background: var(--bg-2);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
     }
-    .stat .lbl { font-size: 12px; color: var(--muted); }
-    .stat .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    .gold { color: var(--gold); }
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .c-gold { color: var(--gold); }
+    .c-green { color: var(--green); }
+    .c-red { color: #f87171; }
+    .c-blue { color: #60a5fa; }
+
+    .panel {
+      background: var(--bg-2);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-lg);
       padding: 14px;
-      margin-top: 12px;
     }
-    .section h2 {
-      margin: 0 0 10px;
-      font-size: 15px;
+
+    .panel-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-    }
-    .row-line {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 14px;
-    }
-    .row-line:last-child { border-bottom: none; }
-    .draw-card {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
       margin-bottom: 10px;
     }
-    .draw-card:last-child { margin-bottom: 0; }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-1);
+    }
+
+    .panel-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    .split-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .draw-item {
+      background: var(--bg-3);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+
+    .draw-item:last-child {
+      margin-bottom: 0;
+    }
+
     .draw-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 8px;
     }
-    .pill {
+
+    .draw-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .status-badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 3px 9px;
       border-radius: 999px;
-      text-transform: uppercase;
+      white-space: nowrap;
     }
-    .pill-bought { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
-    .pill-sched { background: rgba(37,99,235,0.22); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); }
-    .balls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .ball {
-      width: 30px; height: 30px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700;
-      background: #1a2b4c; border: 1px solid #355082; color: #fff;
+
+    .status-bought {
+      background: var(--green-soft);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
     }
-    .ball.month {
-      background: var(--gold); color: #111827; border-color: #fde68a;
+
+    .status-scheduled {
+      background: var(--blue-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
     }
-    .ball.hit {
-      background: var(--green); color: #052e16; border-color: #86efac;
-    }
-    .toolbar {
+
+    .ball-strip {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 6px;
     }
-    button, select, input {
-      font-family: inherit;
-      border-radius: 10px;
-      border: 1px solid #2b4370;
-      background: #13223d;
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 13px;
+
+    .ball {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0e1729;
+      border: 1px solid #334a77;
+      color: var(--text-1);
     }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--blue); border-color: #3b82f6; }
-    button.gold-btn { background: #92400e; border-color: var(--gold); color: #fef3c7; }
-    .form-grid {
+
+    .ball.month-ball {
+      background: var(--gold);
+      color: #090d16;
+      border-color: #fde68a;
+    }
+
+    .ball.hit-ball {
+      background: var(--green);
+      color: #052e16;
+      border-color: #86efac;
+    }
+
+    .meta-note {
+      margin-top: 7px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .kv-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .kv-box {
+      background: var(--bg-3);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    .kv-k {
+      color: var(--text-3);
+      flex: 0 0 42%;
+    }
+
+    .kv-v {
+      color: var(--text-1);
+      font-weight: 600;
+      text-align: right;
+      flex: 1;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-entry {
+      background: var(--bg-3);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .surface-foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-3);
+      padding-top: 4px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      min-height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--stroke-strong);
+      background: var(--bg-3);
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 11px;
+    }
+
+    input::placeholder {
+      color: var(--text-3);
+    }
+
+    button {
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(147, 197, 253, 0.45);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b45309, #92400e);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
-    .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
-    .footer-tag {
-      text-align: center;
-      color: var(--muted);
+
+    .toast-line {
+      margin-top: 8px;
       font-size: 12px;
-      margin-top: 14px;
+      color: #93c5fd;
+      min-height: 18px;
     }
-    @media (max-width: 560px) {
-      .grid-2 { grid-template-columns: 1fr; }
+
+    @media (max-width: 520px) {
+      .controls-grid,
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+      .kv-box {
+        flex-direction: column;
+        gap: 4px;
+      }
+      .kv-v {
+        text-align: left;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="captureArea">
-      <div class="hero">
+  <main class="app-shell">
+    <section id="exportSurface" class="export-surface">
+      <header class="header-banner">
         <h1>Dinesh &amp; Shanker — UAE Lottery (50/50)</h1>
-        <p>Lucky Day Saturday Series · AED 100 Each = AED 200/Month (4 Tickets)</p>
-        <div class="badge-time" id="lastUpdatedBadge">Last Updated: 12 Dec 2026, 7:30 PM GST</div>
-      </div>
+        <p class="header-sub">Lucky Day Saturday Series · AED 100 Each = AED 200/Month (4 Tickets)</p>
+        <div id="lastUpdatedBadge" class="updated-pill">Last Updated: 12 Dec 2026, 7:30 PM GST</div>
+      </header>
 
-      <div class="grid-2">
-        <div class="stat">
-          <div class="lbl">Total Pool</div>
-          <div class="val gold" id="poolVal">AED 200</div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Pool</div>
+          <div id="poolVal" class="kpi-value c-gold">AED 200</div>
         </div>
-        <div class="stat">
-          <div class="lbl">Tickets Bought</div>
-          <div class="val" id="ticketsVal">1 / 4 (AED 50)</div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tickets Bought</div>
+          <div id="ticketsVal" class="kpi-value">1 / 4 (AED 50)</div>
         </div>
-        <div class="stat">
-          <div class="lbl">Total Winnings</div>
-          <div class="val green" id="winVal">AED 0</div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Winnings</div>
+          <div id="winVal" class="kpi-value c-green">AED 0</div>
         </div>
-        <div class="stat">
-          <div class="lbl">Net Profit / Loss</div>
-          <div class="val red" id="pnlVal">-AED 50 (-25%)</div>
+        <div class="kpi-card">
+          <div class="kpi-label">Net Profit / Loss</div>
+          <div id="pnlVal" class="kpi-value c-red">-AED 50 (-25%)</div>
         </div>
       </div>
 
-      <div class="section">
-        <h2>Contributions (50/50 Split)</h2>
-        <div class="row-line"><span>Dinesh</span><span class="green">AED 100 (Paid)</span></div>
-        <div class="row-line"><span>Shanker</span><span class="green">AED 100 (Paid)</span></div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Contributions (50/50 Split)</h2>
+        </div>
+        <div class="split-row">
+          <span>Dinesh</span>
+          <span class="c-green">AED 100 (Paid)</span>
+        </div>
+        <div class="split-row">
+          <span>Shanker</span>
+          <span class="c-green">AED 100 (Paid)</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Saturday Draw Schedule &amp; Lucky Picks</h2>
+          <span class="panel-tag">Buy Window: Sat 11:30 AM – 12:30 PM GST</span>
+        </div>
+        <div id="drawsList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Public Ticket Winning Full Track Comparison</h2>
+          <span class="panel-tag">Draw 1 vs Public Draws</span>
+        </div>
+        <div id="publicCompareList"></div>
+        <p class="meta-note">Public Lucky Day reference: Draw 261209 (Wed 09 Dec 2026 — Days: 2, 10, 17, 20, 21, 30 | Month: 3) &amp; Draw 261212 (Sat 12 Dec 2026 — Lucky Chance AED 50,000 IDs: AZ2338334, AQ1457392, BE2851403).</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Astrology, Numerology &amp; Buy Date/Time</h2>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-box">
+            <span class="kv-k">Astrology &amp; Numerology</span>
+            <span class="kv-v c-gold">Thirukanitham &amp; Numerology Balanced Sets</span>
+          </div>
+          <div class="kv-box">
+            <span class="kv-k">Recommended Buy Date &amp; Time</span>
+            <span class="kv-v c-green">Saturdays · 11:30 AM – 12:30 PM GST (Before 9:30 PM Draw, Rahu Kalam Checked)</span>
+          </div>
+        </div>
+        <p class="meta-note">Astrology &amp; numerology guide number selection only; lottery draws are chance-based.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Update Log</h2>
+        </div>
+        <div id="logList" class="log-list"></div>
+      </section>
+
+      <div class="surface-foot">View-Only Live Tracker · Updated by Dinesh</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Click &amp; Update Log · Share Link · Create Image</h2>
       </div>
-
-      <div class="section">
-        <h2>
-          <span>Saturday Draw Schedule &amp; Lucky Picks</span>
-          <span style="font-size:12px;color:#93c5fd;">Buy Window: Sat 11:30 AM – 12:30 PM GST</span>
-        </h2>
-        <div id="drawsContainer"></div>
-      </div>
-
-      <div class="section">
-        <h2>Public Ticket Winning Full Track Comparison</h2>
-        <div id="publicCompareContainer"></div>
-        <div class="note">Public Lucky Day reference draws: Draw 261209 (Wed 09 Dec 2026 — Days: 2, 10, 17, 20, 21, 30 | Month: 3) &amp; Draw 261212 (Sat 12 Dec 2026 — 3 Lucky Chance AED 50,000 IDs: AZ2338334, AQ1457392, BE2851403).</div>
-      </div>
-
-      <div class="section">
-        <h2>Astrology, Numerology &amp; Buy Timing</h2>
-        <div class="row-line"><span>Numerology &amp; Thirukanitham Focus</span><span class="gold">Life Path / Saturday Moon Balance</span></div>
-        <div class="row-line"><span>Recommended Buy Date &amp; Time</span><span class="green">Saturdays · 11:30 AM – 12:30 PM GST (Before 9:30 PM Draw, Rahu Kalam Checked)</span></div>
-        <div class="note">Astrology &amp; numerology are used purely as structured number-selection guides; lottery outcomes remain chance-based.</div>
-      </div>
-
-      <div class="section">
-        <h2>Update Log History</h2>
-        <div id="logContainer"></div>
-      </div>
-
-      <div class="footer-tag">View-Only Live Tracker · Updated by Dinesh</div>
-    </div>
-
-    <div class="section">
-      <h2>Click &amp; Update Log / Share / Image</h2>
-      <div class="form-grid">
+      <div class="controls-grid">
         <select id="drawSelect">
-          <option value="0">Draw 1 (Sat 12 Dec 2026)</option>
-          <option value="1">Draw 2 (Sat 19 Dec 2026)</option>
-          <option value="2">Draw 3 (Sat 26 Dec 2026)</option>
-          <option value="3">Draw 4 (Sat 02 Jan 2027)</option>
+          <option value="0">Draw 1 — Sat 12 Dec 2026</option>
+          <option value="1">Draw 2 — Sat 19 Dec 2026</option>
+          <option value="2">Draw 3 — Sat 26 Dec 2026</option>
+          <option value="3">Draw 4 — Sat 02 Jan 2027</option>
         </select>
         <select id="statusSelect">
           <option value="BOUGHT">BOUGHT</option>
           <option value="SCHEDULED">SCHEDULED</option>
         </select>
-        <input type="number" id="winInput" placeholder="Winnings added (AED)" value="0" min="0" />
-        <input type="text" id="noteInput" placeholder="Update note (e.g. Checked Draw 1 result)" />
+        <input id="winInput" type="number" min="0" step="1" placeholder="Add winnings (AED)" />
+        <input id="noteInput" type="text" placeholder="Log note (e.g. Draw 1 result checked)" />
       </div>
 
-      <div class="toolbar">
-        <button class="primary" onclick="applyUpdate()">Update &amp; Log</button>
-        <button onclick="copyShareText()">Select &amp; Share Summary</button>
-        <button onclick="copyPageLink()">Copy Live Link</button>
-        <button class="gold-btn" onclick="downloadCardImage()">Create Image (.PNG)</button>
+      <div class="action-grid">
+        <button type="button" class="btn-primary" onclick="updateLogEntry()">Update &amp; Log</button>
+        <button type="button" onclick="shareSummaryAndLink()">Select &amp; Share Link</button>
+        <button type="button" onclick="copyOnlyLink()">Copy Live Link</button>
+        <button type="button" class="btn-gold" onclick="exportDashboardPng()">Create Image (.PNG)</button>
       </div>
-      <div class="note" id="actionStatus">Ready. Changes update live in this browser &amp; can be exported as image/text.</div>
-    </div>
-  </div>
+
+      <div id="statusToast" class="toast-line">Ready — click Update &amp; Log, Share Link, or Create Image (.PNG).</div>
+    </section>
+  </main>
 
   <script>
-    const PAGE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
-    const state = {
+    const LIVE_URL = "https://dineshrahe1.github.io/drive/shanker-lottery.html";
+
+    const trackerState = {
       pool: 200,
-      ticketPrice: 50,
+      ticketCost: 50,
       totalTickets: 4,
       winnings: 0,
       lastUpdated: "12 Dec 2026, 7:30 PM GST",
       draws: [
-        { label: "Draw 1: Sat, 12 Dec 2026 (11:30 AM – 12:30 PM)", status: "BOUGHT", days: [4, 9, 14, 17,
+        { name: "Draw 1: Sat, 12 Dec 2026 (11:30 AM – 12:30 PM)", status: "BOUGHT", days: [4, 9, 14, 17, 25, 30], month: 6, note: "Set A · Sat 11:30 AM–12:30 PM GST (Before 9:30 PM draw)" },
+        { name: "Draw 2: Sat, 19 Dec 2026 (11:30 AM – 12:30 PM)", status: "SCHEDULED", days: [3, 8, 15, 21, 27, 31], month: 8, note: "Set B · Sat 11:30 AM–12:30 PM GST (Rahu Kalam checked)" },
+        { name: "Draw 3: Sat, 26 Dec 2026 (11:30 AM – 12:30 PM)", status: "SCHEDULED", days: [2, 11, 16, 20, 24, 29], month: 3, note: "Set C · Sat 11:30 AM–12:30 PM GST (Rahu Kalam checked)" },
+        { name: "Draw 4: Sat, 02 Jan 2027 (11:30 AM – 12:30 PM)", status: "SCHEDULED", days: [5, 10, 18, 22, 26, 28], month: 10, note: "Set D · Sat 11:30 AM–12:30 PM GST (Rahu Kalam checked)" }
+      ],
+      publicDraws: [
+        { label: "Draw 261209 (Wed 09 Dec 2026)", days: [2, 10, 17, 20, 21, 30], month: 3 },
+        { label: "Draw 261212 (Sat 12 Dec 2026)", days: [4, 9, 14, 17, 25, 30], month: 6 }
+      ],
+      logs: [
+        "12 Dec 2026, 7:30 PM GST — Syndicate created: AED 200 pool (Dinesh AED 100, Shanker AED 100), Draw 1 BOUGHT (AED 50)."
+      ]
+    };
+
+    const pad2 = n => String(n).padStart(2, "0");
+
+    function renderDashboard() {
+      const boughtCount = trackerState.draws.filter(d => d.status === "BOUGHT").length;
+      const spent = boughtCount * trackerState.ticketCost;
+      const net = trackerState.winnings - spent;
+      const pct = spent > 0 ? Math.round((net / spent) * 100) : 0;
+
+      document.getElementById("lastUpdatedBadge").textContent = "Last Updated: " + trackerState.lastUpdated;
+      document.getElementById("poolVal").textContent = "AED " + trackerState.pool;
+      document.getElementById("ticketsVal").textContent = `${boughtCount} / ${trackerState.totalTickets} (AED ${spent})`;
+      document.getElementById("winVal").textContent = "AED " + trackerState.winnings;
+
+      const netEl = document.getElementById("pnlVal");
+      netEl.textContent = `${net >= 0 ? "+" : "-"}AED ${Math.abs(net)} (${net >= 0 ? "+" : ""}${pct}%)`;
+      netEl.className = "kpi-value " + (net >= 0 ? "c-green" : "c-red");
+
+      document.getElementById("drawsList").innerHTML = trackerState.draws.map(d => `
+        <div class="draw-item">
+          <div class="draw-top">
+            <span class="draw-title">${d.name}</span>
+            <span class="status-badge ${d.status === "BOUGHT" ? "status-bought" : "status-scheduled"}">${d.status}</span>
+          </div>
+          <div class="ball-strip">
+            ${d.days.map(n => `<span class="ball">${pad2(n)}</span>`).join("")}
+            <span class="ball month-ball">${pad2(d.month)}</span>
+          </div>
+          <div class="meta-note">${d.note}</div>
+        </div>
+      `).join("");
+
+      const baseDraw = trackerState.draws[0];
+      document.getElementById("publicCompareList").innerHTML = trackerState.publicDraws.map(pub => {
+        const hits = baseDraw.days.filter(x => pub.days.includes(x));
+        const monthHit = baseDraw.month === pub.month;
+        return `
+          <div class="draw-item">
+            <div class="draw-top">
+              <span class="draw-title">${pub.label}</span>
+              <span class="status-badge status-scheduled">${hits.length}/6 Days · ${monthHit ? "Month HIT" : "No Month"}</span>
+            </div>
+            <div class="ball-strip">
+              ${pub.days.map(n => `<span class="ball ${baseDraw.days.includes(n) ? "hit-ball" : ""}">${pad2(n)}</span>`).join("")}
+              <span class="ball ${monthHit ? "hit-ball" : "month-ball"}">${pad2(pub.month)}</span>
+            </div>
+            <div class="meta-note">Matched Days with Draw 1: ${hits.length ? hits.join(", ") : "None"}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("logList").innerHTML = trackerState.logs
+        .map(entry => `<div class="log-entry">${entry}</div>`)
+        .join("");
+    }
+
+    function updateLogEntry() {
+      const idx = Number(document.getElementById("drawSelect").value);
+      const status = document.getElementById("statusSelect").value;
+      const addWin = Math.max(0, Number(document.getElementById("winInput").value || 0));
+      const noteText = document.getElementById("noteInput").value.trim();
+
+      trackerState.draws[idx].status = status;
+      trackerState.winnings += addWin;
+
+      const stamp = new Date().toLocaleString("en-GB", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hour12: true,
+        timeZone: "Asia/Dubai"
+      }) + " GST";
+
+      trackerState.lastUpdated = stamp;
+      const summary = noteText || `Draw ${idx + 1} marked ${status}${addWin ? ` (+AED ${addWin} winnings)` : ""}.`;
+      trackerState.logs.unshift(`${stamp} — ${summary}`);
+
+      document.getElementById("noteInput").value = "";
+      document.getElementById("winInput").value = "";
+      document.getElementById("statusToast").textContent = "Logged: " + summary;
+      renderDashboard();
+    }
+
+    async function shareSummaryAndLink() {
+      const boughtCount = trackerState.draws.filter(d => d.status === "BOUGHT").length;
+      const spent = boughtCount * trackerState.ticketCost;
+      const net = trackerState.winnings - spent;
+      const text = [
+        "Dinesh & Shanker — UAE Lottery (50/50)",
+        `Updated: ${trackerState.lastUpdated}`,
+        `Pool: AED ${trackerState.pool} | Bought: ${boughtCount}/${trackerState.totalTickets} (AED ${spent}) | Winnings: AED ${trackerState.winnings} | Net: ${net >= 0 ? "+" : "-"}AED ${Math.abs(net)}`,
+        `Next Buy: Sat 19 Dec 2026 (11:30 AM – 12:30 PM GST)`,
+        `Live Link: ${LIVE_URL}`
+      ].join("\n");
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Dinesh & Shanker Lottery Tracker", text, url: LIVE_URL });
+          document.getElementById("statusToast").textContent = "Shared summary & live link.";
+          return;
+        } catch (_) {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("statusToast").textContent = "Summary + Live Link copied to clipboard!";
+      } catch (_) {
+        prompt("Copy summary & link:", text);
+      }
+    }
+
+    async function copyOnlyLink() {
+      try {
+        await navigator.clipboard.writeText(LIVE_URL);
+        document.getElementById("statusToast").textContent = "Live Link copied: " + LIVE_URL;
+      } catch (_) {
+        prompt("Copy link:", LIVE_URL);
+      }
+    }
+
+    function fallbackCanvasExport() {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 540;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#080d18";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#f5b921";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("Dinesh & Shanker — UAE Lottery (50/50)", 36, 64);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "20px sans-serif";
+      ctx.fillText(`Last Updated: ${trackerState.lastUpdated}`, 36, 108);
+      ctx.fillText(`Pool: AED ${trackerState.pool}  |  Winnings: AED ${trackerState.winnings}`, 36, 154);
+      ctx.fillText("Next Buy: Sat 19 Dec 2026 (11:30 AM – 12:30 PM GST)", 36, 200);
+      ctx.fillStyle = "#60a5fa";
+      ctx.fillText(LIVE_URL, 36, 250);
+      const a = document.createElement("a");
+      a.download = "shanker-lottery-tracker.png";
+      a.href = c.toDataURL("image/png");
+      a.click();
+      document.getElementById("statusToast").textContent = "Downloaded shanker-lottery-tracker.png";
+    }
+
+    async function exportDashboardPng() {
+      const target = document.getElementById("exportSurface");
+      document.getElementById("statusToast").textContent = "Creating PNG image...";
+      if (typeof window.html2canvas !== "function") {
+        fallbackCanvasExport();
+        return;
+      }
+      try {
+        const canvas = await window.html2canvas(target, {
+          backgroundColor: "#060911",
+          scale: 2,
+          useCORS: true
+        });
+        const a = document.createElement("a");
+        a.download = "shanker-lottery-tracker.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        document.getElementById("statusToast").textContent = "Downloaded shanker-lottery-tracker.png";
+      } catch (_) {
+        fallbackCanvasExport();
+      }
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
