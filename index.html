@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#111827}
-    #map{position:fixed;inset:-28%;width:156%;height:156%;z-index:1;transform-origin:center center;transition:transform .12s linear}
-    body.waze-light .leaflet-tile-pane{filter:grayscale(1) contrast(1.18) brightness(1.14)}
+    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafc;color:#111827}
+    #map{position:fixed;inset:-26%;width:152%;height:152%;z-index:1;transform-origin:center center;transition:transform .12s linear}
+    body.waze-light .leaflet-tile-pane{filter:grayscale(.95) contrast(1.12) brightness(1.06)}
     .tl{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
     .tr{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);right:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
     .fab{width:52px;height:52px;border-radius:50%;background:#fff;color:#111827;border:none;font-size:21px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
@@ -17,8 +17,9 @@
     .fab.act{background:#0284c7;color:#fff}
     .turn-banner{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:76px;right:76px;z-index:1200;background:#0f172a;color:#fff;padding:10px 14px;border-radius:16px;display:none;box-shadow:0 8px 22px rgba(0,0,0,.32)}
     .turn-banner.open{display:block}
-    .hud{position:fixed;top:calc(env(safe-area-inset-top,10px) + 74px);left:76px;right:76px;z-index:1250;background:#111827;color:#fff;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:800;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-    .hud.warn{background:#dc2626;display:block}.hud.info{display:block}
+    .hud{position:fixed;top:calc(env(safe-area-inset-top,10px) + 74px);left:76px;right:76px;z-index:1250;background:#111827;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;display:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+    .hud.warn{background:#dc2626;display:block;animation:pulse .6s infinite alternate}.hud.info{display:block}
+    @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.03)}}
     .sp-wrap{position:fixed;left:14px;bottom:326px;z-index:1100;display:flex;align-items:flex-start;transition:bottom .25s ease}
     .spd-pill{width:68px;height:82px;border-radius:34px;background:#26292e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);border:3px solid #38bdf8}
     .spd-pill.warn{background:#b45309;border-color:#fbbf24}
@@ -73,14 +74,14 @@
     <button class="fab" id="rotResetBtn" onclick="resetRot()" title="Reset North (0°)">🧭</button>
   </div>
   <div class="tr">
-    <button class="fab sp" onclick="showHud('Spotify / CarPlay Audio Safe ON')">🎧</button>
-    <button class="fab" id="sndFab" onclick="cycleSound()">🔊</button>
+    <button class="fab sp" onclick="showHud('CarPlay Music Locked ON • Zero Audio Hijack')">🎧</button>
+    <button class="fab" id="sndFab" onclick="cycleSound()">📳</button>
     <button class="fab" id="satFab" onclick="toggleMapStyle()" title="Satellite Toggle">🛰️</button>
   </div>
 
   <div class="turn-banner" id="turnBox">
     <div style="font-size:15px;font-weight:900" id="turnMain">⬆️ Head toward destination</div>
-    <div style="font-size:11.5px;color:#93c5fd;margin-top:2px" id="turnSub">Swipe bottom bar up for options</div>
+    <div style="font-size:11.5px;color:#93c5fd;margin-top:2px" id="turnSub">CarPlay Music Safe • Swipe bottom up</div>
   </div>
   <div class="hud" id="hud"></div>
 
@@ -96,7 +97,7 @@
 
   <div class="drw" id="drw">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span id="stT" style="font-size:12px;color:#4ade80;font-weight:800">Spotify safe • Auto-resume ON</span>
+      <span id="stT" style="font-size:12px;color:#4ade80;font-weight:800">CarPlay Music Safe • No Audio Hijack</span>
       <button class="mb r" onclick="toggleMenu()">✕ Close</button>
     </div>
     <h4>UAE Limit, Buffer &amp; Siren Trigger</h4>
@@ -130,14 +131,12 @@
     <h4>All Active Alerts List (Tap Test)</h4>
     <div id="alertListBox"></div>
 
-    <h4>Voice &amp; Siren Volume</h4>
+    <h4>Alert Audio Mode (📳 = CarPlay Music Never Stops)</h4>
     <div class="mr">
       <select class="ms" id="langS" onchange="saveP()">
         <option value="en">English</option><option value="ta">Tamil</option><option value="hi">Hindi</option><option value="ml">Malayalam</option>
       </select>
-      <input type="range" id="volR" min="0" max="100" value="100" style="width:80px" oninput="setVol(this.value)"/>
-      <span id="volP" style="font-size:11.5px;font-weight:800">100%</span>
-      <button class="mb g" onclick="playTest('Speed siren active at ' + st.sirenAt + ' kilometers per hour')">Siren Test</button>
+      <button class="mb g" onclick="playTest('Speed alert at ' + st.sirenAt + ' kilometers per hour')">Test Alert</button>
     </div>
 
     <div class="mr">
@@ -188,7 +187,7 @@
         <button class="tpill on" onclick="quickTime(0,this)">Now</button>
         <button class="tpill" onclick="quickTime(15,this)">+15m</button>
         <button class="tpill" onclick="quickTime(30,this)">+30m</button>
-        <input type="time" id="exactTime" onchange="calcEta()" style="width:94px" />
+        <input type="time" id="exactTime" onchange="manualTimeSet()" style="width:94px" />
       </div>
       <span id="etaTxt" style="color:#0284c7"></span>
     </div>
@@ -205,7 +204,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v31",FUEL_AED=3.16;
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v35",FUEL_AED=3.16;
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -222,17 +221,17 @@
       {id:"haz",name:"⚠️ Road Hazard / Accident",say:"Road hazard ahead"},
       {id:"gas",name:"⛽ ADNOC / ENOC Station",say:"Fuel station nearby"}
     ];
-    const DEF={drv:false,sat:false,region:"dxb",roadLim:"auto",sirenAt:128,customSiren:true,mode:"fuel",kml:13,salikGates:0,salikRate:4,rotDeg:0,lang:"en",snd:"both",vol:1.0,en:{cam:1,e311:1,sig:1,spd:1,srv:1,trn:1,haz:1,gas:1},rec:[
+    const DEF={drv:false,sat:false,region:"dxb",roadLim:"auto",sirenAt:128,customSiren:true,mode:"fuel",kml:13,salikGates:0,salikRate:4,rotDeg:0,lang:"en",snd:"carplay",en:{cam:1,e311:1,sig:1,spd:1,srv:1,trn:1,haz:1,gas:1},rec:[
       {title:"Work - Sobha Central, JLT Dubai",sub:"Sheikh Zayed Rd, Dubai",lat:25.0695,lng:55.1412},
       {title:"Jumeirah Islands",sub:"Dubai, UAE",lat:25.0598,lng:55.1582}
     ]};
     const ZONES=[{t:"e311",n:"E311 Camera (500m)",lat:25.268,lng:55.435},{t:"cam",n:"Speed Radar (500m)",lat:25.245,lng:55.375},{t:"sig",n:"Traffic Signal (500m)",lat:25.295,lng:55.432},{t:"gas",n:"ADNOC / ENOC Station",lat:25.278,lng:55.412}];
     let st=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||"null"));
-    let map,tileL,me,tM,rBorder,rCore,wId=null,actx=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=12,lastMins=15,steps=[],selOpt=0,routeList=[];
+    let map,tileL,me,tM,rBorder,rCore,wId=null,lastSpk=0,lastSir=0,lastZ="",cur=[25.3025,55.4485],tC=null,sTmr=null,lastKm=12,lastMins=15,steps=[],selOpt=0,routeList=[],offsetMins=0,customDep=false;
 
     const save=()=>localStorage.setItem(K,JSON.stringify(st));
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
-    const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4200);};
+    const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4500);};
 
     function setSheetMin(min){sheet.classList.toggle("minimized",min);document.body.classList.toggle("nav-full",min);}
     function toggleSheet(){setSheetMin(!sheet.classList.contains("minimized"));}
@@ -247,7 +246,7 @@
     function setTiles(){
       if(tileL)map.removeLayer(tileL);
       const u=st.sat?"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-      tileL=L.tileLayer(u,{maxZoom:19}).addTo(map);
+      tileL=L.tileLayer(u,{maxZoom:18,maxNativeZoom:18}).addTo(map);
       document.body.classList.toggle("waze-light",!st.sat);
       satFab.classList.toggle("act",st.sat);
     }
@@ -277,40 +276,27 @@
       }
     },{passive:true});
 
-    function updSnd(){sndFab.textContent={both:"🔊",siren:"🔔",voice:"🗣️",mute:"🔇"}[st.snd];}
-    function cycleSound(){const o=["both","siren","voice","mute"];st.snd=o[(o.indexOf(st.snd)+1)%o.length];save();updSnd();showHud("Sound: "+st.snd.toUpperCase());}
+    function updSnd(){sndFab.textContent=st.snd==="voice"?"🗣️":"📳";}
+    function cycleSound(){
+      st.snd=st.snd==="carplay"?"voice":"carplay";
+      save();updSnd();
+      showHud(st.snd==="carplay"?"📳 CarPlay Music Safe (Silent Alert)":"🗣️ Voice Ducking Mode");
+    }
     function saveP(){st.lang=langS.value;save();}
-    function setVol(v){st.vol=+v/100;volP.textContent=v+"%";save();}
 
-    function sirenSound(force){
-      if(st.vol<=0&&!force)return;
-      try{
-        const AC=window.AudioContext||window.webkitAudioContext;
-        if(!actx)actx=new AC();
-        if(actx.state==="suspended")actx.resume();
-        const now=actx.currentTime;
-        [620,1180,620,1180,620,1180].forEach((f,i)=>{
-          const o=actx.createOscillator(),g=actx.createGain();
-          o.type="sawtooth";o.frequency.value=f;
-          g.gain.setValueAtTime(0.001,now+i*.11);
-          g.gain.linearRampToValueAtTime(Math.max(.35,st.vol*.45),now+i*.11+.02);
-          g.gain.exponentialRampToValueAtTime(0.001,now+i*.11+.1);
-          o.connect(g);g.connect(actx.destination);o.start(now+i*.11);o.stop(now+i*.11+.11);
-        });
-      }catch(_){}
-    }
-    function speak(t,force){
-      if(!("speechSynthesis"in window))return;
-      if(!force&&(st.vol<=0||Date.now()-lastSpk<4000))return;
+    function vibePulse(){if(navigator.vibrate)navigator.vibrate([250,100,250]);}
+    function speakDuck(t){
+      if(st.snd!=="voice"||!("speechSynthesis"in window))return;
+      if(Date.now()-lastSpk<5000)return;
       lastSpk=Date.now();
-      try{speechSynthesis.cancel();speechSynthesis.resume();}catch(_){}
+      try{speechSynthesis.cancel();}catch(_){}
       const u=new SpeechSynthesisUtterance(t);
-      u.volume=1;u.rate=1.02;u.pitch=1.05;
+      u.volume=1;u.rate=1.05;
       u.lang=st.lang==="ta"?"ta-IN":st.lang==="hi"?"hi-IN":st.lang==="ml"?"ml-IN":"en-US";
-      setTimeout(()=>speechSynthesis.speak(u),50);
+      speechSynthesis.speak(u);
     }
-    function playTest(msg){sirenSound(true);speak(msg,true);showHud("🚨 "+msg,"warn");}
-    function alertNow(id,m){if(st.snd==="mute"||!st.en[id])return;if(st.snd!=="voice")sirenSound(false);if(st.snd!=="siren")speak(m,false);}
+    function playTest(msg){vibePulse();showHud("🚨 "+msg,"warn");if(st.snd==="voice")speakDuck(msg);}
+    function alertNow(id,m){if(!st.en[id])return;vibePulse();showHud("🚨 "+m,"warn");if(st.snd==="voice")speakDuck(m);}
     function renderAlerts(){
       alertListBox.innerHTML=ALERTS.map(a=>`<div class="al-item"><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" ${st.en[a.id]?"checked":""} onchange="st.en['${a.id}']=this.checked?1:0;save()"/><span>${a.name}</span></label><button class="mb g" style="padding:5px 10px;font-size:11.5px" onclick="playTest('${a.say}')">Test</button></div>`).join("");
     }
@@ -352,20 +338,28 @@
       save();
     }
     function quickTime(mins,btn){
+      customDep=false;offsetMins=mins;
       document.querySelectorAll(".tpill").forEach(b=>b.classList.remove("on"));
       if(btn)btn.classList.add("on");
       const d=new Date(Date.now()+mins*60000);
       exactTime.value=d.toTimeString().slice(0,5);
       calcEta();
     }
+    function manualTimeSet(){
+      customDep=true;
+      document.querySelectorAll(".tpill").forEach(b=>b.classList.remove("on"));
+      calcEta();
+    }
     function calcEta(){
       const now=new Date();
-      let baseMs=now.getTime();
-      if(exactTime.value){
+      let baseMs=now.getTime()+offsetMins*60000;
+      if(!customDep){
+        exactTime.value=new Date(baseMs).toTimeString().slice(0,5);
+      }else if(exactTime.value){
         const[h,m]=exactTime.value.split(":");
         const pick=new Date(now);pick.setHours(+h,+m,0,0);
-        if(pick.getTime()<baseMs-60000)pick.setDate(pick.getDate()+1);
-        baseMs=Math.max(baseMs,pick.getTime());
+        if(pick.getTime()<now.getTime()-60000)pick.setDate(pick.getDate()+1);
+        baseMs=pick.getTime();
       }
       const arrStr=new Date(baseMs+lastMins*60000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
       etaTxt.textContent="Arrive "+arrStr;
@@ -384,7 +378,7 @@
     const distM=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
     function checkZ(lat,lng){
       let near=null,best=1e9;ZONES.forEach(z=>{const d=distM(lat,lng,z.lat,z.lng);if(d<best){best=d;near={...z,d:Math.round(d)};}});
-      if(near&&near.d<=500&&st.en[near.t]){showHud(`🚨 ${near.d}m: ${near.n}`,"warn");const k=near.n+near.lat;if(lastZ!==k){lastZ=k;const al=ALERTS.find(x=>x.id===near.t);alertNow(near.t,al?al.say:near.n);addRec(near.n,near.d+"m",near.lat,near.lng);}}else lastZ="";
+      if(near&&near.d<=500&&st.en[near.t]){const k=near.n+near.lat;if(lastZ!==k){lastZ=k;const al=ALERTS.find(x=>x.id===near.t);alertNow(near.t,al?al.say:near.n);addRec(near.n,near.d+"m",near.lat,near.lng);}}else lastZ="";
     }
     function addRec(title,sub,lat,lng){
       const t=stripEn(title),s=stripEn(sub);
@@ -404,16 +398,15 @@
       if(rBorder)map.removeLayer(rBorder);
       if(rCore)map.removeLayer(rCore);
       const col=st.mode==="fuel"?"#00a86b":st.mode==="time"?"#0284c7":"#7c3aed";
-      rBorder=L.polyline(pts,{color:"#0f172a",weight:12,opacity:.88,lineCap:"round",lineJoin:"round"}).addTo(map);
-      rCore=L.polyline(pts,{color:col,weight:8,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
-      map.fitBounds(rBorder.getBounds(),{padding:[85,85]});
+      rBorder=L.polyline(pts,{color:"#0f172a",weight:11,opacity:.88,lineCap:"round",lineJoin:"round"}).addTo(map);
+      rCore=L.polyline(pts,{color:col,weight:7,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
+      map.fitBounds(rBorder.getBounds(),{padding:[75,75],maxZoom:16});
     }
 
     function renderRouteOpts(){
       if(!routeList.length){routeOpts.innerHTML="";return;}
       routeOpts.innerHTML=routeList.map((o,i)=>{
-        const effKml=o.kmMult?st.kml*o.kmMult:st.kml;
-        const fL=(o.km/effKml).toFixed(1),fAed=(+fL*FUEL_AED).toFixed(2);
+        const fL=(o.km/st.kml).toFixed(1),fAed=(+fL*FUEL_AED).toFixed(2);
         return `<div class="opt-card ${i===selOpt?"sel":""}" onclick="pickRouteOpt(${i})"><div><div style="font-size:14.5px;font-weight:900">${o.mins} min • ${o.km} km • ⛽ AED ${fAed} (${fL}L)</div><div style="font-size:12px;color:#374151;font-weight:700">${o.via}</div><div style="font-size:11.5px;color:#0284c7;font-weight:800">Note: ${o.note}</div></div><span style="font-size:12px;font-weight:900">${i===selOpt?"✓ Active":"Select"}</span></div>`;
       }).join("");
     }
@@ -421,8 +414,7 @@
       selOpt=i;const o=routeList[i];if(!o)return;
       lastKm=o.km;lastMins=o.mins;steps=o.steps;
       renderLine(o.pts);renderRouteOpts();
-      const effKml=o.kmMult?st.kml*o.kmMult:st.kml;
-      const fuelL=(o.km/effKml).toFixed(1),fuelAed=(+fuelL*FUEL_AED).toFixed(2),salAed=st.salikGates*st.salikRate;
+      const fuelL=(o.km/st.kml).toFixed(1),fuelAed=(+fuelL*FUEL_AED).toFixed(2),salAed=st.salikGates*st.salikRate;
       navMeta.textContent=`${o.mins} min • ${o.km} km • ⛽ ${fuelL}L (AED ${fuelAed}) • 🚧 Salik AED ${salAed}`;
       goBtn.textContent=`▶ Go Now (${o.mins} min)`;
       syncFuelBox();calcEta();
@@ -430,26 +422,27 @@
 
     async function drawRoute(){
       if(!tC)return;
-      let basePts=[cur,tC],baseKm=+(distM(cur[0],cur[1],tC[0],tC[1])/1000).toFixed(1),baseMins=Math.max(1,Math.round(baseKm*1.15)),baseSteps=[];
-      let roadName="Main Highway";
+      routeList=[];
       try{
         const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${cur[1]},${cur[0]};${tC[1]},${tC[0]}?overview=full&geometries=geojson&steps=true&alternatives=true`);
         const d=await res.json();
-        if(d.routes&&d.routes[0]){
-          basePts=d.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);
-          baseKm=+(d.routes[0].distance/1000).toFixed(1);
-          baseMins=Math.max(1,Math.round(d.routes[0].duration/60));
-          baseSteps=(d.routes[0].legs[0]?.steps||[]).map(s=>`${s.maneuver.type} ${s.name?("onto "+stripEn(s.name)):""}`.trim());
-          roadName=stripEn(d.routes[0].legs[0]?.steps?.find(s=>s.name)?.name||"E311 / Main Road");
+        if(d.routes&&d.routes.length){
+          routeList=d.routes.map((rt,idx)=>{
+            const pts=rt.geometry.coordinates.map(p=>[p[1],p[0]]);
+            const km=+(rt.distance/1000).toFixed(1);
+            const mins=Math.max(1,Math.round(rt.duration/60));
+            const stp=(rt.legs[0]?.steps||[]).map(s=>`${s.maneuver.type} ${s.name?("onto "+stripEn(s.name)):""}`.trim());
+            const road=stripEn(rt.legs[0]?.steps?.find(s=>s.name)?.name||"Main Road");
+            const note=idx===0?"Best route • Lighter traffic":idx===1?"Alternate road • Check Salik":"Backup corridor";
+            return{via:"Via "+road,mins,km,note,pts,steps:stp};
+          });
         }
       }catch(_){}
-      const shift=(dLat,dLng)=>basePts.map((p,idx)=>idx===0||idx===basePts.length-1?p:[p[0]+dLat,p[1]+dLng]);
-      routeList=[
-        {via:"Via "+roadName,mins:baseMins,km:baseKm,kmMult:1.0,note:"Fastest path • Lighter traffic",pts:basePts,steps:baseSteps},
-        {via:"Via Steady Cruise Route",mins:Math.round(baseMins*1.12),km:+(baseKm*0.96).toFixed(1),kmMult:1.12,note:"Best fuel save • Steady highway speed",pts:shift(0.004,-0.004),steps:baseSteps},
-        {via:"Via Alternate Corridor",mins:Math.round(baseMins*1.2),km:+(baseKm*1.08).toFixed(1),kmMult:0.95,note:"Backup route • Check Salik & traffic",pts:shift(-0.005,0.005),steps:baseSteps}
-      ];
-      pickRouteOpt(selOpt);
+      if(!routeList.length){
+        const km=+(distM(cur[0],cur[1],tC[0],tC[1])/1000).toFixed(1);
+        routeList=[{via:"Via Direct Road",mins:Math.max(1,Math.round(km*1.2)),km,note:"Direct corridor",pts:[cur,tC],steps:[]}];
+      }
+      pickRouteOpt(0);
     }
 
     function startGoNav(){
@@ -459,8 +452,7 @@
       turnBox.classList.add("open");
       const first=steps[1]||steps[0]||("Head toward "+tI.value);
       turnMain.textContent="⬆️ "+first;
-      turnSub.textContent=(routeList[selOpt]?.note||"")+" • Swipe bottom up for options";
-      speak("Starting navigation. "+first,true);
+      turnSub.textContent="CarPlay music playing • Swipe bottom up";
       map.setView(cur,16);
     }
 
@@ -499,7 +491,7 @@
     async function findP(){const q=tI.value.trim();if(!q)return;const list=await queryPlaces(q);if(list[0])setPt(list[0].c,list[0].n,list[0].sub);else showHud("Place not found","warn");}
     function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showHud("Type destination above");return;}const r=new SR();r.lang="en-US";r.onresult=e=>{tI.value=e.results[0][0].transcript;findP();};r.start();}
 
-    function syncDrv(){mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";goBtn.classList.toggle("active",st.drv);stT.textContent=st.drv?"Active • Auto-resumes":"Spotify safe • Auto-resume ON";}
+    function syncDrv(){mDrv.textContent=st.drv?"⏹ Stop Drive":"▶ Start Drive";goBtn.classList.toggle("active",st.drv);stT.textContent=st.drv?"Active • CarPlay Music Running":"CarPlay Music Safe • No Audio Hijack";}
     function track(){
       if(!navigator.geolocation)return;if(wId!==null)navigator.geolocation.clearWatch(wId);
       wId=navigator.geolocation.watchPosition(p=>{
@@ -510,25 +502,26 @@
         const info=getRoadInfo(kmh);syncLimitUI(kmh);spdN.textContent=kmh;
         spdPill.classList.toggle("warn",kmh>info.road&&kmh<info.trigger);
         spdPill.classList.toggle("over",kmh>=info.trigger);
-        if(kmh>=info.trigger&&Date.now()-lastSir>4500){lastSir=Date.now();alertNow("spd","Speed "+kmh+"! Siren limit "+info.trigger+" crossed");}
+        if(kmh>=info.trigger&&Date.now()-lastSir>4500){lastSir=Date.now();alertNow("spd","Speed "+kmh+"! Limit "+info.trigger+" crossed");}
         checkZ(la,lo);
       },()=>showHud("GPS active"),{enableHighAccuracy:true,maximumAge:1500});
     }
 
     function toggleDrive(){st.drv=!st.drv;save();syncDrv();if(st.drv)track();else if(wId!==null){navigator.geolocation.clearWatch(wId);wId=null;}}
-    function markHaz(){addRec("Road Hazard","Reported on map",cur[0],cur[1]);sirenSound(true);showHud("Hazard marked");}
+    function markHaz(){addRec("Road Hazard","Reported on map",cur[0],cur[1]);vibePulse();showHud("Hazard marked");}
     function updRoad(){map.invalidateSize();showHud("Street data refreshed");}
     async function shareA(){if(navigator.share){try{await navigator.share({title:"UAE Map",url:APP_U});return;}catch(_){}}try{await navigator.clipboard.writeText(APP_U);showHud("Link copied");}catch(_){}}
     function clrAll(){st.rec=[];st.salikGates=0;save();updModeUI();drawRec();showHud("Cleared");}
     function drawRec(){recL.innerHTML=st.rec.map(r=>`<div class="rec" onclick="setPt([${r.lat},${r.lng}],'${r.title.replace(/'/g,"\\'")}','${r.sub.replace(/'/g,"\\'")}')"><span style="font-size:18px">🕒</span><div><div style="font-size:14.5px;font-weight:800">${stripEn(r.title)}</div><div style="font-size:12px;color:#6b7280">${stripEn(r.sub)}</div></div></div>`).join("");}
 
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&map){map.invalidateSize();if(st.drv){syncDrv();track();}}});
+    setInterval(calcEta,10000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&map){map.invalidateSize();calcEta();if(st.drv){syncDrv();track();}}});
     window.addEventListener("DOMContentLoaded",()=>{
-      langS.value=st.lang;roadSel.value=st.roadLim;volR.value=Math.round(st.vol*100);volP.textContent=Math.round(st.vol*100)+"%";
+      langS.value=st.lang;roadSel.value=st.roadLim;
       fuelKml.value=st.kml;mMil.value=st.kml;mSal.value=st.salikRate;
       quickTime(0,document.querySelector(".tpill"));
       updSnd();updModeUI();applyRot();renderAlerts();syncDrv();drawRec();
-      map=L.map("map",{zoomControl:false}).setView(cur,15);
+      map=L.map("map",{zoomControl:false,maxZoom:18}).setView(cur,15);
       setTiles();
       me=L.circleMarker(cur,{radius:11,color:"#fff",weight:3,fillColor:"#0284c7",fillOpacity:1}).addTo(map);
       map.on("click",async e=>{const c=[e.latlng.lat,e.latlng.lng];tI.value="Loading...";setPt(c,await revName(c[0],c[1]),"Pinned on map");});
