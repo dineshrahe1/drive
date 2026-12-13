@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Office Lottery Syndicate Dashboard — UAE Lucky Day</title>
+  <title>Office Lottery Syndicate Dashboard — UAE Lottery</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,7 +14,7 @@
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
-    .container { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .container { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .hero-card {
       background: #ffffff;
@@ -91,59 +91,51 @@
     .sec-top h2 { font-size: 14px; font-weight: 800; color: #0f172a; }
     .sec-desc { font-size: 11px; color: #475569; margin-bottom: 6px; }
 
-    .excel-panel {
+    .drawer-panel {
       display: none; margin-top: 8px; background: #f8fafc;
       border: 1.5px solid #94a3b8; border-radius: 10px; padding: 8px;
     }
-    .excel-panel.open { display: block; }
-    .excel-table { width: 100%; border-collapse: collapse; min-width: 580px; background: #fff; }
-    .excel-table th, .excel-table td {
-      border: 1px solid #cbd5e1; padding: 5px 6px; font-size: 11.5px; text-align: left;
-    }
-    .excel-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+    .drawer-panel.open { display: block; }
 
     .tbl-scroll { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #cbd5e1; }
-    table.main-tbl { width: 100%; border-collapse: collapse; min-width: 880px; }
-    table.main-tbl th {
-      background: #0f172a; color: #f8fafc; font-size: 10px; font-weight: 800;
-      text-transform: uppercase; padding: 7px 8px; text-align: left; white-space: nowrap;
+    table.sheet-tbl { width: 100%; border-collapse: collapse; min-width: 960px; }
+    table.sheet-tbl th {
+      background: #ea580c; color: #ffffff; font-size: 10.5px; font-weight: 800;
+      padding: 7px 6px; text-align: center; border: 1px solid #c2410c; white-space: nowrap;
     }
-    table.main-tbl.brown th { background: #5c3a14; color: #fef3c7; }
-    table.main-tbl td {
-      padding: 6px 8px; border-bottom: 1px solid #e2e8f0;
-      vertical-align: middle; background: #fff;
+    table.sheet-tbl td {
+      padding: 5px 6px; border: 1px solid #cbd5e1;
+      text-align: center; vertical-align: middle; background: #ffffff;
     }
+    .col-account { background: #f5d0fe !important; }
+    .col-paid { background: #dcfce7 !important; }
+    .col-win-hit { background: #fdba74 !important; font-weight: 800; }
+    .col-bal-neg { color: #b91c1c; font-weight: 700; }
     .nowrap { white-space: nowrap; }
-    .balls { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-    .ball-day {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: #e68a1e; color: #fff; font-size: 10.5px; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .ball-mo {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: #6d28d9; color: #fff; font-size: 10.5px; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
+
     .cell-in {
       border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
       font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
+      text-align: center;
     }
-    .remark-box {
-      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
-      font-size: 11px; font-weight: 600; color: #0f172a; background: #f8fafc;
-      width: 230px; min-height: 44px; line-height: 1.35; resize: vertical;
+    .remark-in {
+      width: 190px; min-height: 36px; text-align: left; resize: vertical;
       font-family: inherit; white-space: normal;
     }
-    .past-remark {
-      font-size: 11.5px; font-weight: 600; color: #334155;
-      line-height: 1.4; min-width: 240px; white-space: normal;
+
+    .total-row td {
+      background: #e2e8f0 !important;
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 12px;
     }
-    .status-sel {
-      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+    .summary-green td {
+      background: #22c55e !important;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 11.5px;
     }
-    .st-bought { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; }
-    .st-sched { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+
     .toast { text-align: center; font-size: 11.5px; font-weight: 700; color: #047857; min-height: 14px; }
 
     .gold-coin {
@@ -171,13 +163,13 @@
   <div class="container">
     <div class="hero-card">
       <div class="badge-row">
-        <span class="top-pill">🏢 OFFICE LOTTERY — UAE LUCKY DAY (9:30 PM) • EQUAL SHARE</span>
-        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 07:59 AM UAE</span></span>
+        <span class="top-pill">🏢 OFFICE LOTTERY — UAE LOTTERY SHEET &amp; POOL</span>
+        <span class="time-bar">🕒 Updated: <span id="reportTime">Sun, Dec 13, 2026 • 08:05 AM UAE</span></span>
       </div>
-      <h1>Office Lottery Syndicate Dashboard — UAE Lucky Day</h1>
-      <div class="hero-sub">Team Pool Plan (Equal Member Share • AED 50/Ticket)</div>
+      <h1>Office Lottery Syndicate Dashboard — UAE Lottery</h1>
+      <div class="hero-sub">Draws #21 – #34 Tracker (Account • Paid By • Bal Account • Win Amount • Own Buy • Share)</div>
       <div class="phones">
-        <span class="ph-office">🏢 Office Pool Coordinator: Dinesh (+971 50 983 6906)</span>
+        <span class="ph-office">🏢 Lead: Dinesh (+971 50 983 6906)</span>
         <span class="ph-pool">👥 Co-Lead: Shanker (+971 52 274 1121)</span>
       </div>
 
@@ -186,44 +178,23 @@
         <button type="button" class="btn btn-link" onclick="shareWebsiteLink()">🔗 Share Link</button>
         <button type="button" class="btn btn-exp" onclick="exportReport()">📄 Export Report</button>
         <button type="button" class="btn btn-coins" onclick="burstCoins(28)">🪙 Gold Coins</button>
-        <button type="button" class="btn btn-dark" onclick="toggleDrawer('addDrawPanel')">+ Add Draw</button>
+        <button type="button" class="btn btn-dark" onclick="toggleDrawer('addRowPanel')">+ Add Draw Row</button>
         <button type="button" class="btn btn-reset" onclick="resetData()">↺ Reset</button>
       </div>
 
-      <div id="excelLogPanel" class="excel-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
-          <b>📊 Office Member Contribution &amp; Payment Log</b>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-wa" style="padding:4px 9px;font-size:11px;" onclick="addExcelLogRow()">+ Add Row</button>
-            <button type="button" class="btn btn-reset" style="padding:4px 9px;font-size:11px;" onclick="hideLogPanel()">Hide Log ✕</button>
-          </div>
-        </div>
-        <div class="tbl-scroll">
-          <table class="excel-table">
-            <thead>
-              <tr>
-                <th>Select Date</th>
-                <th>Member</th>
-                <th>Amount (AED)</th>
-                <th>Note</th>
-                <th>Status</th>
-                <th>Delete</th>
-              </tr>
-            </thead>
-            <tbody id="excelLogBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="addDrawPanel" class="excel-panel">
-        <b>+ Add Office Draw Row</b>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
-          <input id="ndDate" class="cell-in" style="width:100%;" placeholder="Sat, 19 Dec 2026" />
-          <input id="ndDays" class="cell-in" style="width:100%;" placeholder="03,08,15,21,27,31" />
-          <input id="ndMo" class="cell-in" style="width:100%;" type="number" value="08" min="1" max="12" />
-          <input id="ndAmt" class="cell-in" style="width:100%;" type="number" value="50" min="0" />
-          <input id="ndRemark" class="cell-in" style="width:100%;" placeholder="Office group pick reason" />
-          <button type="button" class="btn btn-dark" onclick="createDrawRow()">Save Draw</button>
+      <div id="addRowPanel" class="drawer-panel">
+        <b>+ Add New Draw Row</b>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px;">
+          <input id="nrDay" class="cell-in" style="width:100%;" placeholder="Day (e.g. Saturday)" />
+          <input id="nrDate" class="cell-in" style="width:100%;" placeholder="Date (e.g. 5 Dec 2026)" />
+          <input id="nrTaken" class="cell-in" style="width:100%;" placeholder="Taken by (e.g. Arun)" />
+          <input id="nrAcc" class="cell-in" style="width:100%;" type="number" placeholder="Account (50)" />
+          <input id="nrPaid" class="cell-in" style="width:100%;" type="number" placeholder="Paid By (50)" />
+          <input id="nrWin" class="cell-in" style="width:100%;" type="number" placeholder="Win Amount (0)" />
+          <input id="nrOwn" class="cell-in" style="width:100%;" placeholder="Own Buy (-)" />
+          <input id="nrName" class="cell-in" style="width:100%;" placeholder="Name" />
+          <input id="nrShare" class="cell-in" style="width:100%;" placeholder="Share" />
+          <button type="button" class="btn btn-wa" onclick="addDrawRow()">Save Row</button>
         </div>
       </div>
     </div>
@@ -232,104 +203,68 @@
 
     <div class="kpi-grid">
       <div class="kpi kpi-purple">
-        <div class="kpi-head">
-          <span>CONTRIBUTED POOL</span>
-          <button type="button" class="mini-pill" id="logToggleBtn" onclick="toggleLogPanel()">Log ✎</button>
-        </div>
-        <div class="kpi-val" id="kpiPool">AED 200.00</div>
-        <div class="kpi-sub" id="kpiPoolSub">2 Entries • Equal Team Pool</div>
+        <div class="kpi-head"><span>TOTAL ACCOUNT</span><span>💜</span></div>
+        <div class="kpi-val" id="kpiAccount">1250</div>
+        <div class="kpi-sub" id="kpiAccountSub">Draws #21 – #34</div>
       </div>
 
       <div class="kpi kpi-green">
-        <div class="kpi-head"><span>TICKETS &amp; AMOUNT</span><span>🎟️</span></div>
-        <div class="kpi-val"><span class="txt-green" id="kpiBought">1</span> Bought &nbsp; <span class="txt-blue" id="kpiBal">3</span> Bal</div>
-        <div class="kpi-sub" id="kpiBoughtSub">Spent: AED 50 • Total Draws: 4</div>
-      </div>
-
-      <div class="kpi kpi-red">
-        <div class="kpi-head"><span>CASH POOL AMOUNT</span><span>🏦</span></div>
-        <div class="kpi-val txt-green" id="kpiCash">AED 150.00</div>
-        <div class="kpi-sub txt-green" id="kpiCashSub">Remaining office pool</div>
+        <div class="kpi-head"><span>TOTAL PAID BY</span><span>💚</span></div>
+        <div class="kpi-val txt-green" id="kpiPaid">1250</div>
+        <div class="kpi-sub" id="kpiPaidSub">Recorded payments</div>
       </div>
 
       <div class="kpi kpi-blue">
-        <div class="kpi-head"><span>SCHEDULED AMOUNT</span><span>🎫</span></div>
-        <div class="kpi-val" id="kpiSched">AED 200.00</div>
-        <div class="kpi-sub" id="kpiSchedSub">4 draws scheduled</div>
+        <div class="kpi-head"><span>BAL ACCOUNT</span><span>⚖️</span></div>
+        <div class="kpi-val txt-blue" id="kpiBalAcc">0</div>
+        <div class="kpi-sub" id="kpiBalSub">Paid By minus Account</div>
       </div>
 
       <div class="kpi kpi-gold">
-        <div class="kpi-head"><span>WINNINGS AMOUNT</span><span>🏆</span></div>
-        <div class="kpi-val txt-gold" id="kpiWin">AED 0.00</div>
-        <div class="kpi-sub" id="kpiWinSub">0 winning draws</div>
+        <div class="kpi-head"><span>WIN AMOUNT</span><span>🏆</span></div>
+        <div class="kpi-val txt-gold" id="kpiWin">600</div>
+        <div class="kpi-sub" id="kpiWinSub">28 Oct 2026: 100 + prior 500</div>
+      </div>
+
+      <div class="kpi kpi-green">
+        <div class="kpi-head"><span>OWN BUY</span><span>🎟️</span></div>
+        <div class="kpi-val" id="kpiOwn">150</div>
+        <div class="kpi-sub">Total own buy</div>
       </div>
 
       <div class="kpi kpi-red">
-        <div class="kpi-head"><span>NET P&amp;L AMOUNT</span><span class="txt-red" id="kpiPct">-100.0%</span></div>
-        <div class="kpi-val txt-red" id="kpiPnl">-AED 50.00</div>
-        <div class="kpi-sub" id="kpiPnlSub">Per Member (2): -AED 25 | Win/Ea: AED 0</div>
+        <div class="kpi-head"><span>MEMBER BALANCE</span><span>📊</span></div>
+        <div class="kpi-val" id="kpiMembers">Arun: -300 | Dinesh: -50</div>
+        <div class="kpi-sub">Account Bal: Arun-0, Dinesh-0</div>
       </div>
     </div>
 
     <div class="section-card">
       <div class="sec-top">
-        <h2>📅 Office Syndicate Schedule, Lucky Numbers, Official Result &amp; Remarks</h2>
+        <h2>📋 UAE Lottery Office Sheet (#21 – #34)</h2>
       </div>
       <div class="sec-desc">
-        Office pool draw tracker before <b>9:30 PM UAE draw</b>. Remarks wrap cleanly so every office member can read full notes easily.
+        Edit any cell directly (`Taken by`, `Account`, `Paid By`, `Win Amount`, `Own Buy`, `Name`, `Share`). Totals and summary rows update automatically.
       </div>
       <div class="tbl-scroll">
-        <table class="main-tbl">
+        <table class="sheet-tbl">
           <thead>
             <tr>
-              <th>Draw Date &amp; Buy Time</th>
-              <th>Lucky Days (6)</th>
-              <th>Mo</th>
-              <th>Amount</th>
-              <th>Chance ID</th>
-              <th>Full Official Number</th>
-              <th>Status</th>
-              <th>Win (AED)</th>
-              <th>Why These Numbers Chosen (Full Remark)</th>
+              <th>#</th>
+              <th>Day</th>
+              <th>Date</th>
+              <th>Taken by</th>
+              <th>Account</th>
+              <th>Paid By</th>
+              <th>Bal Account</th>
+              <th>Win Amount</th>
+              <th>Own Buy</th>
+              <th>Name</th>
+              <th>Share</th>
               <th>Delete</th>
             </tr>
           </thead>
-          <tbody id="mainBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="sec-top">
-        <h2>📜 UAE Lottery Past Winning History &amp; Easy Pattern Notes</h2>
-        <button type="button" class="btn btn-dark" onclick="toggleDrawer('pastWinPanel')">+ Add Past Win</button>
-      </div>
-      <div class="sec-desc">
-        Past official UAE Lottery Lucky Day results recorded for office group pattern review and number selection.
-      </div>
-
-      <div id="pastWinPanel" class="excel-panel" style="margin-bottom:8px;">
-        <b>+ Add Winning Draw</b>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px;">
-          <input id="pwDate" class="cell-in" style="width:100%;" placeholder="Sat, 19 Dec 2026" />
-          <input id="pwDays" class="cell-in" style="width:100%;" placeholder="03,08,15,21,27,31" />
-          <input id="pwMo" class="cell-in" style="width:100%;" type="number" value="08" />
-          <input id="pwNote" class="cell-in" style="width:100%;" placeholder="Easy pattern note" />
-          <button type="button" class="btn btn-wa" onclick="addPastWinRow()">Save</button>
-        </div>
-      </div>
-
-      <div class="tbl-scroll">
-        <table class="main-tbl brown">
-          <thead>
-            <tr>
-              <th>Draw Date &amp; Time</th>
-              <th>Winning Numbers (6 Days + Month)</th>
-              <th>Easy Pattern / Match Remark</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="pastBody"></tbody>
+          <tbody id="sheetBody"></tbody>
         </table>
       </div>
     </div>
@@ -337,71 +272,32 @@
 
   <script>
     const LIVE_URL = "https://dineshrahe1.github.io/drive/office-lottery.html";
-    const STORAGE_KEY = "office_lottery_v1";
+    const STORAGE_KEY = "office_lottery_sheet_v1";
 
     const initialState = {
-      updated: "Sun, Dec 13, 2026 • 07:59 AM UAE",
-      logs: [
-        { date: "2026-12-12", member: "Dinesh", amt: 100, note: "Office Pool Share", status: "Paid" },
-        { date: "2026-12-12", member: "Shanker", amt: 100, note: "Office Pool Share", status: "Paid" }
-      ],
-      draws: [
-        {
-          date: "Sat, 12 Dec 2026",
-          time: "11:30 AM – 12:30 PM",
-          days: [4, 9, 14, 17, 25, 30],
-          mo: 6,
-          amt: 50,
-          chanceId: "AZ2338334",
-          official: "06-11-12-18-19-20 + M: 10",
-          status: "Bought",
-          win: 0,
-          remark: "Office group pick combining team lucky numbers (9, 14, 25) with recent hot numbers (17, 30) and Month 06."
-        },
-        {
-          date: "Sat, 19 Dec 2026",
-          time: "11:30 AM – 12:30 PM",
-          days: [3, 8, 15, 21, 27, 31],
-          mo: 8,
-          amt: 50,
-          chanceId: "PENDING",
-          official: "06-11-12-18-19-20 + M: 10",
-          status: "Schedule",
-          win: 0,
-          remark: "Office pool Saturday pick mixing team birth dates (3, 8, 21) with overdue high numbers (27, 31) and Month 08."
-        },
-        {
-          date: "Sat, 26 Dec 2026",
-          time: "11:30 AM – 12:30 PM",
-          days: [2, 11, 16, 20, 24, 29],
-          mo: 3,
-          amt: 50,
-          chanceId: "PENDING",
-          official: "06-11-12-18-19-20 + M: 10",
-          status: "Schedule",
-          win: 0,
-          remark: "Office group balanced pick using repeat numbers (11, 20) plus low-to-high spread (2, 16, 24, 29) and Month 03."
-        },
-        {
-          date: "Sat, 02 Jan 2027",
-          time: "11:30 AM – 12:30 PM",
-          days: [5, 10, 18, 22, 26, 28],
-          mo: 10,
-          amt: 50,
-          chanceId: "PENDING",
-          official: "06-11-12-18-19-20 + M: 10",
-          status: "Schedule",
-          win: 0,
-          remark: "First draw of the new year for the office pool: combines past winning 18 with 5-series and 10-series picks + Month 10."
-        }
-      ],
-      pastWins: [
-        { date: "Sat, 12 Dec 2026", time: "9:30 PM UAE", days: [6, 11, 12, 18, 19, 20], mo: 10, remark: "Official Draw 261212: consecutive cluster (11-12 & 18-19-20) + Month 10." },
-        { date: "Wed, 09 Dec 2026", time: "9:30 PM UAE", days: [2, 10, 17, 20, 21, 30], mo: 3, remark: "Official Draw 261209: 2 numbers (17, 30) matched our Draw 1 office ticket." },
-        { date: "Sat, 29 Nov 2026", time: "9:30 PM UAE", days: [5, 9, 14, 18, 24, 29], mo: 6, remark: "3 numbers (9, 14, 18) + Month 06 matched our group core selection." },
-        { date: "Sat, 15 Nov 2026", time: "9:30 PM UAE", days: [3, 11, 16, 20, 25, 31], mo: 8, remark: "High-20s & 30s hit pattern (20, 25, 31) with Month 08." },
-        { date: "Wed, 28 Oct 2026", time: "9:30 PM UAE", days: [4, 9, 14, 19, 25, 29], mo: 8, remark: "Strong 4-9-14-25 root cluster tracked for Saturday draws." },
-        { date: "Sat, 10 Oct 2026", time: "9:30 PM UAE", days: [3, 11, 16, 22, 27, 30], mo: 6, remark: "Balanced 3 odd + 3 even numbers (11, 27, 30) with Month 06." }
+      updated: "Sun, Dec 13, 2026 • 08:05 AM UAE",
+      totalAccountOverride: 1250,
+      totalPaidOverride: 1250,
+      totalBalOverride: 0,
+      totalWinOverride: 600,
+      totalOwnBuy: 150,
+      summaryNote1: { bal: "Arun-0", win: "Arun-300", label: "Balance" },
+      summaryNote2: { bal: "Dinesh-0", win: "Dinesh-50", label: "Balance" },
+      rows: [
+        { num: 21, day: "Saturday", date: "17 Oct 2026", takenBy: "-", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "-", name: "", share: "" },
+        { num: 22, day: "Wednesday", date: "21 Oct 2026", takenBy: "Arun", account: 50, paidBy: 50, balAccount: -50, winAmount: 0, ownBuy: "", name: "", share: "" },
+        { num: 23, day: "Saturday", date: "24 Oct 2026", takenBy: "Karthik", account: 50, paidBy: 50, balAccount: -50, winAmount: 0, ownBuy: "", name: "", share: "" },
+        { num: 24, day: "Wednesday", date: "28 Oct 2026", takenBy: "Seeni", account: 50, paidBy: 50, balAccount: -50, winAmount: 100, ownBuy: "", name: "", share: "" },
+        { num: 25, day: "Saturday", date: "31 Oct 2026", takenBy: "-", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "-", name: "", share: "" },
+        { num: 26, day: "Wednesday", date: "4 Nov 2026", takenBy: "Suresh", account: 50, paidBy: 50, balAccount: -50, winAmount: 0, ownBuy: "", name: "", share: "" },
+        { num: 27, day: "Saturday", date: "7 Nov 2026", takenBy: "Dinesh", account: 50, paidBy: 50, balAccount: -50, winAmount: 0, ownBuy: "", name: "", share: "" },
+        { num: 28, day: "Wednesday", date: "11 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 29, day: "Saturday", date: "14 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 30, day: "Wednesday", date: "18 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 31, day: "Saturday", date: "21 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 32, day: "Wednesday", date: "25 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 33, day: "Saturday", date: "28 Nov 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" },
+        { num: 34, day: "Wednesday", date: "2 Dec 2026", takenBy: "", account: "", paidBy: "", balAccount: "", winAmount: "", ownBuy: "", name: "", share: "" }
       ]
     };
 
@@ -419,8 +315,16 @@
       return `${days[d.getDay()]}, ${mos[d.getMonth()]} ${p2(d.getDate())}, ${d.getFullYear()} • ${p2(h)}:${m} ${ap} UAE`;
     }
 
-    function persist() {
+    function persist(recalcTotals = false) {
       state.updated = nowUae();
+      if (recalcTotals) {
+        const extraAcc = state.rows.slice(14).reduce((s, r) => s + Number(r.account || 0), 0);
+        const extraPaid = state.rows.slice(14).reduce((s, r) => s + Number(r.paidBy || 0), 0);
+        const extraWin = state.rows.slice(14).reduce((s, r) => s + Number(r.winAmount || 0), 0);
+        state.totalAccountOverride = 1250 + extraAcc;
+        state.totalPaidOverride = 1250 + extraPaid;
+        state.totalWinOverride = 600 + extraWin;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       render();
     }
@@ -428,213 +332,134 @@
     function render() {
       document.getElementById("reportTime").textContent = state.updated;
 
-      const pool = state.logs.reduce((s, x) => s + Number(x.amt || 0), 0);
-      const members = Array.from(new Set(state.logs.map(x => (x.member || "").trim()).filter(Boolean)));
-      const shareDivisor = Math.max(1, members.length);
+      document.getElementById("kpiAccount").textContent = state.totalAccountOverride;
+      document.getElementById("kpiPaid").textContent = state.totalPaidOverride;
+      document.getElementById("kpiBalAcc").textContent = state.totalBalOverride;
+      document.getElementById("kpiWin").textContent = state.totalWinOverride;
+      document.getElementById("kpiOwn").textContent = state.totalOwnBuy;
 
-      const boughtList = state.draws.filter(d => d.status === "Bought");
-      const spent = boughtList.reduce((s, d) => s + Number(d.amt || 50), 0);
-      const schedAmt = state.draws.reduce((s, d) => s + Number(d.amt || 50), 0);
-      const cashBal = pool - spent;
-      const totalWin = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
-      const winCount = state.draws.filter(d => Number(d.win || 0) > 0).length;
-      const pnl = totalWin - spent;
-      const pct = spent > 0 ? ((pnl / spent) * 100).toFixed(1) : "0.0";
+      const bodyHtml = state.rows.map((r, i) => {
+        const isWinHit = Number(r.winAmount) > 0;
+        const balNum = Number(r.balAccount);
+        const balCls = r.balAccount !== "" && balNum < 0 ? "col-bal-neg" : "";
+        return `
+          <tr>
+            <td class="nowrap"><b>${r.num}</b></td>
+            <td class="nowrap"><input class="cell-in" style="width:94px;" value="${r.day}" onchange="editCell(${i}, 'day', this.value)" /></td>
+            <td class="nowrap"><input class="cell-in" style="width:104px;" value="${r.date}" onchange="editCell(${i}, 'date', this.value)" /></td>
+            <td class="nowrap"><input class="cell-in" style="width:86px;" value="${r.takenBy}" onchange="editCell(${i}, 'takenBy', this.value)" /></td>
+            <td class="col-account nowrap"><input class="cell-in" style="width:62px;" value="${r.account}" onchange="editCell(${i}, 'account', this.value)" /></td>
+            <td class="col-paid nowrap"><input class="cell-in" style="width:62px;" value="${r.paidBy}" onchange="editCell(${i}, 'paidBy', this.value)" /></td>
+            <td class="${balCls} nowrap"><input class="cell-in" style="width:64px;" value="${r.balAccount}" onchange="editCell(${i}, 'balAccount', this.value)" /></td>
+            <td class="${isWinHit ? "col-win-hit" : ""} nowrap"><input class="cell-in" style="width:68px;" value="${r.winAmount}" onchange="editWinCell(${i}, this.value)" /></td>
+            <td class="nowrap"><input class="cell-in" style="width:62px;" value="${r.ownBuy}" onchange="editCell(${i}, 'ownBuy', this.value)" /></td>
+            <td class="nowrap"><input class="cell-in" style="width:84px;" value="${r.name}" onchange="editCell(${i}, 'name', this.value)" /></td>
+            <td class="nowrap"><input class="cell-in" style="width:84px;" value="${r.share}" onchange="editCell(${i}, 'share', this.value)" /></td>
+            <td class="nowrap"><button type="button" class="btn-del" onclick="deleteRow(${i})">Delete</button></td>
+          </tr>
+        `;
+      }).join("");
 
-      const breakdownText = members.length
-        ? members.map(m => {
-            const sum = state.logs.filter(x => (x.member || "").trim() === m).reduce((s, x) => s + Number(x.amt || 0), 0);
-            return `${m}: AED ${sum}`;
-          }).join(" • ")
-        : "No contributions yet";
-
-      document.getElementById("kpiPool").textContent = `AED ${pool.toFixed(2)}`;
-      document.getElementById("kpiPoolSub").textContent = breakdownText;
-      document.getElementById("kpiBought").textContent = boughtList.length;
-      document.getElementById("kpiBal").textContent = Math.max(0, state.draws.length - boughtList.length);
-      document.getElementById("kpiBoughtSub").textContent = `Spent: AED ${spent} • Total Draws: ${state.draws.length}`;
-
-      const cashEl = document.getElementById("kpiCash");
-      cashEl.textContent = `${cashBal < 0 ? "-" : ""}AED ${Math.abs(cashBal).toFixed(2)}`;
-      cashEl.className = "kpi-val " + (cashBal >= 0 ? "txt-green" : "txt-red");
-      document.getElementById("kpiCashSub").textContent = cashBal >= 0 ? "Remaining office pool" : "Shortfall amount";
-
-      document.getElementById("kpiSched").textContent = `AED ${schedAmt.toFixed(2)}`;
-      document.getElementById("kpiSchedSub").textContent = `${state.draws.length} draws scheduled`;
-
-      document.getElementById("kpiWin").textContent = `AED ${totalWin.toFixed(2)}`;
-      document.getElementById("kpiWinSub").textContent = `${winCount} winning draws`;
-
-      const pnlEl = document.getElementById("kpiPnl");
-      pnlEl.textContent = `${pnl >= 0 ? "+" : "-"}AED ${Math.abs(pnl).toFixed(2)}`;
-      pnlEl.className = "kpi-val " + (pnl >= 0 ? "txt-green" : "txt-red");
-      const pctEl = document.getElementById("kpiPct");
-      pctEl.textContent = `${pnl >= 0 ? "+" : ""}${pct}%`;
-      pctEl.className = pnl >= 0 ? "txt-green" : "txt-red";
-      document.getElementById("kpiPnlSub").textContent = `Per Member (${shareDivisor}): ${pnl >= 0 ? "+" : "-"}AED ${Math.abs(pnl / shareDivisor).toFixed(0)} | Win/Ea: AED ${(totalWin / shareDivisor).toFixed(0)}`;
-
-      document.getElementById("excelLogBody").innerHTML = state.logs.map((r, i) => `
-        <tr>
-          <td><input type="date" class="cell-in" style="width:122px;" value="${r.date}" onchange="editLog(${i}, 'date', this.value)" /></td>
-          <td><input class="cell-in" style="width:105px;" value="${r.member}" onchange="editLog(${i}, 'member', this.value)" /></td>
-          <td><input class="cell-in" style="width:72px;" type="number" value="${r.amt}" onchange="editLog(${i}, 'amt', this.value)" /></td>
-          <td><input class="cell-in" style="width:130px;" value="${r.note}" onchange="editLog(${i}, 'note', this.value)" /></td>
-          <td><input class="cell-in" style="width:70px;" value="${r.status}" onchange="editLog(${i}, 'status', this.value)" /></td>
-          <td><button type="button" class="btn-del" onclick="deleteLogRow(${i})">Delete</button></td>
+      const footerHtml = `
+        <tr class="total-row">
+          <td colspan="4" style="text-align:center;">TOTAL</td>
+          <td>${state.totalAccountOverride}</td>
+          <td>${state.totalPaidOverride}</td>
+          <td>${state.totalBalOverride}</td>
+          <td>${state.totalWinOverride}</td>
+          <td>${state.totalOwnBuy}</td>
+          <td></td>
+          <td></td>
+          <td></td>
         </tr>
-      `).join("");
-
-      document.getElementById("mainBody").innerHTML = state.draws.map((d, i) => `
-        <tr>
-          <td class="nowrap"><b>${d.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${d.time}</span></td>
-          <td class="nowrap"><div class="balls">${d.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}</div></td>
-          <td class="nowrap"><span class="ball-mo">${p2(d.mo)}</span></td>
-          <td class="nowrap"><b>AED ${Number(d.amt || 50)}</b></td>
-          <td class="nowrap"><input class="cell-in" style="width:86px;" value="${d.chanceId}" onchange="editDraw(${i}, 'chanceId', this.value)" /></td>
-          <td class="nowrap"><input class="cell-in" style="width:168px;" value="${d.official}" onchange="editDraw(${i}, 'official', this.value)" /></td>
-          <td class="nowrap">
-            <select class="status-sel ${d.status === "Bought" ? "st-bought" : "st-sched"}" onchange="editDraw(${i}, 'status', this.value)">
-              <option value="Bought" ${d.status === "Bought" ? "selected" : ""}>Bought ✓</option>
-              <option value="Schedule" ${d.status === "Schedule" ? "selected" : ""}>Schedule</option>
-            </select>
-          </td>
-          <td class="nowrap"><input class="cell-in" style="width:66px;" type="number" min="0" value="${d.win}" onchange="editWin(${i}, this.value)" /></td>
-          <td><textarea class="remark-box" onchange="editDraw(${i}, 'remark', this.value)">${d.remark}</textarea></td>
-          <td class="nowrap"><button type="button" class="btn-del" onclick="confirmDeleteDraw(${i})">Delete</button></td>
+        <tr class="summary-green">
+          <td colspan="6"></td>
+          <td>${state.summaryNote1.bal}</td>
+          <td>${state.summaryNote1.win}</td>
+          <td></td>
+          <td>${state.summaryNote1.label}</td>
+          <td></td>
+          <td></td>
         </tr>
-      `).join("");
-
-      document.getElementById("pastBody").innerHTML = state.pastWins.map((w, i) => `
-        <tr>
-          <td class="nowrap"><b>${w.date}</b><br /><span style="font-size:10px;color:#64748b;">🕒 ${w.time}</span></td>
-          <td class="nowrap">
-            <div class="balls">
-              ${w.days.map(n => `<span class="ball-day">${p2(n)}</span>`).join("")}
-              <span class="ball-mo">${p2(w.mo)}</span>
-              <span style="margin-left:6px;font-size:11px;font-weight:700;color:#0f172a;">(${w.days.map(p2).join("-")} + M:${p2(w.mo)})</span>
-            </div>
-          </td>
-          <td class="past-remark">${w.remark}</td>
-          <td class="nowrap"><button type="button" class="btn-del" onclick="deletePastWin(${i})">Delete</button></td>
+        <tr class="summary-green">
+          <td colspan="6"></td>
+          <td>${state.summaryNote2.bal}</td>
+          <td>${state.summaryNote2.win}</td>
+          <td></td>
+          <td>${state.summaryNote2.label}</td>
+          <td></td>
+          <td></td>
         </tr>
-      `).join("");
+      `;
+
+      document.getElementById("sheetBody").innerHTML = bodyHtml + footerHtml;
     }
 
     function toggleDrawer(id) {
       document.getElementById(id).classList.toggle("open");
     }
 
-    function toggleLogPanel() {
-      const panel = document.getElementById("excelLogPanel");
-      const btn = document.getElementById("logToggleBtn");
-      const isOpen = panel.classList.toggle("open");
-      btn.textContent = isOpen ? "Hide Log" : "Log ✎";
+    function editCell(i, k, v) {
+      state.rows[i][k] = v;
+      persist(false);
+      showMsg("Updated row #" + state.rows[i].num);
     }
 
-    function hideLogPanel() {
-      document.getElementById("excelLogPanel").classList.remove("open");
-      document.getElementById("logToggleBtn").textContent = "Log ✎";
-    }
-
-    function addExcelLogRow() {
-      state.logs.push({ date: "2026-12-13", member: "Team Member", amt: 100, note: "Office Pool Share", status: "Paid" });
-      persist();
-      showMsg("Added office log row.");
-    }
-
-    function deleteLogRow(i) {
-      const row = state.logs[i];
-      if (!row) return;
-      if (!window.confirm(`Delete log entry: ${row.member} - AED ${row.amt} (${row.date})?`)) return;
-      state.logs.splice(i, 1);
-      persist();
-      showMsg("Log row deleted.");
-    }
-
-    function editLog(i, k, v) {
-      state.logs[i][k] = k === "amt" ? Math.max(0, Number(v || 0)) : v;
-      persist();
-      showMsg("Office log updated.");
-    }
-
-    function editDraw(i, k, v) {
-      state.draws[i][k] = v;
-      persist();
-      showMsg("Draw updated.");
-    }
-
-    function editWin(i, v) {
-      const amt = Math.max(0, Number(v || 0));
-      state.draws[i].win = amt;
-      persist();
-      if (amt > 0) {
-        burstCoins(34);
-        showMsg(`🎉 AED ${amt} prize win! Gold coin shower activated!`);
+    function editWinCell(i, v) {
+      state.rows[i].winAmount = v;
+      persist(false);
+      if (Number(v) > 0) {
+        burstCoins(30);
+        showMsg(`🎉 Win Amount ${v} recorded! Gold coin shower activated!`);
       } else {
-        showMsg("Winnings updated.");
+        showMsg("Win Amount updated.");
       }
     }
 
-    function confirmDeleteDraw(i) {
-      const target = state.draws[i];
-      if (!target) return;
-      if (!window.confirm(`Confirm delete draw: ${target.date}?`)) return;
-      state.draws.splice(i, 1);
-      persist();
-      showMsg(`Deleted ${target.date}`);
+    function deleteRow(i) {
+      const r = state.rows[i];
+      if (!r) return;
+      if (!window.confirm(`Delete row #${r.num} (${r.date})?`)) return;
+      state.rows.splice(i, 1);
+      persist(false);
+      showMsg(`Deleted row #${r.num}`);
     }
 
-    function deletePastWin(i) {
-      const target = state.pastWins[i];
-      if (!target) return;
-      if (!window.confirm(`Delete past record: ${target.date}?`)) return;
-      state.pastWins.splice(i, 1);
-      persist();
-      showMsg("Past record deleted.");
-    }
+    function addDrawRow() {
+      const lastNum = state.rows.length ? Math.max(...state.rows.map(x => Number(x.num) || 0)) : 34;
+      const num = lastNum + 1;
+      const day = document.getElementById("nrDay").value.trim() || "Saturday";
+      const date = document.getElementById("nrDate").value.trim() || "5 Dec 2026";
+      const takenBy = document.getElementById("nrTaken").value.trim() || "-";
+      const account = document.getElementById("nrAcc").value.trim();
+      const paidBy = document.getElementById("nrPaid").value.trim();
+      const winAmount = document.getElementById("nrWin").value.trim();
+      const ownBuy = document.getElementById("nrOwn").value.trim() || "-";
+      const name = document.getElementById("nrName").value.trim();
+      const share = document.getElementById("nrShare").value.trim();
 
-    function createDrawRow() {
-      const date = document.getElementById("ndDate").value.trim() || "Sat, 19 Dec 2026";
-      const days = document.getElementById("ndDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
-      const mo = parseInt(document.getElementById("ndMo").value, 10) || 8;
-      const amt = Math.max(0, Number(document.getElementById("ndAmt").value || 50));
-      const remark = document.getElementById("ndRemark").value.trim() || "Office group pick from numerology & pattern balance.";
-      state.draws.push({
+      const balAccount = (account !== "" && paidBy !== "") ? (Number(paidBy) - Number(account) - 50) : "";
+
+      state.rows.push({
+        num,
+        day,
         date,
-        time: "11:30 AM – 12:30 PM",
-        days: days.length === 6 ? days : [3, 8, 15, 21, 27, 31],
-        mo,
-        amt,
-        chanceId: "PENDING",
-        official: "06-11-12-18-19-20 + M: 10",
-        status: "Schedule",
-        win: 0,
-        remark
+        takenBy,
+        account,
+        paidBy,
+        balAccount,
+        winAmount,
+        ownBuy,
+        name,
+        share
       });
-      document.getElementById("addDrawPanel").classList.remove("open");
-      persist();
-      showMsg("New office draw row added.");
-    }
-
-    function addPastWinRow() {
-      const date = document.getElementById("pwDate").value.trim() || "Sat, 19 Dec 2026";
-      const days = document.getElementById("pwDays").value.split(",").map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
-      const mo = parseInt(document.getElementById("pwMo").value, 10) || 8;
-      const remark = document.getElementById("pwNote").value.trim() || "Added official result for pattern tracking.";
-      state.pastWins.unshift({
-        date,
-        time: "9:30 PM UAE",
-        days: days.length === 6 ? days : [3, 8, 15, 21, 27, 31],
-        mo,
-        remark
-      });
-      document.getElementById("pastWinPanel").classList.remove("open");
-      persist();
-      showMsg("Past win record added.");
+      document.getElementById("addRowPanel").classList.remove("open");
+      persist(true);
+      showMsg(`Added row #${num} (${date})`);
     }
 
     function resetData() {
-      if (!window.confirm("Reset all changes to default?")) return;
+      if (!window.confirm("Reset office lottery table to initial sheet?")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = JSON.parse(JSON.stringify(initialState));
       render();
@@ -653,7 +478,7 @@
     }
 
     async function shareWebsiteLink() {
-      const txt = `Office Lottery Syndicate — UAE Lucky Day\nUpdated: ${state.updated}\nDraw Time: 9:30 PM UAE\n${LIVE_URL}`;
+      const txt = `Office Lottery Syndicate — UAE Lottery\nUpdated: ${state.updated}\n${LIVE_URL}`;
       if (navigator.share) {
         try { await navigator.share({ title: "Office Lottery Syndicate", text: txt, url: LIVE_URL }); return; } catch (_) {}
       }
@@ -667,41 +492,30 @@
 
     function exportReport() {
       const rows = [
-        ["Draw Date", "Lucky Days", "Month", "Amount (AED)", "Status", "Win (AED)", "Official Number", "Why Chosen"],
-        ...state.draws.map(d => [
-          d.date,
-          d.days.map(p2).join(" "),
-          p2(d.mo),
-          d.amt,
-          d.status,
-          d.win,
-          `"${d.official}"`,
-          `"${d.remark}"`
-        ])
+        ["#", "Day", "Date", "Taken by", "Account", "Paid By", "Bal Account", "Win Amount", "Own Buy", "Name", "Share"],
+        ...state.rows.map(r => [
+          r.num, `"${r.day}"`, `"${r.date}"`, `"${r.takenBy}"`,
+          r.account, r.paidBy, r.balAccount, r.winAmount, `"${r.ownBuy}"`, `"${r.name}"`, `"${r.share}"`
+        ]),
+        ["TOTAL", "", "", "", state.totalAccountOverride, state.totalPaidOverride, state.totalBalOverride, state.totalWinOverride, state.totalOwnBuy, "", ""]
       ];
       const csv = rows.map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "office-lottery-report.csv";
+      a.download = "office-lottery-sheet.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showMsg("Exported report: office-lottery-report.csv");
+      showMsg("Exported CSV: office-lottery-sheet.csv");
     }
 
     function exportWhatsAppImage() {
-      const pool = state.logs.reduce((s, x) => s + Number(x.amt || 0), 0);
-      const spent = state.draws.filter(d => d.status === "Bought").reduce((s, d) => s + Number(d.amt || 50), 0);
-      const bal = pool - spent;
-      const win = state.draws.reduce((s, d) => s + Number(d.win || 0), 0);
-
       const c = document.createElement("canvas");
-      const rowH = 54;
-      c.width = 900;
-      c.height = 175 + state.draws.length * rowH + 36;
+      c.width = 920;
+      c.height = 170 + state.rows.length * 36 + 70;
       const ctx = c.getContext("2d");
 
       ctx.fillStyle = "#fefce8";
@@ -709,53 +523,60 @@
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 4;
-      ctx.fillRect(16, 16, c.width - 32, c.height - 32);
-      ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+      ctx.fillRect(14, 14, c.width - 28, c.height - 28);
+      ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
 
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 22px Arial, sans-serif";
-      ctx.fillText("Office Lottery Syndicate — UAE Lucky Day Summary", 36, 54);
-
-      ctx.fillStyle = "#475569";
-      ctx.font = "bold 14px Arial, sans-serif";
-      ctx.fillText(`Updated: ${state.updated}   |   Draw Time: 9:30 PM UAE`, 36, 80);
+      ctx.fillText("Office Lottery Syndicate — UAE Lottery (#21–#34)", 32, 50);
 
       ctx.fillStyle = "#047857";
-      ctx.font = "bold 15px Arial, sans-serif";
-      ctx.fillText(`Pool: AED ${pool}   |   Spent: AED ${spent}   |   Balance: AED ${bal}   |   Win: AED ${win}`, 36, 108);
+      ctx.font = "bold 14px Arial, sans-serif";
+      ctx.fillText(`TOTAL — Account: ${state.totalAccountOverride} | Paid By: ${state.totalPaidOverride} | Bal: ${state.totalBalOverride} | Win: ${state.totalWinOverride} | Own Buy: ${state.totalOwnBuy}`, 32, 78);
 
-      let y = 132;
-      state.draws.forEach(d => {
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 13px Arial, sans-serif";
+      ctx.fillText(`Summary — ${state.summaryNote1.bal}, ${state.summaryNote1.win}  |  ${state.summaryNote2.bal}, ${state.summaryNote2.win}`, 32, 102);
+
+      let y = 122;
+      state.rows.forEach(r => {
         ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(36, y, c.width - 72, rowH - 8);
+        ctx.fillRect(32, y, c.width - 64, 30);
         ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(36, y, c.width - 72, rowH - 8);
+        ctx.strokeRect(32, y, c.width - 64, 30);
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 14px Arial, sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`${d.date}  (${d.status} • AED ${d.amt})`, 50, y + 28);
+        ctx.font = "bold 12px Arial, sans-serif";
+        ctx.fillText(`#${r.num}  ${r.day} (${r.date})  |  Taken: ${r.takenBy || "-"}  |  Acc: ${r.account || "-"}  |  Paid: ${r.paidBy || "-"}  |  Bal: ${r.balAccount || "-"}  |  Win: ${r.winAmount || "-"}`, 42, y + 19);
+        y += 36;
+      });
 
-        d.days.forEach((n, idx) => {
-          ctx.beginPath();
-          ctx.arc(410 + idx * 36, y + 23, 14, 0, Math.PI * 2);
-          ctx.fillStyle = "#e68a1e";
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 12px Arial, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(p2(n), 410 + idx * 36, y + 27);
-        });
+      ctx.fillStyle = "#1d4ed8";
+      ctx.font = "bold 12px Arial, sans-serif";
+      ctx.fillText("Live Page: " + LIVE_URL, 32, c.height - 22);
 
-        ctx.beginPath();
-        ctx.arc(638, y + 23, 14, 0, Math.PI * 2);
-        ctx.fillStyle = "#6d28d9";
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(p2(d.mo), 638, y + 27);
+      c.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "office-lottery-sheet.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showMsg("WhatsApp summary image exported!");
+      }, "image/png");
+    }
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#334155";
-        ctx.font = "bold 13px Arial, sans-serif";
-        ctx.fillText(d.chanceId && d.chance
+    function showMsg(m) {
+      document.getElementById("toastMsg").textContent = m;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      render();
+      burstCoins(30);
+    });
+  </script>
+</body>
+</html>
