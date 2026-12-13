@@ -617,6 +617,7 @@
       curStyle = want;
       let s;
       if (want === "sat") s = rasterStyle(ESRI_SAT, "Imagery © Esri");
+      else if (ttKey() && st.ttMap !== false && (s = await ttVectorStyle(night))) {}
       else if (ttTpl.map != null && ttKey() && st.ttMap !== false) s = rasterStyle(ttUrl("map", night), "© TomTom");
       else {
         try { s = await baseStyle(); patchEnglish(s); if (want === "night") nightify(s); }
@@ -1803,7 +1804,7 @@
     function addTraffic() {
       if (!map || !st.traffic || ttTpl.trf == null || !ttKey() || st.sat) return;
       if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tiles: [ttUrl("trf")], tileSize: 256, attribution: "Traffic © TomTom" });
-      if (!map.getLayer("trf")) map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.85 } });
+      if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.85 } }, before); }
     }
     function syncTrfBtn() { const b = $("trfBtn"); if (b) { b.classList.toggle("on", !!st.traffic); b.style.display = ttKey() ? "" : "none"; } }
     function toggleTraffic() {
@@ -1811,6 +1812,53 @@
       st.traffic = !st.traffic; save(); syncTrfBtn();
       if (st.traffic) { if (ttTpl.trf == null) { showHud("Live traffic not available for this key", "warn"); return; } addTraffic(); showHud("🚦 Live traffic ON"); }
       else { try { if (map.getLayer("trf")) map.removeLayer("trf"); } catch (_) {} showHud("Live traffic OFF"); }
+    }
+
+    /* ================= HD TomTom vector map ================= */
+    const vecCache = {};
+    async function ttVectorStyle(night) {
+      const nm = night ? "basic_street-dark" : "basic_street-light";
+      if (vecCache[nm] === false || ttTpl.vec === false) return null;
+      if (!vecCache[nm]) {
+        try {
+          const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 9000);
+          const r = await fetch(`https://api.tomtom.com/maps/orbis/assets/styles/0.*/style.json?apiVersion=1&map=${nm}&key=${encodeURIComponent(ttKey())}`, { signal: ctrl.signal });
+          clearTimeout(tm);
+          if (!r.ok) throw new Error(r.status);
+          const j = await r.json();
+          if (!j.layers || !j.sources) throw new Error("bad");
+          vecCache[nm] = JSON.stringify(j); ttTpl.vec = true; lsSet("ttTpl", ttTpl);
+        } catch (e) { if (navigator.onLine) { vecCache[nm] = false; if (/^40/.test(e.message)) { ttTpl.vec = false; lsSet("ttTpl", ttTpl); } } return null; }
+      }
+      const s = JSON.parse(vecCache[nm]);
+      (s.layers || []).forEach(l => { const tf = l.layout && l.layout["text-field"]; if (tf && JSON.stringify(tf).includes("name")) l.layout["text-field"] = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], tf]; });
+      return s;
+    }
+
+    /* ================= Tap a shop / place name on the map ================= */
+    const placeName = p => { if (!p) return ""; const v = p["name:en"] || p.name_en || p["name:latin"] || p.name || Object.keys(p).filter(k => /^name/.test(k)).map(k => p[k])[0]; return cleanName(v); };
+    function tapPlace(e) {
+      if (!map || !e || !e.point) return;
+      let fs = [];
+      try { fs = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]]); } catch (_) { return; }
+      const ours = ["route-line", "route-casing", "alt-line", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
+      const f = fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties) && !/road|street|highway|transport|shield|route|motorway/i.test((x.layer.id || "") + (x.sourceLayer || "")))
+             || fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties));
+      if (!f) return;
+      const nm = placeName(f.properties), g = f.geometry, c = g && g.type === "Point" ? g.coordinates : [e.lngLat.lng, e.lngLat.lat];
+      const cat = cleanName(f.properties.category || f.properties.class || f.properties.subclass || f.properties.type || "").replace(/_/g, " ");
+      const id = "pa" + Date.now();
+      openPop(c, `<b>${esc(nm)}</b>${cat ? `<div style="font-size:12px;opacity:.7">${esc(cat)}</div>` : ""}<div id="${id}" style="font-size:12px;opacity:.8;margin-top:3px"></div>` +
+        `<button class="pop-btn" onclick="setDest([${c[1]},${c[0]}],'${esc(nm).replace(/'/g, "")}')">📍 Go here</button>`);
+      placeAddress(c[1], c[0]).then(t => { const el = document.getElementById(id); if (el && t) el.textContent = t; });
+    }
+    async function placeAddress(la, lo) {
+      if (ttKey()) try {
+        const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/reverseGeocode/" : "search/2/reverseGeocode/") + la.toFixed(6) + "," + lo.toFixed(6) + ".json", m === "o" ? { apiVersion: 1, language: "en-GB" } : { language: "en-GB" }));
+        const a = j.addresses && j.addresses[0] && j.addresses[0].address; if (a && a.freeformAddress) return a.freeformAddress;
+      } catch (_) {}
+      try { const j = await (await fetch(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&lang=en`)).json(); const p = j.features && j.features[0] && j.features[0].properties; if (p) return [p.street, p.district || p.city].filter(Boolean).join(", "); } catch (_) {}
+      return "";
     }
 
     /* ================= Coming back to the app ================= */
@@ -1881,7 +1929,8 @@
         map = new maplibregl.Map({
           container: "map",
           style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#dfe6ee" } }] },
-          center: toLL(cur), zoom: 13, maxZoom: 19, maxPitch: 60, attributionControl: false
+          center: toLL(cur), zoom: 13, maxZoom: 19, maxPitch: 60, attributionControl: false, pixelRatio: Math.min(3, window.devicePixelRatio || 1),
+          transformRequest: url => (/^https:\/\/[a-d.]*api\.tomtom\.com\//.test(url) && !/[?&]key=/.test(url) && ttKey()) ? { url: url + (url.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(ttKey()) + (/apiVersion=/.test(url) ? "" : "&apiVersion=1") } : { url }
         });
       } catch (_) { showHud("This phone can't show the 3D map", "warn"); return; }
       map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
@@ -1909,7 +1958,7 @@
       map.on("touchend", () => clearTimeout(lpT));
       map.on("touchcancel", () => clearTimeout(lpT));
       map.on("contextmenu", e => onLongPress(e.lngLat));
-      map.on("click", () => { closeQuickLim(); if (mode() === "search") closeSearch(); });
+      map.on("click", e => { closeQuickLim(); if (mode() === "search") { closeSearch(); return; } tapPlace(e); });
 
       map.on("click", "alt-line", e => { const f = e.features && e.features[0]; if (f) selectRouteCard(+f.properties.i); });
       map.on("click", "haz-c", e => {
