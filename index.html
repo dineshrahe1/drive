@@ -143,6 +143,22 @@
     .tog input{width:22px;height:22px;accent-color:#0284c7}
     .note{font-size:12px;font-weight:700;color:var(--sub);line-height:1.45;margin-top:6px}
     .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--sub);margin-top:4px}
+    .goal-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none;flex-shrink:0}
+    .goal-row::-webkit-scrollbar{display:none}
+    .goal-row .chip{padding:7px 11px;font-size:13px}
+    .goal-row .chip.on{background:#0284c7;color:#fff;border-color:#0369a1}
+    .rt-salik{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;margin-left:6px;background:#fef3c7;color:#92400e}
+    .rt-salik.no{background:#e0f2fe;color:#075985}
+    .lanes{display:none;gap:5px;margin-top:8px;justify-content:center}
+    .ln{min-width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.12);color:#64748b;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
+    .ln.ok{background:#fff;color:#0b1220}
+    .navpop{position:fixed;left:8px;right:8px;bottom:calc(var(--sheet-h) + 8px);z-index:46;background:var(--panel);color:var(--text);border:2px solid var(--chipb);border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.35);max-height:60%;overflow-y:auto}
+    .navpop.open{display:block}
+    .np-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:900}
+    .rec-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 64px;gap:6px;align-items:center;margin:6px 0;font-size:13.5px;font-weight:800}
+    .rec-row .mb{padding:9px 4px}
+    .rec-row .mb[disabled]{opacity:.4}
+    body[data-mode=nav] .plan-line{display:none}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
   </style>
 </head>
@@ -157,6 +173,7 @@
         <div class="turn-road" id="turnRoad">Starting route…</div>
       </div>
     </div>
+    <div class="lanes" id="laneRow"></div>
     <div class="and-then" id="andThenLine">Follow the purple route</div>
   </div>
 
@@ -211,7 +228,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v9</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v10</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -221,6 +238,7 @@
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
           <option value="voice">Voice + Siren ON</option>
+          <option value="myvoice">My recorded voice + siren (music keeps playing)</option>
           <option value="silent">Silent (screen only)</option>
         </select>
       </div>
@@ -244,6 +262,11 @@
         <input type="range" id="volR" min="20" max="100" value="100" style="flex:1" oninput="setVol(this.value)" />
         <span id="volP" class="lbl" style="width:44px;text-align:right">100%</span>
       </div>
+      <details id="recWrap" style="margin:4px 0 10px"><summary style="font-weight:900;padding:8px 0">🎙️ Record my voice</summary>
+        <div class="note">Press Record, speak (2–3 seconds), press Stop. Each language keeps its own recordings. No recording = beep. Recordings stay on this phone.</div>
+        <div class="note" id="micE" style="color:#dc2626"></div>
+        <div id="recs"></div>
+      </details>
       <div class="note">No sound? Turn up the volume and tap Test once. On "Play over music", the iPhone silent switch must be OFF. Choose "Loud" if you keep the phone on silent.</div>
     </div>
 
@@ -267,6 +290,15 @@
         </select>
       </div>
       <div class="note">Auto reads the limit from map data when the road has it ("Map"), or guesses from your speed ("Est"). Always follow road signs.</div>
+    </div>
+
+    <div class="card">
+      <h4>🚦 Live traffic &amp; road limits</h4>
+      <div class="mr"><input type="password" class="mi" id="ttKeyI" placeholder="TomTom key (live traffic routes)" autocomplete="off" autocapitalize="off" spellcheck="false" /><button class="mb" onclick="saveTtKey()">Save</button></div>
+      <div class="note" id="ttKeyS"></div>
+      <div class="mr" style="margin-top:10px"><button class="mb g" style="flex:1" id="roadsBtn" onclick="downloadRoads()">⬇️ Download road limit map</button></div>
+      <div class="note" id="roadsS"></div>
+      <div class="note">Road limits come from the map saved on this phone, so they also work without internet. Map data can be old or wrong: road signs come first.</div>
     </div>
 
     <div class="card">
@@ -298,7 +330,7 @@
       </div>
       <label class="tog">Turn map with my direction (like Waze)<input type="checkbox" id="headUpT" onchange="st.headUp=this.checked;save();navCamera(curKmh)"></label>
       <label class="tog">3D tilt while driving<input type="checkbox" id="tiltT" onchange="st.tilt=this.checked;save();navCamera(curKmh)"></label>
-      <div class="legend"><span><i class="dot" style="background:#dc2626"></i>Speed camera</span><span><i class="dot" style="background:#f59e0b;border-color:#111"></i>Signal</span><span><i class="dot" style="background:#f97316"></i>Your hazard</span></div>
+      <div class="legend"><span><i class="dot" style="background:#dc2626"></i>Speed camera</span><span><i class="dot" style="background:#f59e0b;border-color:#111"></i>Signal</span><span><i class="dot" style="background:#f97316"></i>Your hazard</span><span><i class="dot" style="background:#16a34a"></i>Petrol</span></div>
       <div class="note">Two fingers: twist to rotate, slide up/down to tilt. Long-press the map to drop a pin. Tap a hazard dot to remove it.</div>
       <div class="mr" style="margin-top:10px">
         <button class="mb" style="flex:1" onclick="reloadPois()">🔄 Reload Cameras</button>
@@ -336,6 +368,12 @@
     </div>
   </div>
 
+  <div class="navpop" id="navPop">
+    <div class="np-top"><span>🔀 Change route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
+    <div class="goal-row" id="goalRow2"></div>
+    <div class="route-scroll" id="routeOpts2"></div>
+  </div>
+
   <!-- Bottom sheet -->
   <div class="sheet" id="sheet">
     <div class="grab"></div>
@@ -353,6 +391,7 @@
       <button class="chip" onclick="goPreset('home')">🏠 Home</button>
       <button class="chip" onclick="goPreset('work')">💼 Work</button>
       <button class="chip" onclick="goPreset('sobha')">🔖 Sobha</button>
+      <button class="chip" onclick="findFuel()">⛽ Petrol</button>
       <button class="chip" onclick="toggleSalik()">Salik gates: <span id="salikTxt">0</span></button>
     </div>
 
@@ -363,6 +402,7 @@
         <div class="dest-name" id="destTitle">📍 Destination</div>
         <button class="xbtn" onclick="cancelRoute()">✕</button>
       </div>
+      <div class="goal-row" id="goalRow"></div>
       <div class="pick-tag" id="smartPickTag"></div>
       <div class="route-scroll" id="routeOpts"></div>
       <div class="cta-row">
@@ -376,6 +416,7 @@
         <div><div class="st-val" id="bigArr">--:--</div><div class="st-lbl">Arrive</div></div>
         <div style="text-align:center"><div class="st-val" id="bigRemMin">0 min</div><div class="st-lbl">Time left</div></div>
         <div style="text-align:right"><div class="st-val" id="bigRemKm">0.0 km</div><div class="st-lbl">KM left</div></div>
+        <button class="btn-sec" style="padding:10px 12px;font-size:17px" onclick="openNavPop()" title="Change route">🔀</button>
         <button class="stop-btn" onclick="stopRoute()">Stop</button>
       </div>
       <div class="plan-line" id="startPlanLine">Route active</div>
@@ -412,7 +453,7 @@
     const DEF = {
       drv: false, sat: false, theme: "auto", headUp: true, tilt: true, region: "auto", roadLim: "auto",
       sirenMode: "auto", sirenAt: 98, l100: 8.5, fuelPrice: 3.16, salikGates: 0, salikRate: 4,
-      lang: "en", snd: "voice", audioMode: "mix", vol: 1.0, mapboxTok: "",
+      goal: "smart", noSalik: false, lang: "en", snd: "voice", audioMode: "mix", vol: 1.0, mapboxTok: "",
       homeC: [25.3025, 55.4485], workC: [25.0695, 55.1412], haz: [], recent: [], active: null, lastPos: null,
       en: { nav: 1, cam: 1, sig: 1, spd: 1, haz: 1 }
     };
@@ -449,7 +490,7 @@
     let est = { lim: 80, up: 0, down: 0 };
     let osm = { v: null, t: 0, lat: 0, lng: 0, busy: false };
     let lastOverLimitVoice = 0, lastSirenAt = 0, searchTimer = null, lastSug = [];
-    let cams = new Map(), sigs = new Map(), loadedBoxes = [], poiBusy = false, poiPending = null, lastPoiPos = null;
+    let cams = new Map(), sigs = new Map(), fuels = new Map(), loadedBoxes = [], poiBusy = false, poiPending = null, lastPoiPos = null;
     const warned = new Map();
     let curStyle = "", baseStyleText = null;
 
@@ -592,7 +633,7 @@
     function toggleSat() { st.sat = !st.sat; save(); applyStyle(); showHud(st.sat ? "Satellite view" : "Street map"); }
 
     /* ================= Map overlays ================= */
-    const geo = { alts: EMPTY, route: EMPTY, sigs: EMPTY, cams: EMPTY, haz: EMPTY, dest: EMPTY };
+    const geo = { alts: EMPTY, route: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, haz: EMPTY, dest: EMPTY };
     function setGeo(id, data) {
       geo[id] = data;
       const s = map && map.getSource(id);
@@ -608,6 +649,7 @@
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#8b5cf6", "line-width": W } });
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
       add({ id: "cams-c", type: "circle", source: "cams", minzoom: 9, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 4, 16, 9], "circle-color": "#dc2626", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
+      add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       add({ id: "haz-c", type: "circle", source: "haz", paint: { "circle-radius": 9, "circle-color": "#f97316", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
       add({ id: "dest-c", type: "circle", source: "dest", paint: { "circle-radius": 10, "circle-color": "#ef4444", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     }
@@ -620,12 +662,12 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v9";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v10";
     }
 
     /* ================= Sound ================= */
     function applyAudioSession() {
-      try { if (navigator.audioSession) navigator.audioSession.type = st.audioMode === "loud" ? "playback" : "transient"; } catch (_) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = st.snd === "myvoice" ? "ambient" : st.audioMode === "loud" ? "playback" : "transient"; } catch (_) {}
     }
     function setAudioMode(v) { st.audioMode = v; save(); applyAudioSession(); testSiren(); }
     function makeSirenWav() {
@@ -669,6 +711,7 @@
       } catch (_) {}
     }
     function webAudioSiren() {
+      ensureCtx();
       if (!audioCtx) return;
       try {
         const ctx = audioCtx, now = ctx.currentTime;
@@ -698,6 +741,7 @@
       } catch (_) { return null; }
     }
     function speak(txt, force = false) {
+      if (st.snd === "myvoice") { const k = clipKey(txt); if (k) playClip(k, force); return; }
       if (st.snd === "silent" || !("speechSynthesis" in window)) return;
       unlockAudio();
       const code = st.lang === "ta" ? "ta-IN" : st.lang === "hi" ? "hi-IN" : st.lang === "ml" ? "ml-IN" : "en-GB";
@@ -758,7 +802,7 @@
       const reg = regionNow(), buf = reg === "abudhabi" ? 0 : 20;
       let road, src;
       if (st.roadLim !== "auto") { road = +st.roadLim; src = "Manual"; }
-      else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = "Map"; }
+      else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
       else { road = est.lim; src = "Est"; }
       const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : road + (buf ? buf - 2 : 1);
       return { road, buf, src, reg, trigger };
@@ -820,7 +864,9 @@
       const cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distM(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
       let from = 0;
-      const steps = (rt.legs?.[0]?.steps || []).map(s => {
+      const legs = rt.legs || [];
+      const rawSteps = legs.flatMap((l, li) => (l.steps || []).filter(s => !(s.maneuver.type === "arrive" && li < legs.length - 1) && !(s.maneuver.type === "depart" && li > 0)));
+      const steps = rawSteps.map(s => {
         const loc = [s.maneuver.location[1], s.maneuver.location[0]];
         let best = from, bd = 1e9;
         for (let i = from; i < pts.length; i++) {
@@ -830,9 +876,10 @@
         }
         from = best;
         const nm = cleanName(s.name), ref = cleanName(s.ref);
-        return { type: s.maneuver.type, mod: s.maneuver.modifier || "", exit: s.maneuver.exit, name: nm && ref ? `${nm} (${ref})` : (nm || ref), road: nm || ref, len: s.distance || 0, idx: best };
+        const ln = s.intersections && s.intersections[0] && s.intersections[0].lanes;
+        return { lanes: ln && ln.length > 1 ? ln.map(x => ({ i: x.indications || [], v: !!x.valid })) : null, type: s.maneuver.type, mod: s.maneuver.modifier || "", exit: s.maneuver.exit, name: nm && ref ? `${nm} (${ref})` : (nm || ref), road: nm || ref, len: s.distance || 0, idx: best };
       });
-      const sum = cleanName(rt.legs?.[0]?.summary);
+      const sum = legs.length === 1 ? cleanName(legs[0].summary) : "";
       const top = steps.filter(s => s.road).sort((a, b) => b.len - a.len).slice(0, 2).map(s => s.road);
       const via = sum || [...new Set(top)].join(" / ") || "main roads";
       return { id: ++routeSeq, real: true, pts, cum, total: cum[cum.length - 1], dur: rt.duration, km: +(rt.distance / 1000).toFixed(1), mins: Math.max(1, Math.round(rt.duration / 60)), via: "Via " + via, steps };
@@ -846,13 +893,14 @@
       };
     }
     function scoreRoute(rt) {
-      const fL = +(rt.km * st.l100 / 100).toFixed(1);
+      const fL = +(rt.km * st.l100 / 100 * fuelF(rt.km / Math.max(60, rt.dur) * 3600)).toFixed(1);
       const fAed = +(fL * st.fuelPrice).toFixed(2);
-      const salAed = +(st.salikGates * st.salikRate).toFixed(2);
+      const salAed = rt.toll === false ? 0 : +(st.salikGates * st.salikRate).toFixed(2);
       const totalCost = +(fAed + salAed).toFixed(2);
       return { fL, fAed, salAed, totalCost, score: rt.mins * 1.15 + totalCost * 2.2 };
     }
-    const bestIdx = () => routeList.reduce((b, r, i) => scoreRoute(r).score < scoreRoute(routeList[b]).score ? i : b, 0);
+    const GOALF = { smart: r => scoreRoute(r).score, time: r => r.dur, fuel: r => scoreRoute(r).fL + r.dur / 36000, km: r => r.km + r.dur / 36000 };
+    const bestIdx = () => { const f = GOALF[st.goal] || GOALF.smart; return routeList.reduce((b, r, i) => f(r) < f(routeList[b]) ? i : b, 0); };
 
     async function fetchRoute(keep = false) {
       if (!destC) return;
@@ -863,7 +911,12 @@
         $("goBtn").disabled = true;
       }
       let list = [];
-      try {
+      if (ttKey()) {
+        try { list = await ttPlan(); }
+        catch (e) { if (e.key) showHud("TomTom key not accepted – using free routes", "warn"); }
+        if (req !== routeReq || !destC) return;
+      }
+      if (!list.length) try {
         const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 12000);
         const url = `https://router.project-osrm.org/route/v1/driving/${cur[1]},${cur[0]};${destC[1]},${destC[0]}?overview=full&geometries=geojson&steps=true&alternatives=3`;
         const res = await fetch(url, { signal: ctrl.signal });
@@ -874,11 +927,12 @@
       if (req !== routeReq || !destC) return;
       if (!list.length) { list = [straightRoute()]; showHud("Road route not available – showing direct line", "warn"); }
       routeList = list;
-      selOpt = keep ? 0 : bestIdx();
+      selOpt = bestIdx();
       useRoute(selOpt, !keep);
       renderRoutes();
       if (keep && isNav()) navTick(curKmh, 20);
       if (resumeNav) { resumeNav = false; lockAndStartRoute(true); }
+      enrichAll(list, req);
     }
     function useRoute(i, fit) {
       const r = routeList[i];
@@ -908,15 +962,18 @@
       const scored = routeList.map((r, idx) => ({ r, idx, m: scoreRoute(r) }));
       const best = scored.reduce((a, b) => b.m.score < a.m.score ? b : a);
       tag.style.display = "block";
-      tag.textContent = `💡 Best: ${best.r.via.replace(/^Via /, "")} • Fuel ${best.m.fL}L (AED ${best.m.fAed}) • Reach ${clock(offsetMins + best.r.mins)}`;
-      box.innerHTML = scored.map(({ r, idx, m }) => `<div class="rt-box ${idx === selOpt ? "sel" : ""}" data-i="${idx}">
+      const bi = bestIdx(), bm = scoreRoute(routeList[bi]);
+      tag.textContent = `💡 ${GOALN[st.goal] || GOALN.smart}: ${routeList[bi].via.replace(/^Via /, "")} • Fuel ${bm.fL}L • Reach ${clock(offsetMins + routeList[bi].mins)}${routeList[bi].tt ? " • live traffic" : ""}`;
+      renderGoals();
+      const html = scored.map(({ r, idx, m }) => `<div class="rt-box ${idx === selOpt ? "sel" : ""}" data-i="${idx}">
           <div style="min-width:0">
-            <div><span class="rt-time">${r.mins} min</span>${idx === best.idx ? '<span class="rt-badge">FUEL + ON-TIME</span>' : ""}</div>
+            <div><span class="rt-time">${r.mins} min</span>${idx === bi ? '<span class="rt-badge">BEST</span>' : ""}${r.toll == null ? "" : r.toll ? '<span class="rt-salik">Salik</span>' : '<span class="rt-salik no">No Salik</span>'}</div>
             <div class="rt-via">${esc(r.via)}</div>
             <div class="rt-meta">Reach ${clock(offsetMins + r.mins)} • Fuel ${m.fL}L • AED ${m.totalCost}</div>
           </div>
           <div class="rt-km">${r.km} km</div>
         </div>`).join("");
+      box.innerHTML = html; $("routeOpts2").innerHTML = html;
       requestAnimationFrame(updSheetVar);
     }
     function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; useRoute(i, true); renderRoutes(); }
@@ -1001,7 +1058,7 @@
     async function searchPlaces(q, deep) {
       const cc = parseCoords(q);
       if (cc) return [{ n: `${cc[0].toFixed(5)}, ${cc[1].toFixed(5)}`, sub: "Coordinates / map link", c: cc }];
-      const tasks = [mapboxSearch(q), photon(q)];
+      const tasks = [ttSearch(q), mapboxSearch(q), photon(q)];
       if (deep) tasks.push(nominatim(q));
       const all = (await Promise.all(tasks)).flat();
       const out = [];
@@ -1062,10 +1119,11 @@
 
     /* ================= Camera (map view) ================= */
     function zoomFor(kmh) {
-      let z = kmh < 20 ? 17.3 : kmh < 50 ? 16.8 : kmh < 80 ? 16.2 : kmh < 110 ? 15.7 : 15.3;
+      let z = kmh < 20 ? 16.4 : kmh < 50 ? 15.8 : kmh < 80 ? 15.2 : kmh < 110 ? 14.7 : 14.3;
       if (nav.r && isNav()) {
         const k = nextStepIdx(), s = nav.r.steps[k];
-        if (s && nav.r.cum[s.idx] - nav.along < 300) z = Math.max(z, 17);
+        const dd = s ? nav.r.cum[s.idx] - nav.along : 1e9;
+        if (s && s.type !== "arrive" && dd < 400) z = Math.max(z, dd < 150 ? 17 : 16.3);
       }
       return z;
     }
@@ -1143,6 +1201,8 @@
       nav.idx = b.i;
       const seg = (r.cum[b.i + 1] ?? r.cum[b.i]) - r.cum[b.i];
       nav.along = r.cum[b.i] + b.t * seg;
+      const pa = r.pts[b.i], pb = r.pts[Math.min(r.pts.length - 1, b.i + 1)];
+      nav.snap = [pa[0] + (pb[0] - pa[0]) * b.t, pa[1] + (pb[1] - pa[1]) * b.t]; nav.snapD = b.d; nav.snapB = bearing(pa[0], pa[1], pb[0], pb[1]);
       setGeo("route", { type: "FeatureCollection", features: [lineFeat([cur].concat(r.pts.slice(b.i + 1)))] });
 
       const remain = Math.max(0, r.total - nav.along);
@@ -1176,6 +1236,8 @@
       $("turnArrow").textContent = stepArrow(s);
       $("turnDist").textContent = fmtDist(dist);
       $("turnRoad").textContent = stepText(s);
+      const lh = dist < 1500 ? laneHtml(s) : "";
+      $("laneRow").innerHTML = lh; $("laneRow").style.display = lh ? "flex" : "none";
       const n2 = r.steps[k + 1];
       $("andThenLine").textContent = n2 ? "Then: " + stepText(n2) : `Destination: ${destName}`;
       if (!st.en.nav) return;
@@ -1217,6 +1279,7 @@
     function updatePoiGeo() {
       setGeo("cams", ptFC([...cams.values()], c => ({ id: c.id, ms: c.ms || 0 })));
       setGeo("sigs", ptFC([...sigs.values()]));
+      setGeo("fuel", ptFC([...fuels.values()], f => ({ n: f.name })));
     }
     const covered = b => loadedBoxes.some(x => x.s <= b.s && x.w <= b.w && x.n >= b.n && x.e >= b.e && x.sig >= b.sig);
     async function loadPois(b, withSig) {
@@ -1225,12 +1288,14 @@
       if (poiBusy) { poiPending = [b, withSig]; return; }
       poiBusy = true;
       const bb = `${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)}`;
-      const q = `[out:json][timeout:25];(node["highway"="speed_camera"](${bb});${withSig ? `node["highway"="traffic_signals"](${bb});` : ""});out;`;
+      const q = `[out:json][timeout:25];(node["highway"="speed_camera"](${bb});node["amenity"="fuel"](${bb});way["amenity"="fuel"](${bb});${withSig ? `node["highway"="traffic_signals"](${bb});` : ""});out center;`;
       try {
         const d = await overpass(q);
         (d.elements || []).forEach(el => {
-          const t = el.tags || {}, o = { id: el.id, lat: el.lat, lng: el.lon };
-          if (t.highway === "speed_camera") { o.ms = parseInt(t.maxspeed, 10) || null; cams.set(el.id, o); }
+          const t = el.tags || {}, o = { id: el.id, lat: el.lat ?? el.center?.lat, lng: el.lon ?? el.center?.lon };
+          if (o.lat == null) return;
+          if (t.amenity === "fuel") { o.name = cleanName(t["name:en"] || t.brand || t.name) || "Petrol station"; fuels.set(el.id, o); }
+          else if (t.highway === "speed_camera") { o.ms = parseInt(t.maxspeed, 10) || null; cams.set(el.id, o); }
           else sigs.set(el.id, o);
         });
         if (sigs.size > 8000) { sigs.clear(); loadedBoxes = loadedBoxes.filter(x => !x.sig); }
@@ -1372,7 +1437,7 @@
         lastPoiPos = [la, lo];
         loadPois({ s: la - 0.03, w: lo - 0.03, n: la + 0.03, e: lo + 0.03 }, true);
       }
-      if (st.roadLim === "auto") { if (kmh > 8) estimateLimit(kmh); if (st.drv) refreshOsmLimit(kmh); }
+      if (st.roadLim === "auto") { if (kmh > 8) estimateLimit(kmh); if (st.drv) { if (rGrid) roadLimitTick(kmh, accuracy); else refreshOsmLimit(kmh); } }
       $("spdN").textContent = kmh;
       if (st.drv) { speedAlerts(kmh); checkAhead(kmh); }
       else $("spdPill").classList.remove("warn", "over");
@@ -1402,7 +1467,9 @@
       st.snd = m; save();
       $("sndSel").value = m;
       $("sndBtn").textContent = m === "silent" ? "🔇" : "🔊";
-      if (m === "voice") speakTest("Voice alerts on");
+      applyAudioSession();
+      if (m === "myvoice") { try { speechSynthesis.cancel(); } catch (_) {} $("recWrap").open = true; speakTest("Over speed limit"); }
+      else if (m === "voice") speakTest("Voice alerts on");
       else { try { speechSynthesis.cancel(); } catch (_) {} showHud("🔇 Silent – screen alerts only"); }
     }
     function toggleSound() { setSndMode(st.snd === "voice" ? "silent" : "voice"); }
@@ -1420,12 +1487,286 @@
       location.reload();
     }
 
+    /* ================= Added in v10: shared storage on this phone ================= */
+    const idb = () => new Promise((y, n) => { const q = indexedDB.open("drivemap", 1); q.onupgradeneeded = () => q.result.createObjectStore("c"); q.onsuccess = () => y(q.result); q.onerror = () => n(q.error); });
+    const dbTx = async (m, fn) => { const d = await idb(); return new Promise((y, n) => { const t = d.transaction("c", m), q = fn(t.objectStore("c")); t.oncomplete = () => { d.close(); y(q && q.result); }; t.onerror = t.onabort = () => { d.close(); n(t.error); }; }); };
+    const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    const REPO = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || "drive") : "dineshrahe1/drive";
+    const nap = t => new Promise(y => setTimeout(y, t));
+    function fuelF(v) { const T = [[10, 1.9], [20, 1.5], [35, 1.2], [50, 1.05], [70, .95], [90, 1], [110, 1.2], [130, 1.45]]; if (!(v > 10)) return 1.9; for (let i = 1; i < T.length; i++) if (v <= T[i][0]) { const [a, b] = T[i - 1], [c, d] = T[i]; return b + (d - b) * (v - a) / (c - a); } return 1.45; }
+
+    /* ================= Road limit map on the phone ================= */
+    const RC = .01, cellK = (a, o) => Math.floor(a / RC) * 100000 + Math.floor(o / RC);
+    let rGrid = null, roadsInfo = null, rm = { id: -1, cand: -1, hits: 0, miss: 0 };
+    function buildRoads(d) {
+      const g = new Map(); let A = 0, B = 0;
+      d.w.forEach(([m, one, far, big, q], id) => {
+        if (big) { A++; if (m) B++; }
+        const p = []; let y = 0, x = 0;
+        for (let i = 0; i < q.length; i += 2) { y += q[i]; x += q[i + 1]; p.push(y / 1e5, x / 1e5); }
+        const cs = new Set();
+        for (let i = 0; i + 3 < p.length; i += 2) {
+          const a1 = Math.min(p[i], p[i + 2]) - 3e-4, a2 = Math.max(p[i], p[i + 2]) + 3e-4, o1 = Math.min(p[i + 1], p[i + 3]) - 3e-4, o2 = Math.max(p[i + 1], p[i + 3]) + 3e-4;
+          for (let a = Math.floor(a1 / RC); a <= Math.floor(a2 / RC); a++) for (let o = Math.floor(o1 / RC); o <= Math.floor(o2 / RC); o++) cs.add(a * 100000 + o);
+        }
+        const w = { id, m: m || (big ? 0 : -40), one, far, big, p };
+        cs.forEach(k => { if (!g.has(k)) g.set(k, []); g.get(k).push(w); });
+      });
+      rGrid = g; roadsInfo = { a: A, b: B, t: d.t };
+    }
+    function syncRoadsUI(msg) {
+      $("roadsS").textContent = msg || (roadsInfo ? `Map ready: ${roadsInfo.a} main roads, ${roadsInfo.b} with a limit. Map date ${new Date(roadsInfo.t).toLocaleDateString("en-GB")}.` : "No road map on this phone yet. Download it once on Wi-Fi.");
+    }
+    async function loadRoads() { if (!rGrid) try { const d = await dbTx("readonly", q => q.get("roads")); if (d) buildRoads(d); } catch (_) {} syncRoadsUI(); }
+    async function downloadRoads() {
+      const b = $("roadsBtn"); if (b.disabled) return; b.disabled = true; syncRoadsUI("⏳ Downloading road map… keep this page open");
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/roads.json`, { cache: "no-cache" });
+        if (!res.ok) throw new Error(res.status === 404 ? "map file not found on GitHub" : "HTTP " + res.status);
+        const d = await res.json(); buildRoads(d);
+        try { await dbTx("readwrite", q => q.put(d, "roads")); } catch (_) {}
+        syncRoadsUI(); showHud("🗺️ Road limit map ready");
+      } catch (e) { syncRoadsUI("Download failed: " + (e.message || e) + ". Try again on Wi-Fi."); }
+      b.disabled = false;
+    }
+    function matchRoad(a, o, h, kmh) {
+      const L = rGrid.get(cellK(a, o)); if (!L) return null;
+      const kx = 111320 * Math.cos(a * Math.PI / 180), ky = 110540, c = [];
+      for (const w of L) {
+        const g = w.p; let b = 1e9;
+        for (let i = 0; i + 3 < g.length; i += 2) {
+          const x1 = (g[i + 1] - o) * kx, y1 = (g[i] - a) * ky, dx = (g[i + 3] - g[i + 1]) * kx, dy = (g[i + 2] - g[i]) * ky, l = dx * dx + dy * dy;
+          if (!l) continue;
+          const t = Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / l)), d = Math.hypot(x1 + t * dx, y1 + t * dy);
+          if (d >= b || d > w.far) continue;
+          let z = Math.abs(((Math.atan2(dx, dy) * 180 / Math.PI + (w.one < 0 ? 180 : 0) - h) % 360 + 540) % 360 - 180);
+          if (!w.one && z > 90) z = 180 - z;
+          if (z <= 30) b = d;
+        }
+        if (b < 1e9) c.push({ d: b, w });
+      }
+      if (!c.length) return null;
+      c.sort((x, y) => x.d - y.d);
+      let pool = c;
+      if (kmh > 50) { const big = c.filter(x => x.w.big); if (big.length) pool = big; }
+      let pick = pool[0];
+      const now = pool.find(x => x.w.id === rm.id);
+      if (now && now.d <= pick.d + 15) pick = now;                     // stay on the road we are on
+      return pick.w;
+    }
+    function roadLimitTick(kmh, acc) {
+      if ((acc || 0) > 35 || kmh < 8) return;
+      let a = cur[0], o = cur[1], h = lastHeading;
+      if (isNav() && nav.r && nav.snap && nav.snapD < 40) { [a, o] = nav.snap; h = nav.snapB; } // on a route: use the route line, not the side road
+      const w = matchRoad(a, o, h, kmh);
+      if (!w) { if (++rm.miss >= 5) { osm.v = null; rm.id = -1; } return; }
+      rm.miss = 0;
+      if (w.id !== rm.id) {
+        if (rm.cand === w.id) rm.hits++; else { rm.cand = w.id; rm.hits = 1; }
+        if (rm.hits < (rm.id < 0 ? 1 : 3)) return;
+        rm.id = w.id;
+      }
+      osm.v = w.m > 0 ? w.m : w.m < 0 ? 40 : null; osm.guess = w.m < 0; osm.t = Date.now(); osm.lat = a; osm.lng = o;
+      if (osm.v) est.lim = TIERS.reduce((p, q) => Math.abs(q - osm.v) < Math.abs(p - osm.v) ? q : p);
+    }
+
+    /* ================= TomTom: live traffic routes and search ================= */
+    const ttKey = () => lsGet("ttk") || "";
+    let ttMode = lsGet("ttm") || "o", ttLine = Promise.resolve(), ttLast = 0;
+    function syncTtUI() { const k = ttKey(); $("ttKeyS").textContent = k ? `Key saved ✓ (${k.length} letters). Routes use live traffic.` : "No key: free routes without live traffic."; }
+    function saveTtKey() {
+      let k = $("ttKeyI").value.trim(); const m = k.match(/[?&]key=([^&\s]+)/); if (m) k = m[1];
+      k = k.replace(/^["']+|["']+$/g, "");
+      if (!k) { localStorage.removeItem("ttk"); syncTtUI(); return; }
+      if (!/^[\w-]{20,200}$/.test(k) || /your.?api/i.test(k)) { $("ttKeyS").textContent = "This is not the key. On my.tomtom.com open API Keys and press the copy icon."; return; }
+      lsSet("ttk", k); $("ttKeyI").value = ""; syncTtUI(); showHud("TomTom key saved");
+    }
+    async function ttGet0(path, q) {
+      const key = ttKey(); if (!key) throw Object.assign(new Error("no key"), { key: 1 });
+      const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const p = new URLSearchParams(); Object.entries({ ...q, key }).forEach(([k, v]) => [].concat(v).forEach(x => p.append(k, x)));
+        const res = await fetch("https://api.tomtom.com/" + path + "?" + p, { signal: ctrl.signal });
+        if (res.ok) return await res.json();
+        throw Object.assign(new Error("TomTom " + res.status), { status: res.status, key: res.status === 401 || res.status === 403 });
+      } finally { clearTimeout(tm); }
+    }
+    function ttGet(path, q) {   // one request at a time, retry when TomTom says "too many"
+      const job = ttLine.then(async () => { for (let n = 0; ; n++) { await nap(Math.max(0, ttLast + 400 - Date.now())); ttLast = Date.now(); try { return await ttGet0(path, q); } catch (e) { if (e.status !== 429 || n > 2) throw e; await nap(1500 * (n + 1)); } } });
+      ttLine = job.catch(() => {}); return job;
+    }
+    async function ttBoth(fn) {  // new accounts use Orbis addresses, old ones the classic ones
+      try { return await fn(ttMode); } catch (e) {
+        if (!e.key) throw e; const m = ttMode === "o" ? "l" : "o";
+        try { const x = await fn(m); ttMode = m; lsSet("ttm", m); return x; } catch (_) { throw e; }
+      }
+    }
+    async function ttSearch(q) {
+      if (!ttKey()) return [];
+      try {
+        const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/search/" : "search/2/search/") + encodeURIComponent(q) + ".json",
+          { countrySet: "AE", limit: 8, language: "en-GB", ...(m === "o" ? { apiVersion: 1, geobias: `point:${cur[0].toFixed(4)},${cur[1].toFixed(4)}` } : { lat: cur[0].toFixed(4), lon: cur[1].toFixed(4) }) }));
+        return (j.results || []).map(x => ({ n: cleanName(x.poi ? x.poi.name : x.address.freeformAddress) || q, sub: cleanName(x.poi ? x.address.freeformAddress : x.address.municipality || ""), c: [x.position.lat, x.position.lon] }));
+      } catch (_) { return []; }
+    }
+    function ttRoute1(type, alts) {
+      const loc = `${cur[0].toFixed(5)},${cur[1].toFixed(5)}:${destC[0].toFixed(5)},${destC[1].toFixed(5)}`;
+      return ttBoth(async m => {
+        const q = m === "o" ? { apiVersion: 2, routeType: type === "f" ? "fast" : "efficient", traffic: "live", travelMode: "car", maxAlternatives: alts }
+                            : { routeType: type === "f" ? "fastest" : "eco", traffic: "true", travelMode: "car", maxAlternatives: alts };
+        if (st.noSalik) q.avoid = "tollRoads";
+        const p = (m === "o" ? "maps/orbis/routing/calculateRoute/" : "routing/1/calculateRoute/") + loc + "/json";
+        try { const j = await ttGet(p, { ...q, sectionType: "toll" }); j.toll = 1; return j; }
+        catch (e) { if (e.status !== 400) throw e; return ttGet(p, q); }
+      });
+    }
+    function ttToRoute(z, toll) {
+      const pts = z.legs.flatMap(l => l.points.map(p => [p.latitude, p.longitude])), cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distM(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
+      const dur = z.summary.travelTimeInSeconds, km = +(z.summary.lengthInMeters / 1000).toFixed(1);
+      return { id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
+        toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null,
+        steps: [{ type: "depart", mod: "", name: "", idx: 0, len: 0 }, { type: "arrive", mod: "", name: "", idx: pts.length - 1, len: 0 }] };
+    }
+    async function ttPlan() {
+      const out = [];
+      for (const [t, n] of [["f", 2], ["e", 0]]) {
+        try { const j = await ttRoute1(t, n); (j.routes || []).forEach(z => { const r = ttToRoute(z, j.toll); if (!out.some(y => Math.abs(y.km - r.km) < .3 && Math.abs(y.dur - r.dur) < 60)) out.push(r); }); }
+        catch (e) { if (!out.length) throw e; }
+      }
+      return out;
+    }
+    // Turn arrows and lanes for a TomTom route: ask the free OSRM server to follow the same line
+    let osrmLine = Promise.resolve();
+    function osrmVia(r) {
+      const job = osrmLine.then(async () => {
+        await nap(350);
+        const P = r.pts, cum = r.cum, tot = r.total, n = Math.min(24, Math.max(2, Math.ceil(tot / 2500) + 1)), idx = [];
+        for (let k = 0; k < n; k++) { const d = tot * k / (n - 1); let i = 0; while (i < P.length - 1 && cum[i] < d) i++; if (!idx.includes(i)) idx.push(i); }
+        const br = i => { const a = P[Math.min(i, P.length - 2)], b = P[Math.min(i + 1, P.length - 1)]; return Math.round(bearing(a[0], a[1], b[0], b[1])); };
+        const url = `https://router.project-osrm.org/route/v1/driving/${idx.map(i => P[i][1].toFixed(6) + "," + P[i][0].toFixed(6)).join(";")}?overview=full&geometries=geojson&steps=true&continue_straight=true&bearings=${idx.map(i => br(i) + ",45").join(";")}&radiuses=${idx.map(() => 40).join(";")}`;
+        const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 12000);
+        try { const d = await (await fetch(url, { signal: ctrl.signal })).json(); if (d.code !== "Ok" || !d.routes?.length) return null; const rt = d.routes[0]; if (Math.abs(rt.distance - tot) / tot > .12) return null; return parseRoute(rt); }
+        catch (_) { return null; } finally { clearTimeout(tm); }
+      });
+      osrmLine = job.catch(() => {}); return job;
+    }
+    async function enrichAll(list, req) {
+      const order = [selOpt, ...list.map((_, i) => i).filter(i => i !== selOpt)];
+      for (const i of order) {
+        const r = list[i]; if (!r || !r.tt || r.osrm) continue;
+        const x = await osrmVia(r);
+        if (req !== routeReq) return;
+        r.osrm = true; if (!x) continue;
+        Object.assign(r, { pts: x.pts, cum: x.cum, total: x.total, steps: x.steps, via: x.via });
+        if (r === nav.r) { nav.idx = 0; nav.spoken = {}; drawRoutes(); if (isNav()) navTick(curKmh, 20); else drawRoutes(); }
+        renderRoutes();
+      }
+    }
+
+    /* ================= Route goal, Salik, change route while driving ================= */
+    const GOALN = { smart: "Best", time: "Fastest", fuel: "Save fuel", km: "Less km" };
+    function renderGoals() {
+      const h = Object.entries({ smart: "💡 Best", time: "⚡ Fast", fuel: "⛽ Fuel", km: "📏 Less km" }).map(([g, t]) => `<button class="chip ${st.goal === g ? "on" : ""}" data-g="${g}">${t}</button>`).join("")
+        + `<button class="chip ${st.noSalik ? "on" : ""}" data-s="1">🚫 Avoid Salik: ${st.noSalik ? "ON" : "OFF"}</button>`;
+      $("goalRow").innerHTML = h; $("goalRow2").innerHTML = h;
+    }
+    function goalClick(e) {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.g) { st.goal = b.dataset.g; save(); if (routeList.length) { pickRoute(bestIdx()); } renderGoals(); }
+      else if (b.dataset.s) { st.noSalik = !st.noSalik; save(); renderGoals(); if (destC) { if (!ttKey()) showHud("Avoid Salik needs the TomTom key", "warn"); fetchRoute(isNav()); } }
+    }
+    function pickRoute(i) {
+      if (!routeList[i]) return; selOpt = i;
+      if (isNav()) { useRoute(i, false); navTick(curKmh, 20); } else useRoute(i, true);
+      renderRoutes();
+    }
+    function openNavPop() { renderGoals(); renderRoutes(); $("navPop").classList.add("open"); if (ttKey() && Date.now() - (openNavPop.t || 0) > 60000) { openNavPop.t = Date.now(); fetchRoute(true); } }
+    function closeNavPop() { $("navPop").classList.remove("open"); }
+    function findFuel() { openSearch(); $("tI").value = "petrol station"; deepSearch(); }
+
+    /* ================= Lanes ================= */
+    const LA = { left: "↰", "sharp left": "↰", "slight left": "↖", straight: "↑", "slight right": "↗", right: "↱", "sharp right": "↱", uturn: "↶", none: "↑" };
+    const laneHtml = s => !s || !s.lanes ? "" : s.lanes.map(l => `<span class="ln${l.v ? " ok" : ""}">${(l.i.length ? l.i : ["none"]).slice(0, 2).map(x => LA[x] || "↑").join("")}</span>`).join("");
+
+    /* ================= My recorded voice (plays over music) ================= */
+    const CK = [["now", "Slow down now (with siren)"], ["over", "Over speed limit"], ["cam", "Speed camera ahead"], ["sig", "Signal ahead"], ["left", "Turn / keep left"], ["right", "Turn / keep right"], ["uturn", "U-turn"], ["round", "Roundabout"], ["arrive", "You have arrived"], ["reroute", "New route"], ["start", "Route started"]];
+    const clips = {}; let clipSrc = null, mr = null, recK = "";
+    const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
+      : /arriv/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
+      : /\bleft\b/i.test(t) ? "left" : /\bright\b/i.test(t) ? "right" : /hazard/i.test(t) ? "haz" : "";
+    function ensureCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      try { if (AC && (!audioCtx || audioCtx.state === "closed")) audioCtx = new AC(); if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {}); } catch (_) {}
+      return audioCtx;
+    }
+    function beepK(k) {
+      const ctx = ensureCtx(); if (!ctx) return;
+      ({ now: [1000, 1000, 1000], over: [1000, 1000], cam: [1300, 900], sig: [700, 700], left: [600, 900], right: [900, 600], uturn: [500, 500], round: [800], arrive: [700, 900, 1200], reroute: [450, 450], start: [700, 1000], haz: [1100, 1100] }[k] || [800]).forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .05 + i * .26;
+        o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * st.vol, t + .02); g.gain.setValueAtTime(.55 * st.vol, t + .15); g.gain.linearRampToValueAtTime(0, t + .19);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .21);
+      });
+    }
+    function playClip(k, force) {
+      const b = clips[st.lang + "_" + k] || clips[k], ctx = ensureCtx();
+      if (!b || !ctx) { beepK(k); return; }
+      if (clipSrc && !force) return;
+      try { if (clipSrc) clipSrc.stop(); } catch (_) {}
+      const n = ctx.createBufferSource(), g = ctx.createGain(), c = ctx.createDynamicsCompressor(), d = b.getChannelData(0); let m = .01;
+      for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i]));
+      g.gain.value = Math.min(12, 1.8 / m) * st.vol; n.buffer = b; n.connect(g); g.connect(c); c.connect(ctx.destination);
+      clipSrc = n; const end = () => { if (clipSrc === n) clipSrc = null; }; n.onended = end; setTimeout(end, b.duration * 1000 + 1500); n.start();
+    }
+    const decodeA = a => { const x = ensureCtx() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100); return new Promise((y, n) => { const p = x.decodeAudioData(a, y, n); if (p && p.catch) p.catch(n); }); };
+    async function loadClips() {
+      const ids = [...CK.map(c => c[0]), "L40"].flatMap(k => [k, ...["en", "ta", "ml", "hi", "ar"].map(l => l + "_" + k)]);
+      for (const id of ids) try { const a = await dbTx("readonly", q => q.get("v" + id)); if (a) clips[id] = await decodeA(a.slice(0)); } catch (_) {}
+      recUi();
+    }
+    function recUi() {
+      const L = st.lang, own = k => clips[L + "_" + k];
+      $("recs").innerHTML = `<div style="font-weight:900;margin:6px 0">${esc($("langS").selectedOptions[0]?.textContent || L)}</div>` + CK.map(([k, t]) => `<div class="rec-row"><span>${own(k) ? "✓ " : ""}${esc(t)}</span><button class="mb ${recK === k ? "r" : "s"}" data-r="${k}">${recK === k ? "⏹ Stop" : "● Record"}</button><button class="mb s" data-p="${k}" ${own(k) || clips[k] ? "" : "disabled"}>▶</button></div>`).join("");
+    }
+    async function recordClip(k) {
+      if (mr) { if (mr.state === "recording") mr.stop(); return; }
+      if (recK) return;
+      recK = k; $("micE").textContent = ""; recUi(); let s = null; const id = st.lang + "_" + k;
+      try {
+        try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (_) {}
+        s = await navigator.mediaDevices.getUserMedia({ audio: true }); const parts = [];
+        mr = new MediaRecorder(s); mr.ondataavailable = e => parts.push(e.data);
+        const ended = new Promise(y => mr.onstop = y); mr.start();
+        const t = setTimeout(() => { if (mr && mr.state === "recording") mr.stop(); }, 5000); await ended; clearTimeout(t);
+        const a = await new Blob(parts, { type: mr.mimeType }).arrayBuffer();
+        clips[id] = await decodeA(a.slice(0)); await dbTx("readwrite", q => q.put(a, "v" + id));
+      } catch (e) { $("micE").textContent = e && e.name === "NotAllowedError" ? "Microphone is blocked. Allow it for this site in iPhone Settings › Safari." : "Recording failed: " + (e && e.name || e); }
+      if (s) s.getTracks().forEach(t => t.stop()); mr = null; recK = ""; applyAudioSession(); recUi();
+    }
+
+    /* ================= Sound after a call / camera ================= */
+    function audioReset() {
+      try { speechSynthesis.cancel(); } catch (_) {}
+      applyAudioSession();
+      if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+      clearTimeout(audioReset.t);
+      audioReset.t = setTimeout(() => {
+        if (audioCtx && audioCtx.state !== "running") {
+          try { audioCtx.close(); } catch (_) {}
+          audioCtx = null; unlocked = false; clipSrc = null;
+          if (st.drv) showHud("🔊 Tap the screen once to bring sound back", "warn");
+        }
+      }, 1200);
+    }
+    setInterval(() => { if (st.drv && audioCtx && audioCtx.state !== "running" && !document.hidden) audioReset(); }, 15000);
+
     /* ================= Coming back to the app ================= */
     function onReturn() {
       if (!map) return;
       map.resize();
       keepScreenAwake();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      audioReset();
       startGPS(true);
       applyStyle();
       if (isNav()) { follow = true; $("recBtn").classList.remove("show"); navCamera(curKmh, true); updateTrip(); }
@@ -1459,6 +1800,11 @@
       $("headUpT").checked = st.headUp;
       $("tiltT").checked = st.tilt;
       renderAlerts();
+      syncTtUI(); loadRoads(); loadClips(); renderGoals();
+      $("goalRow").addEventListener("click", goalClick); $("goalRow2").addEventListener("click", goalClick);
+      $("routeOpts2").addEventListener("click", e => { const b = e.target.closest(".rt-box"); if (b) { pickRoute(+b.dataset.i); closeNavPop(); } });
+      $("recs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.r) recordClip(b.dataset.r); else { unlockAudio(); playClip(b.dataset.p, true); } });
+      $("langS").addEventListener("change", () => recUi());
       syncDrv();
       syncLimitUI();
       updThemeBtn();
@@ -1517,6 +1863,10 @@
       map.on("click", "haz-c", e => {
         const f = e.features && e.features[0];
         if (f) openPop(f.geometry.coordinates, `⚠️ Your hazard<button class="pop-btn r" onclick="removeHaz(${f.properties.t})">🗑️ Remove</button>`);
+      });
+      map.on("click", "fuel-c", e => {
+        const f = e.features && e.features[0];
+        if (f) openPop(f.geometry.coordinates, `⛽ ${esc(f.properties.n)}` + (isNav() ? "" : `<button class="pop-btn g" style="background:#16a34a" onclick="setDest([${f.geometry.coordinates[1]},${f.geometry.coordinates[0]}],'${esc(f.properties.n).replace(/'/g, "")}')">📍 Go here</button>`));
       });
       map.on("click", "cams-c", e => {
         const f = e.features && e.features[0];
