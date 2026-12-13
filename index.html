@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827}
+    html,body{height:100dvh;width:100vw;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#111827}
     #map{position:fixed;inset:-28%;width:156%;height:156%;z-index:1;transform-origin:center center;transition:transform .12s linear}
-    .waze-look{filter:grayscale(.3) contrast(1.08) brightness(1.04)}
+    body.waze-light .leaflet-tile-pane{filter:grayscale(1) contrast(1.18) brightness(1.14)}
     .tl{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);left:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
     .tr{position:fixed;top:calc(env(safe-area-inset-top,10px) + 8px);right:14px;z-index:1100;display:flex;flex-direction:column;gap:10px}
     .fab{width:52px;height:52px;border-radius:50%;background:#fff;color:#111827;border:none;font-size:21px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
@@ -26,11 +26,13 @@
     .lim-badge{width:46px;height:46px;border-radius:50%;background:#fff;color:#111827;border:4px solid #ef4444;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-left:-10px;margin-top:-4px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
     .lim-sub{position:fixed;left:14px;bottom:300px;z-index:1100;background:rgba(17,24,39,.92);color:#fff;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;transition:bottom .25s ease}
     .haz-btn{position:fixed;right:14px;bottom:326px;z-index:1100;width:58px;height:58px;border-radius:16px;background:#facc15;color:#111827;border:2px solid #eab308;font-size:24px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;transition:bottom .25s ease}
-    body.nav-full .sp-wrap{bottom:96px}
-    body.nav-full .lim-sub{bottom:70px}
-    body.nav-full .haz-btn{bottom:96px}
-    .sheet{position:fixed;left:0;right:0;bottom:0;height:300px;background:#fff;border-top-left-radius:26px;border-top-right-radius:26px;box-shadow:0 -6px 24px rgba(0,0,0,.16);z-index:1150;padding:8px 16px 16px;overflow-y:auto;transition:transform .28s ease}
-    .sheet.minimized{transform:translateY(226px)}
+    body.nav-full .sp-wrap{bottom:122px}
+    body.nav-full .lim-sub{bottom:96px}
+    body.nav-full .haz-btn{bottom:122px}
+    .sheet{position:fixed;left:0;right:0;bottom:0;height:312px;background:#fff;border-top-left-radius:26px;border-top-right-radius:26px;box-shadow:0 -6px 24px rgba(0,0,0,.16);z-index:1150;padding:8px 16px 16px;overflow-y:auto;transition:transform .28s ease}
+    .sheet.minimized{transform:translateY(204px)}
+    .waze-go-bar{display:none;align-items:center;justify-content:space-between;padding:4px 0 10px}
+    .sheet.minimized .waze-go-bar{display:flex}
     .grab{width:44px;height:5px;background:#cbd5e1;border-radius:99px;margin:2px auto 8px}
     body.menu-open .sheet,body.menu-open .sp-wrap,body.menu-open .lim-sub,body.menu-open .haz-btn{display:none}
     .sbar{display:flex;align-items:center;gap:10px;background:#f3f4f6;border-radius:16px;padding:12px 14px;margin-bottom:8px}
@@ -45,7 +47,7 @@
     .chip.on{background:#0284c7;color:#fff}
     .sub-box{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:8px 10px;margin-bottom:8px;display:none;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:800}
     .sub-box.open{display:flex}
-    .sub-box input{background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font-size:13.5px;font-weight:800;width:86px}
+    .sub-box input{background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font-size:13.5px;font-weight:800;width:82px}
     .tpill{border:none;background:#e2e8f0;border-radius:8px;padding:6px 8px;font-size:11.5px;font-weight:800}
     .tpill.on{background:#0284c7;color:#fff}
     .go-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
@@ -64,7 +66,7 @@
     .al-item{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:12px;font-weight:700}
   </style>
 </head>
-<body>
+<body class="waze-light">
   <div id="map"></div>
   <div class="tl">
     <button class="fab" onclick="toggleMenu()">☰</button>
@@ -73,7 +75,7 @@
   <div class="tr">
     <button class="fab sp" onclick="showHud('Spotify / CarPlay Audio Safe ON')">🎧</button>
     <button class="fab" id="sndFab" onclick="cycleSound()">🔊</button>
-    <button class="fab" id="satFab" onclick="toggleMapStyle()" title="Map / Satellite">🛰️</button>
+    <button class="fab" id="satFab" onclick="toggleMapStyle()" title="Satellite Toggle">🛰️</button>
   </div>
 
   <div class="turn-banner" id="turnBox">
@@ -122,7 +124,7 @@
       <span style="font-size:12px;color:#94a3b8;width:96px">Mileage km/L:</span>
       <input type="number" step="0.5" class="mi" id="mMil" value="13" oninput="syncFuelBox()" />
       <span style="font-size:12px;color:#94a3b8;width:72px">Salik AED:</span>
-      <input type="number" class="mi" id="mSal" value="4" oninput="drawRoute()" />
+      <input type="number" class="mi" id="mSal" value="4" oninput="pickRouteOpt(selOpt)" />
     </div>
 
     <h4>All Active Alerts List (Tap Test)</h4>
@@ -147,6 +149,15 @@
 
   <div class="sheet" id="sheet">
     <div class="grab" onclick="toggleSheet()"></div>
+    <div class="waze-go-bar" onclick="toggleSheet()">
+      <button class="clr-btn" style="padding:10px 14px" onclick="event.stopPropagation();clrRoute()">✕</button>
+      <div style="text-align:center">
+        <div style="font-size:21px;font-weight:900;color:#0f172a" id="wazeArr">--:--</div>
+        <div style="font-size:12.5px;font-weight:800;color:#4b5563" id="wazeSub">Tap or swipe up for options</div>
+      </div>
+      <button class="clr-btn" style="padding:10px 14px" onclick="event.stopPropagation();toggleSheet()">▲</button>
+    </div>
+
     <div class="sbar">
       <span>🔍</span>
       <input id="tI" placeholder="Where to?" oninput="typeSearch()" onkeydown="if(event.key==='Enter')findP()"/>
@@ -167,8 +178,8 @@
     </div>
 
     <div class="sub-box" id="fuelBox">
-      <span>Car Mileage (km/L):</span>
-      <input type="number" step="0.5" id="fuelKml" value="13" oninput="mMil.value=this.value;syncFuelBox();drawRoute()" />
+      <span>Mileage (km/L):</span>
+      <input type="number" step="0.5" id="fuelKml" value="13" oninput="mMil.value=this.value;syncFuelBox();pickRouteOpt(selOpt)" />
       <span id="fuelCostTxt" style="color:#15803d"></span>
     </div>
 
@@ -187,14 +198,14 @@
       <button class="clr-btn" onclick="clrRoute()">✕</button>
     </div>
 
-    <div style="font-size:12.5px;font-weight:800;color:#4b5563;margin-bottom:5px" id="navMeta">Route Options &amp; Recent</div>
+    <div style="font-size:12.5px;font-weight:800;color:#4b5563;margin-bottom:6px" id="navMeta">Available Routes &amp; Recent</div>
     <div id="routeOpts"></div>
     <div id="recL"></div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v29";
+    const APP_U="https://dineshrahe1.github.io/drive/",K="uae_drv_v31",FUEL_AED=3.16;
     const stripEn=s=>(s||"").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g,"").replace(/\s+,/g,",").replace(/,\s*,+/g,",").replace(/^,\s*|,\s*$/g,"").trim()||"UAE Location";
     const PRESETS={
       home:{n:"Home - Muwaileh Commercial, Sharjah",sub:"Sharjah, UAE",c:[25.3025,55.4485]},
@@ -223,10 +234,7 @@
     const toggleMenu=()=>{drw.classList.toggle("open");document.body.classList.toggle("menu-open",drw.classList.contains("open"));};
     const showHud=(txt,cls="info")=>{hud.textContent=txt;hud.className="hud "+cls;clearTimeout(showHud._t);showHud._t=setTimeout(()=>hud.className="hud",4200);};
 
-    function setSheetMin(min){
-      sheet.classList.toggle("minimized",min);
-      document.body.classList.toggle("nav-full",min);
-    }
+    function setSheetMin(min){sheet.classList.toggle("minimized",min);document.body.classList.toggle("nav-full",min);}
     function toggleSheet(){setSheetMin(!sheet.classList.contains("minimized"));}
     let touchStartY=0;
     sheet.addEventListener("touchstart",e=>{touchStartY=e.touches[0].clientY;},{passive:true});
@@ -239,10 +247,11 @@
     function setTiles(){
       if(tileL)map.removeLayer(tileL);
       const u=st.sat?"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-      tileL=L.tileLayer(u,{maxZoom:19,className:st.sat?"":"waze-look"}).addTo(map);
+      tileL=L.tileLayer(u,{maxZoom:19}).addTo(map);
+      document.body.classList.toggle("waze-light",!st.sat);
       satFab.classList.toggle("act",st.sat);
     }
-    function toggleMapStyle(){st.sat=!st.sat;save();setTiles();showHud(st.sat?"Satellite View":"Clean Street View");}
+    function toggleMapStyle(){st.sat=!st.sat;save();setTiles();showHud(st.sat?"Satellite ON":"Waze Clean White Map");}
 
     function applyRot(){
       document.getElementById("map").style.transform=`rotate(${st.rotDeg}deg)`;
@@ -331,14 +340,14 @@
     function setCustomSiren(v){st.customSiren=true;st.sirenAt=+v||128;save();syncLimitUI();}
     function autoSirenCalc(){st.customSiren=false;st.sirenAt=getRoadInfo(0).radarLimit-2;save();syncLimitUI();showHud("Siren auto-set @ "+st.sirenAt+" km/h");}
 
-    function openFuelMode(){st.mode="fuel";save();updModeUI();fuelBox.classList.toggle("open");timeBox.classList.remove("open");syncFuelBox();drawRoute();}
-    function openTimeMode(){st.mode="time";save();updModeUI();timeBox.classList.toggle("open");fuelBox.classList.remove("open");calcEta();drawRoute();}
-    function setMode(m){st.mode=m;save();updModeUI();fuelBox.classList.remove("open");timeBox.classList.remove("open");drawRoute();}
+    function openFuelMode(){st.mode="fuel";save();updModeUI();fuelBox.classList.toggle("open");timeBox.classList.remove("open");syncFuelBox();pickRouteOpt(selOpt);}
+    function openTimeMode(){st.mode="time";save();updModeUI();timeBox.classList.toggle("open");fuelBox.classList.remove("open");calcEta();pickRouteOpt(selOpt);}
+    function setMode(m){st.mode=m;save();updModeUI();fuelBox.classList.remove("open");timeBox.classList.remove("open");pickRouteOpt(selOpt);}
     function syncFuelBox(){
       st.kml=Math.max(4,+fuelKml.value||+mMil.value||13);
       st.salikRate=Math.max(0,+mSal.value||4);
       fuelKml.value=st.kml;mMil.value=st.kml;
-      const liters=(lastKm/st.kml).toFixed(1),cost=(liters*2.61).toFixed(2);
+      const liters=(lastKm/st.kml).toFixed(1),cost=(liters*FUEL_AED).toFixed(2);
       fuelCostTxt.textContent=`${liters}L • AED ${cost}`;
       save();
     }
@@ -358,10 +367,12 @@
         if(pick.getTime()<baseMs-60000)pick.setDate(pick.getDate()+1);
         baseMs=Math.max(baseMs,pick.getTime());
       }
-      const arr=new Date(baseMs+lastMins*60000);
-      etaTxt.textContent="Arrive "+arr.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      const arrStr=new Date(baseMs+lastMins*60000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      etaTxt.textContent="Arrive "+arrStr;
+      wazeArr.textContent=arrStr;
+      wazeSub.textContent=`${lastMins} min • ${lastKm} km`;
     }
-    function toggleSalikCount(){st.salikGates=(st.salikGates+1)%7;save();updModeUI();drawRoute();showHud(`Salik Gates: ${st.salikGates} (AED ${st.salikGates*st.salikRate})`);}
+    function toggleSalikCount(){st.salikGates=(st.salikGates+1)%7;save();updModeUI();pickRouteOpt(selOpt);showHud(`Salik Gates: ${st.salikGates} (AED ${st.salikGates*st.salikRate})`);}
     function updModeUI(){
       fuelChip.classList.toggle("on",st.mode==="fuel");
       timeChip.classList.toggle("on",st.mode==="time");
@@ -392,24 +403,29 @@
     function renderLine(pts){
       if(rBorder)map.removeLayer(rBorder);
       if(rCore)map.removeLayer(rCore);
-      const col=st.mode==="fuel"?"#10b981":st.mode==="time"?"#06b6d4":"#38bdf8";
-      rBorder=L.polyline(pts,{color:"#0f172a",weight:11,opacity:.88,lineCap:"round",lineJoin:"round"}).addTo(map);
-      rCore=L.polyline(pts,{color:col,weight:7,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
+      const col=st.mode==="fuel"?"#00a86b":st.mode==="time"?"#0284c7":"#7c3aed";
+      rBorder=L.polyline(pts,{color:"#0f172a",weight:12,opacity:.88,lineCap:"round",lineJoin:"round"}).addTo(map);
+      rCore=L.polyline(pts,{color:col,weight:8,opacity:.98,lineCap:"round",lineJoin:"round"}).addTo(map);
       map.fitBounds(rBorder.getBounds(),{padding:[85,85]});
     }
 
     function renderRouteOpts(){
       if(!routeList.length){routeOpts.innerHTML="";return;}
-      routeOpts.innerHTML=routeList.map((o,i)=>`<div class="opt-card ${i===selOpt?"sel":""}" onclick="pickRouteOpt(${i})"><div><div style="font-size:14px;font-weight:900">${o.mins} min • ${o.km} km</div><div style="font-size:12px;color:#374151;font-weight:700">${o.via}</div><div style="font-size:11px;color:#0284c7;font-weight:800">Note: ${o.note}</div></div><span style="font-size:12px;font-weight:900">${i===selOpt?"✓ Active":"Select"}</span></div>`).join("");
+      routeOpts.innerHTML=routeList.map((o,i)=>{
+        const effKml=o.kmMult?st.kml*o.kmMult:st.kml;
+        const fL=(o.km/effKml).toFixed(1),fAed=(+fL*FUEL_AED).toFixed(2);
+        return `<div class="opt-card ${i===selOpt?"sel":""}" onclick="pickRouteOpt(${i})"><div><div style="font-size:14.5px;font-weight:900">${o.mins} min • ${o.km} km • ⛽ AED ${fAed} (${fL}L)</div><div style="font-size:12px;color:#374151;font-weight:700">${o.via}</div><div style="font-size:11.5px;color:#0284c7;font-weight:800">Note: ${o.note}</div></div><span style="font-size:12px;font-weight:900">${i===selOpt?"✓ Active":"Select"}</span></div>`;
+      }).join("");
     }
     function pickRouteOpt(i){
       selOpt=i;const o=routeList[i];if(!o)return;
       lastKm=o.km;lastMins=o.mins;steps=o.steps;
       renderLine(o.pts);renderRouteOpts();
-      const fuelL=(o.km/st.kml).toFixed(1),fuelAed=(fuelL*2.61).toFixed(2),salAed=st.salikGates*st.salikRate;
-      navMeta.textContent=`${o.mins} min • ${o.km} km • ⛽${fuelL}L (AED ${fuelAed}) • 🚧Salik AED ${salAed}`;
+      const effKml=o.kmMult?st.kml*o.kmMult:st.kml;
+      const fuelL=(o.km/effKml).toFixed(1),fuelAed=(+fuelL*FUEL_AED).toFixed(2),salAed=st.salikGates*st.salikRate;
+      navMeta.textContent=`${o.mins} min • ${o.km} km • ⛽ ${fuelL}L (AED ${fuelAed}) • 🚧 Salik AED ${salAed}`;
       goBtn.textContent=`▶ Go Now (${o.mins} min)`;
-      calcEta();
+      syncFuelBox();calcEta();
     }
 
     async function drawRoute(){
@@ -429,9 +445,9 @@
       }catch(_){}
       const shift=(dLat,dLng)=>basePts.map((p,idx)=>idx===0||idx===basePts.length-1?p:[p[0]+dLat,p[1]+dLng]);
       routeList=[
-        {via:"Via "+roadName,mins:baseMins,km:baseKm,note:"Fastest path • Lighter traffic",pts:basePts,steps:baseSteps},
-        {via:"Via Steady Cruise Route",mins:Math.round(baseMins*1.12),km:+(baseKm*0.96).toFixed(1),note:"Best fuel economy • Smooth speed",pts:shift(0.004,-0.004),steps:baseSteps},
-        {via:"Via Alternate Corridor",mins:Math.round(baseMins*1.2),km:+(baseKm*1.08).toFixed(1),note:"Backup route • Check Salik & traffic",pts:shift(-0.005,0.005),steps:baseSteps}
+        {via:"Via "+roadName,mins:baseMins,km:baseKm,kmMult:1.0,note:"Fastest path • Lighter traffic",pts:basePts,steps:baseSteps},
+        {via:"Via Steady Cruise Route",mins:Math.round(baseMins*1.12),km:+(baseKm*0.96).toFixed(1),kmMult:1.12,note:"Best fuel save • Steady highway speed",pts:shift(0.004,-0.004),steps:baseSteps},
+        {via:"Via Alternate Corridor",mins:Math.round(baseMins*1.2),km:+(baseKm*1.08).toFixed(1),kmMult:0.95,note:"Backup route • Check Salik & traffic",pts:shift(-0.005,0.005),steps:baseSteps}
       ];
       pickRouteOpt(selOpt);
     }
@@ -450,7 +466,7 @@
 
     function clrRoute(){
       tC=null;tI.value="";routeList=[];routeOpts.innerHTML="";
-      navMeta.textContent="Route Options & Recent";goBtn.textContent="▶ Go Now";goBtn.classList.remove("active");
+      navMeta.textContent="Available Routes & Recent";goBtn.textContent="▶ Go Now";goBtn.classList.remove("active");
       turnBox.classList.remove("open");setSheetMin(false);sugBox.classList.remove("open");
       if(tM){map.removeLayer(tM);tM=null;}if(rBorder){map.removeLayer(rBorder);rBorder=null;}if(rCore){map.removeLayer(rCore);rCore=null;}
     }
