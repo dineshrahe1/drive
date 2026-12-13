@@ -3,681 +3,769 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UAE Smart Drive & Speed Alert Map</title>
+  <title>UAE Waze-Style Speed & Camera Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #060b16;
-      color: #f8fafc;
+      background: #0f172a;
+      color: #0f172a;
       height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .float-top-left {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1100;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-    }
-    .hud-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #0b1324;
-      border-bottom: 1px solid #1e2d4a;
-      z-index: 1000;
-    }
-    .hud-left {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
     }
-    .speed-readout {
-      background: #101b33;
-      border: 1px solid #263a61;
-      border-radius: 12px;
-      padding: 5px 10px;
-      text-align: center;
-      min-width: 72px;
-    }
-    .speed-val { font-size: 22px; font-weight: 900; color: #4ade80; line-height: 1.05; }
-    .speed-val.over { color: #f87171; }
-    .speed-unit { font-size: 10px; color: #94a3b8; font-weight: 700; }
-    .limit-sign {
-      width: 44px;
-      height: 44px;
+    .circle-btn {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: #ffffff;
-      border: 5px solid #dc2626;
-      color: #090d16;
-      font-weight: 900;
-      font-size: 14px;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      font-size: 20px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-    }
-    .nav-strip {
-      min-width: 0;
-      font-size: 11.5px;
-      line-height: 1.3;
-    }
-    .nav-turn { font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav-sub { color: #94a3b8; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .opt-btn {
-      background: #162440;
-      color: #ffffff;
-      border: 1px solid #2e4675;
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
     }
-    #map { flex: 1; width: 100%; z-index: 1; }
-    .quick-bar {
+    .float-top-right {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 1100;
       display: flex;
-      gap: 6px;
-      padding: 7px 10px;
-      background: #0b1324;
-      border-top: 1px solid #1e2d4a;
-      z-index: 1000;
+      flex-direction: column;
+      gap: 10px;
     }
-    .q-btn {
-      flex: 1;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 8px;
+    .sound-chip {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
       cursor: pointer;
-      background: #172542;
-      color: #f8fafc;
     }
-    .q-btn.primary { background: #ffffff; color: #090d16; }
-    .q-btn.active { background: #16a34a; color: #ffffff; }
-    .alert-pill {
+    .speed-cluster {
       position: fixed;
-      top: 66px;
+      left: 14px;
+      bottom: 300px;
+      z-index: 1100;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      transition: bottom 0.25s ease;
+    }
+    body.sheet-expanded .speed-cluster { bottom: 62vh; }
+    .speed-pod {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #ffffff;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .speed-pod.over { border-color: #ef4444; background: #7f1d1d; }
+    .spd-num { font-size: 22px; font-weight: 900; line-height: 1; }
+    .spd-lbl { font-size: 10px; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
+    .lim-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      border: 4px solid #dc2626;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+      margin-left: -10px;
+      margin-top: -4px;
+    }
+    .hazard-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 304px;
+      z-index: 1100;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: #facc15;
+      color: #0f172a;
+      border: 2px solid #eab308;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: bottom 0.25s ease;
+    }
+    body.sheet-expanded .hazard-btn { bottom: 62vh; }
+    .alert-toast {
+      position: fixed;
+      top: 74px;
       left: 50%;
       transform: translateX(-50%);
-      background: #b91c1c;
+      z-index: 1250;
+      background: #dc2626;
       color: #ffffff;
       border: 2px solid #fecaca;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 8px 14px;
       font-size: 12.5px;
-      font-weight: 900;
-      z-index: 1250;
+      font-weight: 800;
       display: none;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
-      max-width: 92vw;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      max-width: 90vw;
       text-align: center;
     }
-    .alert-pill.show { display: block; }
-    .drawer {
+    .alert-toast.show { display: block; }
+    .bottom-sheet {
       position: fixed;
-      top: 62px;
-      right: 8px;
-      width: min(370px, 95vw);
-      max-height: 82vh;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 288px;
+      background: #ffffff;
+      color: #0f172a;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.22);
+      z-index: 1150;
+      padding: 10px 14px 18px;
       overflow-y: auto;
-      background: #0b1324;
-      border: 1.5px solid #2c4370;
-      border-radius: 16px;
-      padding: 13px;
-      z-index: 1350;
-      display: none;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+      transition: height 0.25s ease;
     }
-    .drawer.open { display: block; }
-    .sec-title {
+    .bottom-sheet.expanded { height: 60vh; }
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto 10px;
+      cursor: pointer;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+    .go-pill {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 12.5px;
       font-weight: 800;
-      color: #facc15;
-      margin: 12px 0 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      cursor: pointer;
     }
-    .sec-title:first-of-type { margin-top: 2px; }
-    .row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .inp, select {
+    .shortcut-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+    }
+    .sc-chip {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sec-hd {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+    }
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hist-main { font-weight: 700; color: #0f172a; }
+    .hist-sub { font-size: 11px; color: #64748b; }
+    .menu-panel {
+      position: fixed;
+      top: 72px;
+      left: 14px;
+      width: min(350px, 92vw);
+      max-height: 74vh;
+      overflow-y: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 14px;
+      z-index: 1300;
+      display: none;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    }
+    .menu-panel.open { display: block; }
+    .menu-panel h4 { font-size: 12px; color: #38bdf8; text-transform: uppercase; margin: 12px 0 6px; }
+    .menu-panel h4:first-child { margin-top: 0; }
+    .m-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .m-inp, .m-sel {
       flex: 1;
-      background: #111d36;
+      background: #1e293b;
       color: #ffffff;
-      border: 1px solid #2b416e;
-      border-radius: 9px;
-      padding: 8px 9px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
       font-size: 12px;
     }
-    .btn {
+    .m-btn {
       background: #2563eb;
       color: #ffffff;
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 8px 11px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-white { background: #ffffff; color: #090d16; }
-    .btn-green { background: #16a34a; }
-    .btn-red { background: #dc2626; }
-    .card-box {
-      background: #101b33;
-      border: 1px solid #24375c;
-      border-radius: 10px;
-      padding: 9px;
-      margin-bottom: 8px;
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #101b33;
-      border: 1px solid #233559;
-      border-radius: 9px;
-      padding: 7px 9px;
+    .m-btn.green { background: #16a34a; }
+    .m-btn.red { background: #dc2626; }
+    .m-btn.light { background: #f8fafc; color: #0f172a; }
+    .trip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
       margin-bottom: 6px;
-      font-size: 12px;
     }
-    .muted { color: #94a3b8; font-size: 11px; }
-    .status-line { font-size: 11.5px; color: #4ade80; font-weight: 700; margin-bottom: 6px; }
+    .field-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .field-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; }
+    .status-bar { font-size: 11.5px; color: #4ade80; font-weight: 700; margin-bottom: 8px; }
   </style>
 </head>
 <body>
-  <div class="hud-top">
-    <div class="hud-left">
-      <div class="speed-readout">
-        <div class="speed-val" id="speedVal">--</div>
-        <div class="speed-unit">km/h</div>
-      </div>
-      <div class="limit-sign" id="limitSign">100</div>
-      <div class="nav-strip">
-        <div class="nav-turn" id="navTurn">Ready • Tap Start Drive</div>
-        <div class="nav-sub" id="navSub">Lanes: Auto • 500m Radar &amp; Signal Watch</div>
-      </div>
-    </div>
-    <button type="button" class="opt-btn" onclick="toggleDrawer()">☰ Options</button>
+  <div id="map"></div>
+
+  <div class="float-top-left">
+    <button type="button" class="circle-btn" onclick="toggleMenu()">☰</button>
+    <button type="button" class="circle-btn" onclick="recenterMap()">🧭</button>
   </div>
 
-  <div class="alert-pill" id="alertPill">🚨 500m ALERT</div>
+  <div class="float-top-right">
+    <button type="button" class="sound-chip" id="soundChip" onclick="cycleSoundMode()">🔊 Voice + Chime</button>
+  </div>
 
-  <div class="drawer" id="optionsDrawer">
-    <div class="status-line" id="statusLine">GPS Standby • Keep silent mode off, volume up</div>
+  <div class="alert-toast" id="alertToast">🚨 500m ALERT</div>
 
-    <div class="sec-title">Language &amp; Drive Mode</div>
-    <div class="row">
-      <select id="langSelect" onchange="savePrefs()">
+  <div class="speed-cluster">
+    <div class="speed-pod" id="speedPod">
+      <div class="spd-num" id="spdNum">0</div>
+      <div class="spd-lbl">km/h</div>
+    </div>
+    <div class="lim-circle" id="limCircle">100</div>
+  </div>
+
+  <button type="button" class="hazard-btn" onclick="quickMarkHazard()">⚠+</button>
+
+  <div class="menu-panel" id="menuPanel">
+    <div class="status-bar" id="statusBar">Ready • Music stays on in background</div>
+
+    <h4>Drive &amp; Auto Speed Limit</h4>
+    <div class="m-row">
+      <button type="button" class="m-btn light" id="menuDriveBtn" style="flex:1;" onclick="toggleDrive()">▶ Start Drive</button>
+      <button type="button" class="m-btn green" id="autoLimBtn" style="flex:1;" onclick="toggleAutoLimit()">Auto Limit: ON</button>
+    </div>
+    <div class="m-row">
+      <select class="m-sel" id="langSel" onchange="saveSettings()">
         <option value="en">Language: English</option>
         <option value="ta">Language: Tamil (தமிழ்)</option>
         <option value="hi">Language: Hindi (हिंदी)</option>
         <option value="ml">Language: Malayalam (മലയാളം)</option>
       </select>
     </div>
-    <div class="row">
-      <button type="button" class="btn btn-white" id="driveToggleBtn" style="flex:1;" onclick="toggleDrive()">▶ Start Drive</button>
-      <button type="button" class="btn btn-green" id="autoLimitBtn" style="flex:1;" onclick="toggleAutoLimit()">Auto Limit: ON</button>
+    <div class="m-row">
+      <input type="range" id="volRange" min="0" max="100" value="70" style="flex:1;" oninput="updateVolume(this.value)" />
+      <span id="volPct" style="font-size:12px;font-weight:800;width:36px;text-align:right;">70%</span>
+      <button type="button" class="m-btn green" onclick="playSoftAlert('Speed camera ahead')">Test</button>
     </div>
 
-    <div class="sec-title">Sound (Voice + Siren)</div>
-    <div class="row">
-      <select id="soundMode" onchange="savePrefs()">
-        <option value="both">Mode: My Voice + Siren</option>
-        <option value="siren">Mode: Siren Only</option>
-        <option value="voice">Mode: Voice Only</option>
-        <option value="mute">Mode: Mute</option>
-      </select>
-    </div>
-    <div class="row">
-      <input id="volSlider" type="range" min="0" max="100" value="85" style="flex:1;" oninput="updateVol(this.value)" />
-      <span id="volText" style="font-weight:800;width:38px;text-align:right;">85%</span>
-      <button type="button" class="btn btn-green" onclick="triggerAlertAudio('Speed camera ahead, 500 meters')">Test</button>
-    </div>
-
-    <div class="sec-title">Search Location &amp; Route</div>
-    <div class="row">
-      <input id="searchInput" class="inp" placeholder="Search any UAE place, street, mall..." />
-      <button type="button" class="btn" onclick="searchLocation()">Go</button>
-    </div>
-
-    <div class="sec-title">Plan Trip: Fuel &amp; Time</div>
-    <div class="card-box">
-      <div class="row">
-        <input id="tripKm" class="inp" type="number" value="65" placeholder="Distance (km)" />
-        <input id="tripKmh" class="inp" type="number" value="95" placeholder="Avg km/h" />
+    <h4>Plan Trip (Simple Fuel &amp; Time)</h4>
+    <div class="trip-grid">
+      <div class="field-wrap">
+        <span class="field-lbl">Distance (km)</span>
+        <input type="number" class="m-inp" id="tDist" value="55" oninput="computeTrip()" />
       </div>
-      <div class="row">
-        <input id="tripKmL" class="inp" type="number" value="12" placeholder="Mileage km/L" />
-        <input id="fuelPrice" class="inp" type="number" step="0.01" value="2.61" placeholder="AED/L" />
-        <button type="button" class="btn btn-green" onclick="calcTrip()">Calc</button>
+      <div class="field-wrap">
+        <span class="field-lbl">Avg Speed (km/h)</span>
+        <input type="number" class="m-inp" id="tSpd" value="90" oninput="computeTrip()" />
       </div>
-      <div id="tripResult" class="muted">Time: 41 mins • Fuel: 5.4 L • Cost: AED 14.14</div>
+      <div class="field-wrap">
+        <span class="field-lbl">Car Mileage (km/L)</span>
+        <input type="number" class="m-inp" id="tKmL" value="12" oninput="computeTrip()" />
+      </div>
+      <div class="field-wrap">
+        <span class="field-lbl">Petrol Price (AED/L)</span>
+        <input type="number" step="0.01" class="m-inp" id="tPrice" value="2.61" oninput="computeTrip()" />
+      </div>
+    </div>
+    <div id="tripSummary" style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:8px;">
+      Est. Time: 37 mins • Fuel Needed: 4.6 L • Cost: AED 12.01
     </div>
 
-    <div class="sec-title">Offline Map &amp; Road Data</div>
-    <div class="card-box">
-      <button type="button" class="btn" style="width:100%;margin-bottom:6px;" onclick="downloadOfflinePack()">Step 2: Download Map Pack</button>
-      <div id="offlineMeta" class="muted">Cached UAE checkpoints &amp; fuel stops ready</div>
+    <h4>Offline Pack &amp; Share</h4>
+    <div class="m-row">
+      <button type="button" class="m-btn" style="flex:1;" onclick="saveOfflinePack()">Download Map Data</button>
+      <button type="button" class="m-btn green" onclick="shareApp()">Share</button>
+      <button type="button" class="m-btn red" onclick="clearAllHistory()">Clear</button>
     </div>
-
-    <div class="sec-title">Saved Locations</div>
-    <div class="row">
-      <input id="saveLabel" class="inp" placeholder="Save current pin name..." />
-      <button type="button" class="btn btn-green" onclick="saveCurrentPin()">Save</button>
-    </div>
-    <div id="savedList"></div>
-
-    <div class="sec-title">Tools &amp; Share</div>
-    <div class="row" style="flex-wrap:wrap;">
-      <button type="button" class="btn" onclick="recenter()">🎯 Recenter</button>
-      <button type="button" class="btn btn-green" onclick="shareApp()">🔗 Share Link</button>
-      <button type="button" class="btn btn-red" onclick="clearHistory()">🗑️ Clear History</button>
-    </div>
-
-    <div class="sec-title">Recent History</div>
-    <div id="historyList"></div>
+    <div id="offlineNote" style="font-size:11px;color:#94a3b8;">Local UAE radar, signal &amp; fuel zones cached</div>
   </div>
 
-  <div id="map"></div>
+  <div class="bottom-sheet" id="bottomSheet">
+    <div class="sheet-handle" onclick="toggleSheet()"></div>
 
-  <div class="quick-bar">
-    <button type="button" class="q-btn primary" id="bottomDriveBtn" onclick="toggleDrive()">Start Drive</button>
-    <button type="button" class="q-btn" onclick="recenter()">🎯 My Location</button>
-    <button type="button" class="q-btn" onclick="toggleDrawer()">⚙️ Settings</button>
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="whereInput" type="text" placeholder="Where to? (Search UAE place or road)" onkeydown="if(event.key==='Enter') runWhereSearch()" />
+      <button type="button" class="go-pill" onclick="runWhereSearch()">Go</button>
+    </div>
+
+    <div class="shortcut-row">
+      <button type="button" class="sc-chip" id="driveChip" onclick="toggleDrive()">▶ Start Drive</button>
+      <button type="button" class="sc-chip" onclick="goShortcut('home')">🏠 Home</button>
+      <button type="button" class="sc-chip" onclick="goShortcut('work')">💼 Work</button>
+      <button type="button" class="sc-chip" onclick="saveCurrentPlace()">➕ Save Pin</button>
+    </div>
+
+    <div class="sec-hd">Recent &amp; Alerts</div>
+    <div id="recentList"></div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const SHARE_URL = "https://dineshrahe1.github.io/drive/";
-    const STORE_KEY = "uae_smart_drive_v2";
+    const APP_URL = "https://dineshrahe1.github.io/drive/";
+    const KEY = "uae_waze_map_v3";
 
     const DEFAULT_STATE = {
-      lang: "en",
-      soundMode: "both",
-      volume: 0.85,
+      driving: false,
       autoLimit: true,
       manualLimit: 100,
-      offlineSavedAt: null,
-      saved: [
-        { name: "Home — Muwaileh, Sharjah", lat: 25.3025, lng: 55.4426 },
-        { name: "Work — Sobha Central, JLT / Jebel Ali", lat: 25.0695, lng: 55.1413 }
+      lang: "en",
+      soundMode: "both", // both | siren | voice | mute
+      volume: 0.7,
+      places: {
+        home: { name: "Home — Muwaileh, Sharjah", lat: 25.3025, lng: 55.4426 },
+        work: { name: "Work — Sobha Central, JLT / Jebel Ali", lat: 25.0695, lng: 55.1413 }
+      },
+      recent: [
+        { title: "Work", sub: "Sobha Central, JLT / Jebel Ali", lat: 25.0695, lng: 55.1413 },
+        { title: "Home", sub: "Muwaileh Commercial, Sharjah", lat: 25.3025, lng: 55.4426 }
       ],
-      history: []
+      offlineDate: null
     };
 
-    const UAE_POINTS = [
-      { type: "camera", name: "Speed Radar (120 zone)", lat: 25.2450, lng: 55.3750, limit: 120, lanes: 5 },
-      { type: "camera", name: "Highway Camera (120 zone)", lat: 25.1580, lng: 55.2520, limit: 120, lanes: 5 },
-      { type: "camera", name: "JLT / Jebel Ali Approach Camera", lat: 25.0820, lng: 55.1540, limit: 100, lanes: 4 },
-      { type: "signal", name: "Major Signal & Crossroad", lat: 25.2950, lng: 55.4320, limit: 80, lanes: 3 },
-      { type: "signal", name: "Interchange Signal Zone", lat: 25.0725, lng: 55.1445, limit: 80, lanes: 3 },
-      { type: "fuel", name: "ENOC / Tasjeel Service Station", lat: 25.2780, lng: 55.4120, limit: 120, lanes: 5 },
-      { type: "fuel", name: "ADNOC Service Station", lat: 25.1180, lng: 55.1980, limit: 120, lanes: 5 }
+    const ZONES = [
+      { type: "camera", label: "Speed Radar (500m)", lat: 25.2450, lng: 55.3750, limit: 120 },
+      { type: "camera", label: "Highway Camera (500m)", lat: 25.1580, lng: 55.2520, limit: 120 },
+      { type: "signal", label: "Traffic Signal Ahead", lat: 25.2950, lng: 55.4320, limit: 80 },
+      { type: "signal", label: "Junction Signal Ahead", lat: 25.0725, lng: 55.1445, limit: 80 },
+      { type: "fuel", label: "Fuel Station Nearby", lat: 25.2780, lng: 55.4120, limit: 120 },
+      { type: "fuel", label: "Service Station Nearby", lat: 25.1180, lng: 55.1980, limit: 120 }
     ];
 
-    let app = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(STORE_KEY) || "null"));
-    let map, userMarker, watchId = null, driving = false, wakeLock = null;
-    let curPos = [25.2048, 55.2708];
-    let audioCtx = null, lastSpoken = 0;
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem(KEY) || "null"));
+    let map, meMarker, watchId = null, audioCtx = null, lastAudioTime = 0;
+    let curLatLng = [25.2048, 55.2708];
 
-    function persist() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(app));
+    function saveState() {
+      localStorage.setItem(KEY, JSON.stringify(state));
     }
 
-    function setStatus(txt) {
-      document.getElementById("statusLine").textContent = txt;
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = msg;
     }
 
-    function toggleDrawer() {
-      document.getElementById("optionsDrawer").classList.toggle("open");
+    function toggleSheet() {
+      const s = document.getElementById("bottomSheet");
+      s.classList.toggle("expanded");
+      document.body.classList.toggle("sheet-expanded", s.classList.contains("expanded"));
     }
 
-    function savePrefs() {
-      app.lang = document.getElementById("langSelect").value;
-      app.soundMode = document.getElementById("soundMode").value;
-      persist();
+    function toggleMenu() {
+      document.getElementById("menuPanel").classList.toggle("open");
     }
 
-    function updateVol(val) {
-      app.volume = Number(val) / 100;
-      document.getElementById("volText").textContent = val + "%";
-      persist();
+    function updateSoundChip() {
+      const mapLbl = {
+        both: "🔊 Voice + Chime",
+        siren: "🔔 Soft Chime",
+        voice: "🗣️ Voice Only",
+        mute: "🔇 Muted"
+      };
+      document.getElementById("soundChip").textContent = mapLbl[state.soundMode] || "🔊 Voice + Chime";
     }
 
-    function playSirenTone() {
-      if (app.volume <= 0) return;
+    function cycleSoundMode() {
+      const order = ["both", "siren", "voice", "mute"];
+      const next = order[(order.indexOf(state.soundMode) + 1) % order.length];
+      state.soundMode = next;
+      saveState();
+      updateSoundChip();
+    }
+
+    function saveSettings() {
+      state.lang = document.getElementById("langSel").value;
+      saveState();
+    }
+
+    function updateVolume(val) {
+      state.volume = Number(val) / 100;
+      document.getElementById("volPct").textContent = val + "%";
+      saveState();
+    }
+
+    // Gentle short chime so Spotify / car audio keeps playing uninterrupted
+    function playGentleChime() {
+      if (state.volume <= 0) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(760, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(1040, audioCtx.currentTime + 0.25);
-        gain.gain.setValueAtTime(app.volume * 0.28, audioCtx.currentTime);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.14);
+        const safeGain = Math.min(0.12, state.volume * 0.12);
+        gain.gain.setValueAtTime(safeGain, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.35);
+        osc.stop(audioCtx.currentTime + 0.23);
       } catch (_) {}
     }
 
-    function speakText(msg) {
-      if (!("speechSynthesis" in window) || app.volume <= 0) return;
+    function speakAlert(text) {
+      if (!("speechSynthesis" in window) || state.volume <= 0) return;
       const now = Date.now();
-      if (now - lastSpoken < 4000) return;
-      lastSpoken = now;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(msg);
-      u.volume = app.volume;
-      u.lang = app.lang === "ta" ? "ta-IN" : app.lang === "hi" ? "hi-IN" : app.lang === "ml" ? "ml-IN" : "en-US";
+      if (now - lastAudioTime < 4500) return;
+      lastAudioTime = now;
+      const u = new SpeechSynthesisUtterance(text);
+      u.volume = Math.min(0.85, state.volume);
+      u.rate = 1.05;
+      u.lang = state.lang === "ta" ? "ta-IN" : state.lang === "hi" ? "hi-IN" : state.lang === "ml" ? "ml-IN" : "en-US";
       window.speechSynthesis.speak(u);
     }
 
-    function triggerAlertAudio(voiceMsg) {
-      if (app.soundMode === "mute") return;
-      if (app.soundMode === "both" || app.soundMode === "siren") playSirenTone();
-      if (app.soundMode === "both" || app.soundMode === "voice") speakText(voiceMsg);
+    function playSoftAlert(msg) {
+      if (state.soundMode === "mute") return;
+      if (state.soundMode === "both" || state.soundMode === "siren") playGentleChime();
+      if (state.soundMode === "both" || state.soundMode === "voice") speakAlert(msg);
     }
 
-    function distMeters(lat1, lon1, lat2, lon2) {
+    function haversineM(lat1, lon1, lat2, lon2) {
       const R = 6371000;
-      const rad = d => d * Math.PI / 180;
-      const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
-      const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
+      const r = d => d * Math.PI / 180;
+      const dLat = r(lat2 - lat1), dLon = r(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLon / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function determineLimit(accuracy, speedKmh) {
-      if (!app.autoLimit) return app.manualLimit;
+    function calcLimit(accuracy, speedKmh) {
+      if (!state.autoLimit) return state.manualLimit;
       if ((accuracy && accuracy > 24) || (speedKmh > 5 && speedKmh < 55)) return 60;
       if (speedKmh >= 85) return 120;
       return 100;
     }
 
-    function updateDynamicZoom(speedKmh) {
-      if (!map) return;
-      const targetZoom = speedKmh >= 95 ? 14 : speedKmh >= 55 ? 15 : 16;
-      if (Math.abs(map.getZoom() - targetZoom) >= 1) {
-        map.setZoom(targetZoom);
-      }
-    }
-
-    function evaluateNearby(lat, lng, speedKmh) {
+    function checkZones(lat, lng) {
       let nearest = null;
       let best = Infinity;
-
-      UAE_POINTS.forEach(p => {
-        const d = distMeters(lat, lng, p.lat, p.lng);
-        if (d < best) {
-          best = d;
-          nearest = Object.assign({}, p, { dist: Math.round(d) });
-        }
+      ZONES.forEach(z => {
+        const d = haversineM(lat, lng, z.lat, z.lng);
+        if (d < best) { best = d; nearest = Object.assign({}, z, { dist: Math.round(d) }); }
       });
 
-      const pill = document.getElementById("alertPill");
+      const toast = document.getElementById("alertToast");
       if (nearest && nearest.dist <= 500 && (nearest.type === "camera" || nearest.type === "signal")) {
-        pill.textContent = `🚨 ${nearest.dist}m AHEAD: ${nearest.name}`;
-        pill.classList.add("show");
-        triggerAlertAudio(`${nearest.name} in ${nearest.dist} meters`);
-        addHistory(`${nearest.name} (${nearest.dist}m)`);
+        toast.textContent = `🚨 ${nearest.dist}m: ${nearest.label}`;
+        toast.classList.add("show");
+        playSoftAlert(`${nearest.label} in ${nearest.dist} meters`);
+        pushRecent(nearest.label, `${nearest.dist}m ahead`);
       } else {
-        pill.classList.remove("show");
-      }
-
-      if (nearest) {
-        const icon = nearest.type === "fuel" ? "⛽ Fuel" : nearest.type === "camera" ? "📷 Camera" : "🚦 Signal";
-        document.getElementById("navTurn").textContent = `${icon} in ${nearest.dist}m • ${nearest.name}`;
-        document.getElementById("navSub").textContent = `Lanes: ${nearest.lanes} • Auto Limit: ${app.autoLimit ? "ON" : "OFF"}`;
+        toast.classList.remove("show");
       }
     }
 
-    function addHistory(text) {
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      if (app.history[0] && app.history[0].text === text) return;
-      app.history.unshift({ text, time });
-      app.history = app.history.slice(0, 15);
-      persist();
-      renderLists();
+    function pushRecent(title, sub, lat = curLatLng[0], lng = curLatLng[1]) {
+      if (state.recent[0] && state.recent[0].title === title) return;
+      state.recent.unshift({ title, sub, lat, lng });
+      state.recent = state.recent.slice(0, 10);
+      saveState();
+      renderRecent();
     }
 
-    async function requestScreenWake() {
-      try {
-        if ("wakeLock" in navigator && !wakeLock) {
-          wakeLock = await navigator.wakeLock.request("screen");
-        }
-      } catch (_) {}
-    }
-
-    function toggleDrive() {
-      driving = !driving;
-      const topBtn = document.getElementById("driveToggleBtn");
-      const botBtn = document.getElementById("bottomDriveBtn");
-
-      if (driving) {
-        topBtn.textContent = "⏹ Stop Drive";
-        botBtn.textContent = "Stop Drive";
-        botBtn.className = "q-btn active";
-        setStatus("Drive active • Monitoring speed, cameras & signals");
-        requestScreenWake();
-        startWatch();
+    function syncDriveButtons() {
+      const mBtn = document.getElementById("menuDriveBtn");
+      const cBtn = document.getElementById("driveChip");
+      if (state.driving) {
+        mBtn.textContent = "⏹ Stop Drive";
+        cBtn.textContent = "⏹ Driving (Auto-Resume ON)";
+        setStatus("Active • Auto-resumes after calls/app switch");
       } else {
-        topBtn.textContent = "▶ Start Drive";
-        botBtn.textContent = "Start Drive";
-        botBtn.className = "q-btn primary";
-        setStatus("Drive paused");
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-        watchId = null;
+        mBtn.textContent = "▶ Start Drive";
+        cBtn.textContent = "▶ Start Drive";
+        setStatus("Standby • Music stays on in background");
       }
     }
 
-    function toggleAutoLimit() {
-      app.autoLimit = !app.autoLimit;
-      const btn = document.getElementById("autoLimitBtn");
-      btn.textContent = `Auto Limit: ${app.autoLimit ? "ON" : "OFF"}`;
-      btn.className = app.autoLimit ? "btn btn-green" : "btn";
-      persist();
-    }
-
-    function startWatch() {
+    function startTracking() {
       if (!navigator.geolocation) return;
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       watchId = navigator.geolocation.watchPosition(
         pos => {
           const { latitude: lat, longitude: lng, speed, accuracy } = pos.coords;
           const kmh = speed ? Math.round(speed * 3.6) : 0;
-          curPos = [lat, lng];
-          userMarker.setLatLng(curPos);
-          map.panTo(curPos, { animate: true });
-          updateDynamicZoom(kmh);
+          curLatLng = [lat, lng];
+          meMarker.setLatLng(curLatLng);
+          map.panTo(curLatLng, { animate: true });
 
-          const lim = determineLimit(accuracy, kmh);
-          document.getElementById("limitSign").textContent = lim;
-          const sv = document.getElementById("speedVal");
-          sv.textContent = kmh;
-          sv.classList.toggle("over", kmh > lim);
+          const lim = calcLimit(accuracy, kmh);
+          document.getElementById("limCircle").textContent = lim;
+          const pod = document.getElementById("speedPod");
+          document.getElementById("spdNum").textContent = kmh;
+          pod.classList.toggle("over", kmh > lim);
 
-          if (kmh > lim) {
-            triggerAlertAudio(`Over speed limit ${lim}`);
-          }
-          evaluateNearby(lat, lng, kmh);
+          if (kmh > lim) playSoftAlert(`Speed limit ${lim}`);
+          checkZones(lat, lng);
         },
-        () => setStatus("Waiting for GPS signal..."),
+        () => setStatus("GPS searching — tap Where to? to jump"),
         { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
       );
     }
 
-    async function searchLocation() {
-      const q = document.getElementById("searchInput").value.trim();
-      if (!q) return;
-      setStatus("Searching...");
-      try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + " UAE")}`);
-        const d = await r.json();
-        if (d && d[0]) {
-          curPos = [parseFloat(d[0].lat), parseFloat(d[0].lon)];
-          map.setView(curPos, 15);
-          userMarker.setLatLng(curPos);
-          document.getElementById("navTurn").textContent = d[0].display_name.split(",")[0];
-          evaluateNearby(curPos[0], curPos[1], 0);
-          addHistory("Search: " + q);
-          setStatus("Moved to " + q);
-        } else {
-          setStatus("Place not found");
-        }
-      } catch (_) {
-        setStatus("Search failed (check internet)");
+    function toggleDrive() {
+      state.driving = !state.driving;
+      saveState();
+      syncDriveButtons();
+      if (state.driving) {
+        startTracking();
+      } else if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
       }
     }
 
-    function calcTrip() {
-      const km = parseFloat(document.getElementById("tripKm").value) || 0;
-      const kmh = parseFloat(document.getElementById("tripKmh").value) || 80;
-      const kml = parseFloat(document.getElementById("tripKmL").value) || 12;
-      const price = parseFloat(document.getElementById("fuelPrice").value) || 2.61;
-      const mins = Math.round((km / kmh) * 60);
-      const liters = (km / kml).toFixed(1);
-      const cost = ((km / kml) * price).toFixed(2);
-      document.getElementById("tripResult").textContent = `Time: ${mins} mins • Fuel: ${liters} L • Cost: AED ${cost}`;
+    function toggleAutoLimit() {
+      state.autoLimit = !state.autoLimit;
+      document.getElementById("autoLimBtn").textContent = `Auto Limit: ${state.autoLimit ? "ON" : "OFF"}`;
+      saveState();
     }
 
-    function downloadOfflinePack() {
-      app.offlineSavedAt = new Date().toLocaleDateString();
-      persist();
-      document.getElementById("offlineMeta").textContent = `Offline pack saved (${app.offlineSavedAt}) • ${UAE_POINTS.length} zones active`;
-      setStatus("Offline map data saved to phone");
+    function quickMarkHazard() {
+      pushRecent("Marked Road Check", "Reported at current spot", curLatLng[0], curLatLng[1]);
+      playGentleChime();
+      setStatus("Spot marked in Recent");
     }
 
-    function saveCurrentPin() {
-      const name = document.getElementById("saveLabel").value.trim() || ("Pin " + (app.saved.length + 1));
-      app.saved.unshift({ name, lat: curPos[0], lng: curPos[1] });
-      document.getElementById("saveLabel").value = "";
-      persist();
-      renderLists();
-      setStatus("Saved: " + name);
+    async function runWhereSearch() {
+      const q = document.getElementById("whereInput").value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + " UAE")}`);
+        const data = await res.json();
+        if (data && data[0]) {
+          curLatLng = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+          map.setView(curLatLng, 15);
+          meMarker.setLatLng(curLatLng);
+          pushRecent(data[0].display_name.split(",")[0], "Searched location", curLatLng[0], curLatLng[1]);
+          checkZones(curLatLng[0], curLatLng[1]);
+        }
+      } catch (_) {}
     }
 
-    function jumpSaved(idx) {
-      const s = app.saved[idx];
-      if (!s) return;
-      curPos = [s.lat, s.lng];
-      map.setView(curPos, 15);
-      userMarker.setLatLng(curPos);
-      document.getElementById("navTurn").textContent = s.name;
-      evaluateNearby(s.lat, s.lng, 0);
-      toggleDrawer();
+    function goShortcut(key) {
+      const p = state.places[key];
+      if (!p) return;
+      curLatLng = [p.lat, p.lng];
+      map.setView(curLatLng, 15);
+      meMarker.setLatLng(curLatLng);
+      pushRecent(p.name, key.toUpperCase(), p.lat, p.lng);
+      checkZones(p.lat, p.lng);
     }
 
-    function removeSaved(idx) {
-      app.saved.splice(idx, 1);
-      persist();
-      renderLists();
+    function saveCurrentPlace() {
+      const name = document.getElementById("whereInput").value.trim() || `Saved Spot (${curLatLng[0].toFixed(3)}, ${curLatLng[1].toFixed(3)})`;
+      pushRecent(name, "Saved pin", curLatLng[0], curLatLng[1]);
+      setStatus("Saved to Recent");
     }
 
-    function clearHistory() {
-      app.history = [];
-      persist();
-      renderLists();
-      setStatus("History cleared");
-    }
-
-    function recenter() {
-      map.setView(curPos, 15);
+    function recenterMap() {
+      map.setView(curLatLng, 15);
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(p => {
-          curPos = [p.coords.latitude, p.coords.longitude];
-          userMarker.setLatLng(curPos);
-          map.setView(curPos, 15);
-          evaluateNearby(curPos[0], curPos[1], 0);
+          curLatLng = [p.coords.latitude, p.coords.longitude];
+          meMarker.setLatLng(curLatLng);
+          map.setView(curLatLng, 15);
+          checkZones(curLatLng[0], curLatLng[1]);
         });
       }
     }
 
+    function computeTrip() {
+      const km = parseFloat(document.getElementById("tDist").value) || 0;
+      const spd = parseFloat(document.getElementById("tSpd").value) || 80;
+      const kml = parseFloat(document.getElementById("tKmL").value) || 12;
+      const price = parseFloat(document.getElementById("tPrice").value) || 2.61;
+      const mins = Math.max(1, Math.round((km / spd) * 60));
+      const fuel = (km / kml).toFixed(1);
+      const cost = ((km / kml) * price).toFixed(2);
+      document.getElementById("tripSummary").textContent = `Est. Time: ${mins} mins • Fuel Needed: ${fuel} L • Cost: AED ${cost}`;
+    }
+
+    function saveOfflinePack() {
+      state.offlineDate = new Date().toLocaleDateString();
+      saveState();
+      document.getElementById("offlineNote").textContent = `Saved on ${state.offlineDate} • ${ZONES.length} UAE zones ready`;
+    }
+
     async function shareApp() {
       if (navigator.share) {
-        try { await navigator.share({ title: "UAE Smart Drive Map", url: SHARE_URL }); return; } catch (_) {}
+        try { await navigator.share({ title: "UAE Map", url: APP_URL }); return; } catch (_) {}
       }
-      try {
-        await navigator.clipboard.writeText(SHARE_URL);
-        setStatus("Link copied!");
-      } catch (_) {
-        prompt("Copy link:", SHARE_URL);
-      }
+      try { await navigator.clipboard.writeText(APP_URL); setStatus("Link copied!"); } catch (_) {}
     }
 
-    function renderLists() {
-      document.getElementById("savedList").innerHTML = app.saved.length
-        ? app.saved.map((s, i) => `
-            <div class="list-item">
-              <span style="cursor:pointer;font-weight:700;" onclick="jumpSaved(${i})">📌 ${s.name}</span>
-              <button type="button" class="btn btn-red" style="padding:3px 7px;" onclick="removeSaved(${i})">✕</button>
-            </div>
-          `).join("")
-        : `<div class="muted">No saved locations</div>`;
-
-      document.getElementById("historyList").innerHTML = app.history.length
-        ? app.history.map(h => `
-            <div class="list-item">
-              <span>${h.text}</span>
-              <span class="muted">${h.time}</span>
-            </div>
-          `).join("")
-        : `<div class="muted">No recent history</div>`;
+    function clearAllHistory() {
+      state.recent = [];
+      saveState();
+      renderRecent();
     }
 
+    function renderRecent() {
+      const el = document.getElementById("recentList");
+      if (!state.recent.length) {
+        el.innerHTML = `<div class="hist-sub" style="padding:8px;">No recent items</div>`;
+        return;
+      }
+      el.innerHTML = state.recent.map(r => `
+        <div class="hist-row" onclick="map.setView([${r.lat}, ${r.lng}], 15)">
+          <div>
+            <div class="hist-main">🕒 ${r.title}</div>
+            <div class="hist-sub">${r.sub}</div>
+          </div>
+          <span class="hist-sub">›</span>
+        </div>
+      `).join("");
+    }
+
+    // Automatically recover after phone call or switching back from another app
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && map) {
         map.invalidateSize();
-        if (driving) {
-          requestScreenWake();
-          startWatch();
+        if (state.driving) {
+          syncDriveButtons();
+          startTracking();
         }
       }
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("langSelect").value = app.lang;
-      document.getElementById("soundMode").value = app.soundMode;
-      document.getElementById("volSlider").value = Math.round(app.volume * 100);
-      document.getElementById("volText").textContent = Math.round(app.volume * 100) + "%";
-      document.getElementById("autoLimitBtn").textContent = `Auto Limit: ${app.autoLimit ? "ON" : "OFF"}`;
-      if (app.offlineSavedAt) {
-        document.getElementById("offlineMeta").textContent = `Offline pack saved (${app.offlineSavedAt}) • ${UAE_POINTS.length} zones active`;
+    window.addEventListener("focus", () => {
+      if (map) {
+        map.invalidateSize();
+        if (state.driving) startTracking();
       }
+    });
 
-      map = L.map("map", { zoomControl: true }).setView(curPos, 12);
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("langSel").value = state.lang;
+      document.getElementById("volRange").value = Math.round(state.volume * 100);
+      document.getElementById("volPct").textContent = Math.round(state.volume * 100) + "%";
+      document.getElementById("autoLimBtn").textContent = `Auto Limit: ${state.autoLimit ? "ON" : "OFF"}`;
+      if (state.offlineDate) {
+        document.getElementById("offlineNote").textContent = `Saved on ${state.offlineDate} • ${ZONES.length} UAE zones ready`;
+      }
+      updateSoundChip();
+      syncDriveButtons();
+      computeTrip();
+      renderRecent();
+
+      map = L.map("map", { zoomControl: false }).setView(curLatLng, 13);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap"
       }).addTo(map);
 
-      userMarker = L.circleMarker(curPos, {
+      meMarker = L.circleMarker(curLatLng, {
         radius: 9,
         color: "#ffffff",
         weight: 2.5,
-        fillColor: "#38bdf8",
+        fillColor: "#0284c7",
         fillOpacity: 1
       }).addTo(map);
 
-      UAE_POINTS.forEach(p => {
-        const col = p.type === "camera" ? "#ef4444" : p.type === "signal" ? "#eab308" : "#22c55e";
-        const tag = p.type === "camera" ? "📷" : p.type === "signal" ? "🚦" : "⛽";
-        L.circleMarker([p.lat, p.lng], {
+      ZONES.forEach(z => {
+        const col = z.type === "camera" ? "#ef4444" : z.type === "signal" ? "#eab308" : "#22c55e";
+        L.circleMarker([z.lat, z.lng], {
           radius: 7,
-          color: "#090d16",
+          color: "#0f172a",
           weight: 1.5,
           fillColor: col,
-          fillOpacity: 0.95
-        }).addTo(map).bindPopup(`${tag} ${p.name} • Limit ${p.limit}`);
+          fillOpacity: 0.92
+        }).addTo(map).bindPopup(`${z.label} (${z.limit} km/h)`);
       });
 
-      renderLists();
-      calcTrip();
-      evaluateNearby(curPos[0], curPos[1], 0);
+      if (state.driving) startTracking();
     });
   </script>
 </body>
