@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <style>
-    :root{--panel:#ffffff;--text:#0f172a;--sub:#64748b;--line:#e2e8f0;--chip:#f1f5f9;--chipb:#cbd5e1;--accent:#0284c7;--sheet-h:150px;--safe-t:env(safe-area-inset-top,0px)}
+    :root{--panel:#ffffff;--text:#0f172a;--sub:#64748b;--line:#e2e8f0;--chip:#f1f5f9;--chipb:#cbd5e1;--accent:#0284c7;--sheet-h:150px;--safe-t:env(safe-area-inset-top,0px);--top-h:var(--safe-t)}
     body.night{--panel:#121a29;--text:#e6edf7;--sub:#93a3b8;--line:#253047;--chip:#1c2638;--chipb:#2f3d56}
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     html,body{height:100%;width:100%;overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;background:#0b1220;color:var(--text);overscroll-behavior:none}
@@ -36,13 +36,12 @@
     /* Floating buttons */
     .fab{width:48px;height:48px;border-radius:50%;background:var(--panel);color:var(--text);border:1.5px solid var(--chipb);font-size:19px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
     .fab.on{background:#0284c7;color:#fff;border-color:#0369a1}
-    .side-l,.side-r{position:fixed;top:calc(var(--safe-t) + 12px);z-index:20;display:flex;flex-direction:column;gap:10px}
+    .side-l,.side-r{position:fixed;top:calc(var(--top-h) + 12px);z-index:20;display:flex;flex-direction:column;gap:10px}
     .side-l{left:12px}.side-r{right:12px}
-    body[data-mode=nav] .side-l,body[data-mode=nav] .side-r{top:calc(var(--safe-t) + 132px)}
     #needle{width:26px;height:26px;transition:transform .2s linear}
 
-    .hud{position:fixed;top:calc(var(--safe-t) + 14px);left:70px;right:70px;z-index:40;background:#0f172a;color:#fff;padding:10px 13px;border-radius:15px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
-    body[data-mode=nav] .hud{top:calc(var(--safe-t) + 132px)}
+    .hud{position:fixed;top:calc(var(--top-h) + 14px);left:70px;right:70px;z-index:40;background:#0f172a;color:#fff;padding:10px 13px;border-radius:15px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+    body.cam-on .hud{top:calc(var(--top-h) + 86px)}
     body[data-mode=search] .hud{top:auto;bottom:24px;left:16px;right:16px}
     .hud.warn{background:#dc2626;display:block}
     .hud.info{display:block}
@@ -92,7 +91,7 @@
     .ib{background:none;border:none;font-size:19px;color:var(--text);padding:0 2px}
     #xBtn{display:none;font-size:16px;font-weight:900;color:var(--sub)}
     body[data-mode=search] #xBtn{display:block}
-    .p-idle{gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+    .p-idle{gap:8px;margin-top:10px;flex-wrap:wrap}
     .p-idle::-webkit-scrollbar{display:none}
     .chip{flex-shrink:0;background:var(--chip);border:1.5px solid var(--chipb);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800;color:var(--text)}
     .p-search{flex-direction:column;margin-top:8px;overflow-y:auto}
@@ -176,16 +175,16 @@
     .spd-pill.over{background:#b91c1c;border-color:#ef4444}
     #spdN{font-size:30px !important}
     .lim-badge{width:64px;height:64px;font-size:23px;border-width:6px}
-    .lim-badge.guess{opacity:.55;border-style:dashed}
+    .lim-badge.guess{opacity:1;border-style:dashed;color:#64748b;background:#fff}
     .nav-hdr .turn-arrow{width:72px;height:72px;font-size:52px;border-radius:18px}
     .nav-hdr.near .turn-arrow{width:92px;height:92px;font-size:68px;background:#f59e0b}
     .sos-pop{position:fixed;left:12px;right:12px;top:calc(var(--safe-t) + 70px);z-index:60;background:var(--panel);color:var(--text);border:2px solid #dc2626;border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.4)}
     .sos-pop.open{display:block}
     .sos-pop a{display:block;margin:8px 0;padding:14px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;text-decoration:none;text-align:center}
-    .cam-ban{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 150px);z-index:44;background:#facc15;color:#111827;border:3px solid #111827;border-radius:16px;padding:9px 14px;font-weight:900;font-size:16px;display:none;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4);white-space:nowrap}
+    .cam-ban{position:fixed;left:70px;right:70px;top:calc(var(--top-h) + 12px);z-index:44;background:#facc15;color:#111827;border:3px solid #111827;border-radius:16px;padding:7px 10px;font-weight:900;font-size:14.5px;line-height:1.25;display:none;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
     .cam-ban.on{display:block}
     .cam-ban b{font-size:22px}
-    .fr-banner{position:fixed;left:10px;right:10px;top:calc(var(--safe-t) + 150px);z-index:47;background:#065f46;color:#fff;border-radius:16px;padding:12px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.4);font-weight:900}
+    .fr-banner{position:fixed;left:10px;right:10px;top:calc(var(--top-h) + 12px);z-index:47;background:#065f46;color:#fff;border-radius:16px;padding:12px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.4);font-weight:900}
     .fr-banner.open{display:block}
     .fr-banner button{margin-top:8px;margin-right:6px;padding:10px 14px;border-radius:10px;border:none;font-weight:900;font-size:15px}
     .li-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--chipb);font-size:13.5px;font-weight:800}
@@ -208,7 +207,7 @@
       </div>
     </div>
     <div class="lanes" id="laneRow"></div>
-    <div class="and-then" id="andThenLine">Follow the purple route</div>
+    <div class="and-then" id="andThenLine">Follow the blue route</div>
   </div>
 
   <div class="side-l">
@@ -578,7 +577,13 @@
     }
     function setMode(m) {
       document.body.dataset.mode = m;
-      requestAnimationFrame(updSheetVar);
+      requestAnimationFrame(() => { updSheetVar(); updTopVar(); });
+    }
+    // height of the turn panel, so buttons and banners always sit BELOW it (SOS never hidden)
+    function updTopVar() {
+      const hd = document.querySelector(".nav-hdr");
+      if (isNav() && hd && hd.offsetHeight) document.documentElement.style.setProperty("--top-h", hd.offsetHeight + "px");
+      else document.documentElement.style.removeProperty("--top-h");
     }
     function updSheetVar() {
       const h = mode() === "search" ? 0 : sheetH();
@@ -715,12 +720,16 @@
     function addOverlays() {
       Object.keys(geo).forEach(id => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: geo[id] }); });
       const add = o => { if (!map.getLayer(o.id)) map.addLayer(o); };
-      const W = ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9, 18, 16];
+      const W = ["interpolate", ["linear"], ["zoom"], 9, 6, 12, 8, 15, 12, 17, 16, 19, 24];
+      const WC = ["interpolate", ["linear"], ["zoom"], 9, 10, 12, 12, 15, 17, 17, 22, 19, 31];
+      const WS = ["interpolate", ["linear"], ["zoom"], 9, 13, 12, 15, 15, 21, 17, 27, 19, 37];
       const lay = { "line-cap": "round", "line-join": "round" };
       addTraffic();
-      add({ id: "alt-line", type: "line", source: "alts", layout: lay, paint: { "line-color": "#94a3b8", "line-width": W, "line-opacity": 0.9 } });
-      add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 7, 15, 13, 18, 22] } });
-      add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#3b82f6", "line-width": W, "line-opacity": 0.78 } });
+      add({ id: "alt-casing", type: "line", source: "alts", layout: lay, paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 7, 15, 11, 19, 18], "line-opacity": 0.9 } });
+      add({ id: "alt-line", type: "line", source: "alts", layout: lay, paint: { "line-color": "#8a9bb4", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4, 15, 7, 19, 12], "line-opacity": 1 } });
+      add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
+      add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
+      add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
       add({ id: "cams-c", type: "circle", source: "cams", minzoom: 9, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 4, 16, 9], "circle-color": "#dc2626", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
       add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
@@ -886,7 +895,7 @@
     }
     function syncLimitUI() {
       const i = roadInfo();
-      $("limN").textContent = i.road; $("limN").classList.toggle("guess", !i.sure);
+      $("limN").textContent = (!i.sure && i.src === "Est" && curKmh < 8) ? "--" : i.road; $("limN").classList.toggle("guess", !i.sure);
       $("roadSel").value = st.roadLim;
       const regTxt = i.reg === "abudhabi" ? "AUH 0" : "DXB +20";
       $("regBtn").textContent = st.region === "auto" ? `Auto • ${regTxt}` : regTxt;
@@ -988,6 +997,8 @@
         $("goBtn").disabled = true;
       }
       let list = [];
+      const from = cur.slice();
+      userPicked = false;
       if (ttKey()) {
         try { list = await ttPlan(); }
         catch (e) { if (e.key) showHud("TomTom key not accepted – using free routes", "warn"); }
@@ -1003,12 +1014,14 @@
       } catch (_) {}
       if (req !== routeReq || !destC) return;
       if (!list.length) { list = [straightRoute()]; showHud("Road route not available – showing direct line", "warn"); }
+      list.forEach(r => r.from = from);
       routeList = list;
       selOpt = bestIdx();
       useRoute(selOpt, !keep);
       renderRoutes();
       if (keep && isNav()) navTick(curKmh, 20);
       if (resumeNav) { resumeNav = false; lockAndStartRoute(true); }
+      else if (startAfter) { startAfter = false; lockAndStartRoute(false, true); }
       enrichAll(list, req);
     }
     function useRoute(i, fit) {
@@ -1037,9 +1050,10 @@
       if (!routeList.length) { tag.style.display = "none"; $("goBtn").disabled = true; box.innerHTML = ""; return; }
       $("goBtn").disabled = false;
       const scored = routeList.map((r, idx) => ({ r, idx, m: scoreRoute(r) }));
-      const best = scored.reduce((a, b) => b.m.score < a.m.score ? b : a);
       tag.style.display = "block";
       const bi = bestIdx(), bm = scoreRoute(routeList[bi]);
+      // always start the BEST route unless you tapped another one yourself
+      if (!userPicked && !isNav() && selOpt !== bi) { selOpt = bi; useRoute(bi, false); }
       tag.textContent = `💡 ${GOALN[st.goal] || GOALN.smart}: ${routeList[bi].via.replace(/^Via /, "")} • Fuel ${bm.fL}L • Reach ${clock(offsetMins + routeList[bi].mins)}${routeList[bi].tt ? " • live traffic" : ""}`;
       renderGoals();
       scored.sort((a, b) => (a.idx === bi ? -1 : b.idx === bi ? 1 : a.r.dur - b.r.dur));
@@ -1054,7 +1068,8 @@
       box.innerHTML = html; $("routeOpts2").innerHTML = html;
       requestAnimationFrame(updSheetVar);
     }
-    function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; useRoute(i, false); renderRoutes(); requestAnimationFrame(() => fitRoute(routeList[i].pts)); }
+    let userPicked = false, startAfter = false;
+    function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; userPicked = true; useRoute(i, false); renderRoutes(); requestAnimationFrame(() => fitRoute(routeList[i].pts)); }
     function syncFuel() {
       st.l100 = Math.max(1, +$("mL100").value || 8.5);
       st.fuelPrice = Math.max(0.5, +$("mFuelP").value || 3.16);
@@ -1084,7 +1099,7 @@
       fetchRoute(false);
     }
     function cancelRoute() {
-      routeReq++;
+      routeReq++; startAfter = false;
       destC = null; destName = ""; routeList = []; nav.r = null; stops = [];
       setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY);
       setMode("idle");
@@ -1255,9 +1270,13 @@
     }
 
     /* ================= Navigation ================= */
-    function lockAndStartRoute(quiet) {
+    function lockAndStartRoute(quiet, fresh) {
       unlockAudio(); keepScreenAwake();
       if (!destC || !nav.r) { showHud("Search a place first", "warn"); return; }
+      // route was made from an old / wrong GPS spot: make it again from where you are now
+      if (quiet !== true && !fresh && haveFix && nav.r.from && distM(nav.r.from[0], nav.r.from[1], cur[0], cur[1]) > 300) {
+        startAfter = true; showHud("📍 Updating route from where you are…"); fetchRoute(false); return;
+      }
       st.drv = true; st.active = { c: destC, n: destName, t: Date.now() };
       if (!quiet) { st.trips = [{ n: destName, c: destC, t: Date.now(), km: nav.r.km }].concat((st.trips || []).filter(x => x.n !== destName)).slice(0, 30); renderLists(); }
       save(); syncDrv(); startGPS(); beepK("start"); lastFR = Date.now();
@@ -1355,7 +1374,7 @@
       $("startPlanLine").textContent = startSnapshot;
     }
     function stopRoute() {
-      routeReq++;
+      routeReq++; startAfter = false;
       destC = null; destName = ""; routeList = []; nav.r = null; startSnapshot = ""; stops = []; $("frBan").classList.remove("open");
       st.active = null; save();
       setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY);
@@ -1506,6 +1525,11 @@
     function onFix(p) {
       const { latitude: la, longitude: lo, speed, heading, accuracy } = p.coords;
       const t = p.timestamp || Date.now();
+      // ignore weak GPS points (Wi-Fi / tower guesses) that make your spot jump kilometres
+      const acc = accuracy || 0;
+      if (haveFix && acc > 80 && Date.now() - (onFix.good || 0) < 20000) return;
+      if (acc <= 80) onFix.good = Date.now();
+      onFix.at = Date.now();
       const moved = lastFix ? distM(lastFix.la, lastFix.lo, la, lo) : 0;
       let kmh = (typeof speed === "number" && speed >= 0) ? speed * 3.6 : null;
       if (kmh === null) {
@@ -1531,6 +1555,8 @@
         else if (mode() === "idle") map.jumpTo({ center: toLL(cur), zoom: 15.5 });
         applyStyle();
       }
+      // route options were made from an old spot: remake them from here
+      if (mode() === "routes" && nav.r && nav.r.from && acc <= 60 && distM(nav.r.from[0], nav.r.from[1], la, lo) > 300 && Date.now() - (onFix.refT || 0) > 20000) { onFix.refT = Date.now(); fetchRoute(false); }
       if (isNav() && destC && nav.r) navTick(kmh, accuracy);
       if (follow) navCamera(kmh);
 
@@ -1949,7 +1975,7 @@
       if (!map || !e || !e.point) return;
       let fs = [];
       try { fs = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]]); } catch (_) { return; }
-      const ours = ["route-line", "route-casing", "alt-line", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
+      const ours = ["route-line", "route-casing", "route-shadow", "alt-line", "alt-casing", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
       const f = fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties) && !/road|street|highway|transport|shield|route|motorway/i.test((x.layer.id || "") + (x.sourceLayer || "")))
              || fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties));
       if (!f) { tapNoData(e); return; }
@@ -2208,18 +2234,26 @@
     }
 
     // Camera: show limit + buffer from 500 m before to 500 m after
-    let camNow = null;
+    // Camera banner: only while you DRIVE towards a camera, and "passed" for max 12 s after it
+    let camNow = null, camPassT = 0;
+    function camOff() { const el = $("camBan"); if (el) el.classList.remove("on"); document.body.classList.remove("cam-on"); }
+    function camShow(html) { const el = $("camBan"); el.innerHTML = html; el.classList.add("on"); document.body.classList.add("cam-on"); }
     function camBannerTick(kmh) {
       const el = $("camBan"); if (!el) return;
-      if (!st.en.cam || !haveFix) { el.classList.remove("on"); return; }
+      if (!st.drv || !st.en.cam || !haveFix || mode() === "search") { camNow = null; camOff(); return; }
       let best = null, bd = 1e9;
-      cams.forEach(c => { const d = aheadDist(c, 520, kmh); if (d != null && d < bd) { bd = d; best = c; } });
+      if (kmh >= 10) cams.forEach(c => { const d = aheadDist(c, 520, kmh); if (d != null && d < bd) { bd = d; best = c; } });
       const i = roadInfo(), auh = i.reg === "abudhabi";
       const lim = (best || camNow || {}).ms || i.road, buf = auh ? "No buffer" : "Buffer " + (lim + 20);
-      if (best) { camNow = best; el.innerHTML = `📷 Camera ${fmtDist(bd)} • Limit <b>${lim}</b> • ${buf}`; el.classList.add("on"); return; }
-      if (camNow && distM(cur[0], cur[1], camNow.lat, camNow.lng) < 500) { el.innerHTML = `📷 Camera passed • Limit <b>${lim}</b> • ${buf}`; el.classList.add("on"); return; }
-      camNow = null; el.classList.remove("on");
+      if (best) { camNow = best; camPassT = 0; camShow(`📷 Camera ${fmtDist(bd)}<br>Limit <b>${lim}</b> • ${buf}`); return; }
+      if (camNow) {
+        if (!camPassT) camPassT = Date.now();
+        if (kmh >= 5 && Date.now() - camPassT < 12000 && distM(cur[0], cur[1], camNow.lat, camNow.lng) < 400) { camShow(`📷 Camera passed<br>Limit <b>${lim}</b> • ${buf}`); return; }
+      }
+      camNow = null; camPassT = 0; camOff();
     }
+    // also clear it when the GPS goes quiet (parked)
+    setInterval(() => camBannerTick(Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh), 2000);
 
     /* ===== round 8 ===== */
     // standing: nearest road, but a road with a real limit wins if it is almost as close; never guess 40 next to a highway
@@ -2384,6 +2418,7 @@
       updThemeBtn();
       setMode("idle");
       new ResizeObserver(updSheetVar).observe($("sheet"));
+      new ResizeObserver(updTopVar).observe(document.querySelector(".nav-hdr"));
 
       $("tI").addEventListener("focus", openSearch);
       $("tI").addEventListener("input", typeSearch);
