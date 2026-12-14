@@ -43,7 +43,7 @@
     .hud{position:fixed;top:calc(var(--top-h) + 14px);left:70px;right:70px;z-index:40;background:#0f172a;color:#fff;padding:10px 13px;border-radius:15px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
     body.cam-on .hud{top:calc(var(--top-h) + 86px)}
     body[data-mode=search] .hud{top:auto;bottom:24px;left:16px;right:16px}
-    .hud.warn{background:#dc2626;display:block}
+    .hud.warn{background:#0f172a;display:block}
     .hud.info{display:block}
 
     .lb{position:fixed;left:12px;bottom:calc(var(--sheet-h) + 12px);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
@@ -156,13 +156,13 @@
     .goal-row .chip.on{background:#0284c7;color:#fff;border-color:#0369a1}
     .rt-salik{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;margin-left:6px;background:#fef3c7;color:#92400e}
     .rt-salik.no{background:#e0f2fe;color:#075985}
-    .lanes{display:none;gap:5px;margin-top:8px;justify-content:center}
-    .ln{min-width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.12);color:#64748b;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px}
-    .ln.ok{background:#fff;color:#0b1220}
+    .lanes{display:none;gap:6px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+    .ln{min-width:46px;height:52px;border-radius:11px;background:rgba(255,255,255,.07);color:#475569;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid rgba(255,255,255,.12)}
+    .ln.ok{background:#22c55e;color:#fff;border-color:#bbf7d0;box-shadow:0 0 14px rgba(34,197,94,.7)}
     .navpop{position:fixed;left:8px;right:8px;bottom:calc(var(--sheet-h) + 8px);z-index:46;background:var(--panel);color:var(--text);border:2px solid var(--chipb);border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.35);max-height:60%;overflow-y:auto}
     .navpop.open{display:block}
     .np-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:900}
-    .rec-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 64px;gap:6px;align-items:center;margin:6px 0;font-size:13.5px;font-weight:800}
+    .rec-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:6px;align-items:center;margin:6px 0;font-size:13.5px;font-weight:800}
     .rec-row .mb{padding:9px 4px}
     .rec-row .mb[disabled]{opacity:.4}
     body[data-mode=nav] .plan-line{display:none}
@@ -181,7 +181,7 @@
     .sos-pop{position:fixed;left:12px;right:12px;top:calc(var(--safe-t) + 70px);z-index:60;background:var(--panel);color:var(--text);border:2px solid #dc2626;border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.4)}
     .sos-pop.open{display:block}
     .sos-pop a{display:block;margin:8px 0;padding:14px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;text-decoration:none;text-align:center}
-    .cam-ban{position:fixed;left:70px;right:70px;top:calc(var(--top-h) + 12px);z-index:44;background:#facc15;color:#111827;border:3px solid #111827;border-radius:16px;padding:7px 10px;font-weight:900;font-size:14.5px;line-height:1.25;display:none;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+    .cam-ban{position:fixed;left:70px;right:70px;top:calc(var(--top-h) + 12px);z-index:44;background:#fecaca;color:#7f1d1d;border:2px solid rgba(127,29,29,.35);border-radius:12px;padding:9px 10px;font-weight:900;font-size:16px;line-height:1.2;display:none;text-align:center;white-space:nowrap;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:background .5s,color .5s}
     .cam-ban.on{display:block}
     .cam-ban b{font-size:22px}
     .fr-banner{position:fixed;left:10px;right:10px;top:calc(var(--top-h) + 12px);z-index:47;background:#065f46;color:#fff;border-radius:16px;padding:12px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.4);font-weight:900}
@@ -273,7 +273,7 @@
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
           <option value="voice">Phone voice + siren (song pauses)</option>
-          <option value="myvoice">✅ My voice / beep + siren (song keeps playing)</option>
+          <option value="myvoice">✅ My AI voice files + siren (song keeps playing)</option>
           <option value="silent">Silent (screen only)</option>
         </select>
       </div>
@@ -297,8 +297,8 @@
         <input type="range" id="volR" min="20" max="100" value="100" style="flex:1" oninput="setVol(this.value)" />
         <span id="volP" class="lbl" style="width:44px;text-align:right">100%</span>
       </div>
-      <details id="recWrap" style="margin:4px 0 10px"><summary style="font-weight:900;padding:8px 0">🎙️ Record my voice</summary>
-        <div class="note">Press Record, speak (2–3 seconds), press Stop. Each language keeps its own recordings. No recording = beep. Recordings stay on this phone.</div>
+      <details id="recWrap" style="margin:4px 0 10px"><summary style="font-weight:900;padding:8px 0">📤 My AI voice files</summary>
+        <div class="note">Make each sentence in any AI voice app, save it as MP3 with the exact file name shown (e.g. take_left.mp3), then tap Upload and pick all files at once. Files stay on this phone. Missing file = phone voice.</div>
         <div class="note" id="micE" style="color:#dc2626"></div>
         <div id="recs"></div>
       </details>
@@ -428,7 +428,7 @@
   <div class="road-now" id="roadNow"></div>
   <div class="fr-banner" id="frBan"><div id="frTxt"></div><button style="background:#fff;color:#065f46" onclick="takeFaster()">✅ Switch</button><button style="background:#0f172a;color:#fff" onclick="$('frBan').classList.remove('open')">Keep</button></div>
   <div class="navpop" id="navPop">
-    <div class="np-top"><span>🔀 Change route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
+    <div class="np-top"><span>➕ Add stop • 🔀 Route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
     <div style="font-weight:900;margin:2px 0 6px">➕ Add a stop on the way</div>
     <div class="goal-row" id="stopChips"></div>
     <div class="mr"><input class="mi" id="stopQ" placeholder="Search petrol, cafe, ATM…" autocomplete="off" /><button class="mb" onclick="stopSearch($('stopQ').value)">Go</button></div>
@@ -484,7 +484,7 @@
         <div><div class="st-val" id="bigArr">--:--</div><div class="st-lbl">Arrive</div></div>
         <div style="text-align:center"><div class="st-val" id="bigRemMin">0 min</div><div class="st-lbl">Time left</div></div>
         <div style="text-align:right"><div class="st-val" id="bigRemKm">0.0 km</div><div class="st-lbl">KM left</div></div>
-        <button class="btn-sec" style="padding:10px 12px;font-size:17px" onclick="openNavPop()" title="Change route">🔀</button>
+        <button class="btn-sec" style="padding:4px 16px;font-size:32px;line-height:1;font-weight:900;background:#16a34a;color:#fff;border-color:#15803d" onclick="openNavPop()" title="Add stop / change route">+</button>
         <button class="stop-btn" onclick="stopRoute()">Stop</button>
       </div>
       <div class="plan-line" id="startPlanLine">Route active</div>
@@ -826,10 +826,9 @@
       } catch (_) { return null; }
     }
     function speak(txt, force = false) {
-      if (st.snd === "myvoice") { const k = clipKey(txt); if (k && hasClip(k)) { playClip(k, force); return; } }
       if (st.snd === "silent" || !("speechSynthesis" in window)) return;
       unlockAudio();
-      const code = st.lang === "ta" ? "ta-IN" : st.lang === "hi" ? "hi-IN" : st.lang === "ml" ? "ml-IN" : "en-GB";
+      const code = "en-GB";
       const go = () => {
         try {
           if (speechSynthesis.paused) speechSynthesis.resume();
@@ -845,9 +844,9 @@
     function speakTest(msg) { unlockAudio(); showHud("🔊 " + msg); speak(msg, true); }
     function testSiren() {
       unlockAudio();
-      showHud("🚨 Siren test • Reduce speed", "warn");
-      playSiren();
-      setTimeout(() => speak("Over speed limit! Reduce speed immediately", true), 1400);
+      showHud("🚨 Siren test");
+      say("crossed_limit", "Crossed speed limit, reduce speed immediately", true);
+      setTimeout(() => sirenN(2), 2600);
     }
 
     /* ================= Speed limit ================= */
@@ -903,7 +902,7 @@
       if (document.activeElement !== $("sirAt")) $("sirAt").value = i.trigger;
       $("sirAutoBtn").classList.toggle("active", st.sirenMode === "auto");
       $("bufTag").textContent = limTag(i);
-      $("bufSummary").textContent = `Road ${i.road} km/h → warning above ${i.road}, siren at ${i.trigger} km/h`;
+      $("bufSummary").textContent = `Road ${i.road} km/h → "Control speed" at ${i.road + 1}, siren from ${i.trigger} until you slow down`;
       document.querySelectorAll(".ql-btn").forEach(b => b.classList.toggle("active", b.dataset.ql === String(st.roadLim)));
     }
     function toggleQuickLim() { $("quickLimPop").classList.toggle("open"); }
@@ -1225,11 +1224,11 @@
 
     /* ================= Camera (map view) ================= */
     function zoomFor(kmh) {
-      let z = kmh < 20 ? 16.4 : kmh < 50 ? 15.8 : kmh < 80 ? 15.2 : kmh < 110 ? 14.7 : 14.3;
+      let z = kmh < 20 ? 17.4 : kmh < 50 ? 16.8 : kmh < 80 ? 16.2 : kmh < 110 ? 15.7 : 15.3;
       if (nav.r && isNav()) {
         const k = nextStepIdx(), s = nav.r.steps[k];
         const dd = s ? nav.r.cum[s.idx] - nav.along : 1e9;
-        if (s && s.type !== "arrive" && s.type !== "depart" && dd < 1000) z = Math.max(z, dd < 150 ? 17 : dd < 400 ? 16.5 : 15.9);
+        if (s && s.type !== "arrive" && s.type !== "depart" && dd < 1000) z = Math.max(z, dd < 150 ? 17.8 : dd < 400 ? 17.3 : 16.7);
       }
       return z;
     }
@@ -1290,8 +1289,7 @@
       navTick(curKmh, 20);
       loadRoutePois(r);
       if (quiet !== true) {
-        const first = r.steps[1];
-        speak(`Route started. ${first ? stepText(first) + "." : ""} Speed limit ${roadInfo().road}.`, true);
+        say("route_started", "Route started", true);
       } else showHud("▶ Navigation resumed");
     }
     function locate() {
@@ -1321,7 +1319,7 @@
       if (!nav.arrived && (distM(cur[0], cur[1], destC[0], destC[1]) < 40 || (remain < 30 && b.d < 50))) {
         nav.arrived = true;
         showHud("🏁 You have arrived: " + destName);
-        speak("You have arrived at your destination", true);
+        say("arrived", "You have arrived", true);
         setTimeout(stopRoute, 4000);
         return;
       }
@@ -1329,7 +1327,7 @@
       if (nav.off >= 3 && Date.now() - nav.lastReroute > (r.real ? 15000 : 60000)) {
         nav.lastReroute = Date.now(); nav.off = 0;
         showHud("↻ Finding a new route…");
-        speak("Rerouting");
+        say("rerouting", "Rerouting");
         fetchRoute(true);
       }
       updateTurn(kmh);
@@ -1349,18 +1347,19 @@
       $("turnDist").textContent = fmtDist(dist);
       $("turnRoad").textContent = stepText(s);
       document.querySelector(".nav-hdr").classList.toggle("near", dist < 300 && s.type !== "arrive");
-      const lh = dist < 1500 ? laneHtml(s) : "";
+      const lh = dist < 1000 ? laneHtml(s) : "";
       $("laneRow").innerHTML = lh; $("laneRow").style.display = lh ? "flex" : "none";
       const n2 = r.steps[k + 1];
       $("andThenLine").textContent = n2 ? "Then: " + stepText(n2) : `Destination: ${destName}`;
       const rn = (r.steps[k - 1] && r.steps[k - 1].name) || ""; $("roadNow").textContent = rn; $("roadNow").classList.toggle("on", !!rn);
       if (!st.en.nav) return;
-      const far = kmh > 70 ? 1000 : 400, near = kmh > 70 ? 150 : 60, key = r.id + ":" + k;
+      const v = turnVoice(s); if (!v) return;
+      const far = v.round ? 300 : kmh > 70 ? 1000 : 400, near = kmh > 70 ? 150 : 60, key = r.id + ":" + k;
       if (dist <= near) {
-        if (!nav.spoken[key + "n"] && s.type !== "arrive") { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; speak(stepText(s)); }
-      } else if (dist <= far && !nav.spoken[key + "f"] && s.type !== "arrive") {
+        if (!nav.spoken[key + "n"]) { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; say(v.k, v.now); }
+      } else if (dist <= far && !nav.spoken[key + "f"]) {
         nav.spoken[key + "f"] = 1;
-        speak(`In ${fmtSay(dist)}, ${lowerFirst(stepText(s))}`);
+        say(v.kf || v.k, v.far(dist));
       }
     }
     function updateTrip() {
@@ -1456,18 +1455,17 @@
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
         if (d != null) warnOnce("c" + c.id, c, () => {
-          showHud(`📷 Speed camera in ${fmtDist(d)}${c.ms ? " • limit " + c.ms : ""}`, "warn");
-          speak(`Speed camera in ${fmtSay(d)}${c.ms ? ", limit " + c.ms : ""}`);
+          say("camera", `Speed camera ahead${c.ms ? ", limit " + c.ms : ""}`);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
         if (Math.abs(s.lat - cur[0]) > 0.004 || Math.abs(s.lng - cur[1]) > 0.004) return;
         const d = aheadDist(s, 300, kmh);
-        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => speak("Traffic signal ahead"));
+        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => say("signal", "Traffic signal ahead"));
       });
       if (st.en.haz) st.haz.forEach(h => {
         const d = aheadDist(h, 500, kmh);
-        if (d != null) warnOnce("h" + h.t, h, () => { showHud("⚠️ Hazard ahead", "warn"); speak("Road hazard ahead"); });
+        if (d != null) warnOnce("h" + h.t, h, () => say("hazard", "Road hazard ahead"));
       });
       if (warned.size) warned.forEach((p, k) => { if (distM(cur[0], cur[1], p.lat, p.lng) > 800) warned.delete(k); });
     }
@@ -1588,7 +1586,7 @@
     function toggleDrive() {
       st.drv = !st.drv; save(); syncDrv();
       if (st.drv) { unlockAudio(); keepScreenAwake(); startGPS(); showHud("Speed alerts ON"); }
-      else { $("spdPill").classList.remove("warn", "over"); showHud("Speed alerts OFF"); }
+      else { $("spdPill").classList.remove("warn", "over"); stopSirenLoop(); showHud("Speed alerts OFF"); }
     }
     function setSndMode(m) {
       st.snd = m; save();
@@ -1831,7 +1829,12 @@
     const laneHtml = s => !s || !s.lanes ? "" : s.lanes.map(l => `<span class="ln${l.v ? " ok" : ""}">${(l.i.length ? l.i : ["none"]).slice(0, 2).map(x => LA[x] || "↑").join("")}</span>`).join("");
 
     /* ================= My recorded voice (plays over music) ================= */
-    const CK = [["reach", "You reached the road speed limit"], ["xreach", "Buffer limit reached. Control speed."], ["xcross", "Buffer limit crossed. Slow down now!"], ["now", "Slow down now (with siren)"], ["over", "Over speed limit"], ["cam", "Speed camera ahead"], ["sig", "Signal ahead"], ["left", "Turn / keep left"], ["right", "Turn / keep right"], ["uturn", "U-turn"], ["round", "Roundabout"], ["arrive", "You have arrived"], ["reroute", "New route"], ["start", "Route started"], ...[40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["L" + v, "Speed limit " + v])];
+    const CK = [["take_left", "Take left turn"], ["take_right", "Take right turn"], ["take_uturn", "Take U-turn"], ["keep_left_lane", "Keep left lane"], ["keep_right_lane", "Keep right lane"],
+      ...[1, 2, 3, 4, 5].map(n => ["round_exit_" + n, `Roundabout ahead, take ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]), ...[1, 2, 3, 4, 5].map(n => ["exit_" + n, `Take ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]),
+      ["control_speed", "Control speed"], ["crossed_limit", "Crossed speed limit, reduce speed immediately"],
+      ...[40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit changed to " + v]),
+      ["camera", "Speed camera ahead"], ["signal", "Traffic signal ahead"], ["hazard", "Road hazard ahead"],
+      ["route_started", "Route started"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["arrived", "You have arrived"]];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
       : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
@@ -1867,8 +1870,26 @@
       recUi();
     }
     function recUi() {
-      const L = st.lang, own = k => clips[L + "_" + k];
-      $("recs").innerHTML = `<div style="font-weight:900;margin:6px 0">${esc($("langS").selectedOptions[0]?.textContent || L)}</div>` + CK.map(([k, t]) => `<div class="rec-row"><span>${own(k) ? "✓ " : ""}${esc(t)}</span><button class="mb ${recK === k ? "r" : "s"}" data-r="${k}">${recK === k ? "⏹ Stop" : "● Record"}</button><button class="mb s" data-p="${k}" ${own(k) || clips[k] ? "" : "disabled"}>▶</button></div>`).join("");
+      const n = CK.filter(([k]) => hasClip(k)).length;
+      $("recs").innerHTML = `<input type="file" id="vFiles" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple style="display:none">
+        <button class="mb g" style="width:100%;margin:6px 0" onclick="$('vFiles').click()">📤 Upload voice files</button>
+        <div class="note" style="margin-bottom:6px">${n} of ${CK.length} uploaded</div>` +
+        CK.map(([k, t]) => { const h = hasClip(k); return `<div class="rec-row"><span>${h ? "✅" : "⬜"} ${esc(t)}<small style="display:block;opacity:.6;font-weight:700">${k}.mp3</small></span><button class="mb s" data-p="${k}" ${h ? "" : "disabled"}>▶</button><button class="mb s" data-d="${k}" ${h ? "" : "disabled"}>✕</button></div>`; }).join("") +
+        (n ? `<button class="mb r" style="width:100%;margin-top:8px" data-dall="1">Delete all voice files</button>` : "");
+    }
+    async function uploadVoices(files) {
+      const keys = new Set(CK.map(c => c[0])), bad = []; let ok = 0;
+      for (const f of files) {
+        const k = f.name.replace(/\.[^.]+$/, "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+        if (!keys.has(k)) { bad.push(f.name); continue; }
+        try { const a = await f.arrayBuffer(); clips[k] = await decodeA(a.slice(0)); await dbTx("readwrite", q => q.put(a, "v" + k)); ok++; }
+        catch (_) { bad.push(f.name); }
+      }
+      $("micE").textContent = bad.length ? "Not used (check file name): " + bad.join(", ") : "";
+      showHud(`📤 ${ok} voice file${ok === 1 ? "" : "s"} saved`); recUi();
+    }
+    async function delVoice(k) {
+      for (const id of [k, ...["en", "ta", "ml", "hi", "ar"].map(l => l + "_" + k)]) { delete clips[id]; try { await dbTx("readwrite", q => q.delete("v" + id)); } catch (_) {} }
     }
     async function recordClip(k) {
       if (mr) { if (mr.state === "recording") mr.stop(); return; }
@@ -2055,35 +2076,54 @@
         o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.72);
       }
     }
-    // Levels: 1 = reached limit, 2 = reached extra limit (limit+18: 3 sirens), 3 = crossed extra (limit+20: 6 sirens). Abu Dhabi: no extra.
-    function speedAlerts2(kmh) {
-      const i = roadInfo(), pill = $("spdPill"), L = i.road;
-      const manual = st.sirenMode === "manual";
-      const auh = i.reg === "abudhabi";
-      const x2 = manual ? i.trigger : auh ? L - 2 : L + 18, x3 = manual ? i.trigger + 2 : auh ? L - 2 : L + 20;
-      let lvl = kmh >= x3 ? 3 : kmh >= x2 ? 2 : kmh >= (auh ? L - 6 : L) ? 1 : 0;
-      if (!i.sure && !manual) lvl = 0;                    // never alarm on a guessed limit
-      overN = lvl >= 2 ? overN + 1 : 0;
-      if (lvl >= 2 && overN < 2) lvl = 1;                // need 2 good GPS readings
-      pill.classList.toggle("over", kmh > L && (i.sure || manual));
-      pill.classList.toggle("warn", false);
-      if (!st.en.spd || kmh < 15) { alertLvl = lvl; return; }
-      const now = Date.now();
-      if (lvl === 3 && (alertLvl < 3 || now - alertAt > 9000)) {
-        alertAt = now; showHud(`🚨 ${kmh} km/h • Crossed extra limit • Reduce speed immediately`, "warn");
-        sirenN(6); setTimeout(() => sayAlert(auh ? "xcrossA" : "xcross", auh ? "Speed limit crossed. Slow down now!" : "Buffer limit crossed. Slow down now!"), 1500);
-      } else if (lvl === 2 && (alertLvl < 2 || now - alertAt > 9000)) {
-        alertAt = now; showHud(`⚠️ ${kmh} km/h • Reached extra limit • Reduce speed`, "warn");
-        sirenN(3); setTimeout(() => sayAlert("xreach", "Buffer limit reached. Control speed."), 1500);
-      } else if (lvl === 1 && alertLvl === 0 && now - reachAt > 60000) {
-        reachAt = now; showHud(`Speed limit ${L} reached`, "info");
-        sayAlert("reach", "You reached the road speed limit.");
-      }
-      alertLvl = lvl;
+    // Speed alerts (example 110 road, Dubai): 111 = "Control speed" (max once every 7 min)
+    // 128 = "Crossed speed limit, reduce speed immediately" + siren that keeps going until 127 or less.
+    // Abu Dhabi (no buffer): siren from limit + 1. Guessed limit = no alerts.
+    let sirenLoop = null, lastCtrl = 0;
+    function stopSirenLoop() { clearInterval(sirenLoop); sirenLoop = null; }
+    function nowKmh() { return Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh; }
+    function startSirenLoop() {
+      say("crossed_limit", "Crossed speed limit, reduce speed immediately", true);
+      let n = 0;
+      sirenLoop = setInterval(() => {
+        const i = roadInfo();
+        if (!st.drv || !st.en.spd || nowKmh() < i.trigger) { stopSirenLoop(); return; }
+        if (n++ >= 1) sirenN(2);
+      }, 1600);
     }
-    function sayAlert(k, txt) {
+    function speedAlerts2(kmh) {
+      const i = roadInfo(), pill = $("spdPill"), L = i.road, manual = st.sirenMode === "manual", ok = i.sure || manual;
+      pill.classList.toggle("over", ok && kmh > L); pill.classList.remove("warn");
+      if (!ok || !st.en.spd) { overN = 0; stopSirenLoop(); return; }
+      overN = kmh >= i.trigger ? overN + 1 : 0;
+      if (overN >= 2) { if (!sirenLoop) startSirenLoop(); return; }   // 2 GPS readings in a row
+      if (!sirenLoop && kmh > L && kmh < i.trigger && Date.now() - lastCtrl >= OVER_LIMIT_COOLDOWN_MS) {
+        lastCtrl = Date.now(); say("control_speed", "Control speed");
+      }
+    }
+    // one place for every voice: your AI voice file if uploaded, else phone voice
+    function say(key, txt, force) {
       if (st.snd === "silent") return;
-      if (st.snd === "myvoice" && hasClip(k)) playClip(k, true); else ttsSay(txt);
+      if (hasClip(key)) { playClip(key, true); return; }
+      const D = ALT[st.lang];
+      if (D && D[txt] && LCODE[st.lang] && pickVoice(LCODE[st.lang])) { ttsSay(txt); return; }
+      speak(txt, force);
+    }
+    function sayAlert(k, txt) { say(k, txt, true); }
+    const ORD = ["", "1st", "2nd", "3rd", "4th", "5th"];
+    // short, clear turn voice
+    function turnVoice(s) {
+      if (!s || s.type === "arrive" || s.type === "depart") return null;
+      const m = s.mod || "", side = m.includes("left") ? "left" : m.includes("right") ? "right" : "";
+      if (s.type === "roundabout" || s.type === "rotary") {
+        const n = Math.min(5, Math.max(1, s.exit || 1));
+        return { round: 1, k: "exit_" + n, now: `Take ${ORD[n]} exit`, kf: "round_exit_" + n, far: () => `Roundabout ahead, take ${ORD[n]} exit` };
+      }
+      if (m === "uturn") return { k: "take_uturn", now: "Take U-turn", far: d => `In ${fmtSay(d)}, take U-turn` };
+      if (!side) return null;
+      const lane = /fork|merge|on ramp|off ramp/.test(s.type) || m.includes("slight") || s.type === "continue" || s.type === "new name";
+      if (lane) return { k: `keep_${side}_lane`, now: `Keep ${side} lane`, far: d => `In ${fmtSay(d)}, keep ${side} lane` };
+      return { round: s.type === "roundabout turn" ? 1 : 0, k: "take_" + side, now: `Take ${side} turn`, far: d => `In ${fmtSay(d)}, take ${side} turn` };
     }
     function ttsSay(txt) {
       if (!("speechSynthesis" in window)) return;
@@ -2103,9 +2143,7 @@
       if (i.road !== limStable.v) { limStable = { v: i.road, t: Date.now() }; return; }
       if (Date.now() - limStable.t > 2500 && lastLimShown !== i.road) {
         const first = !lastLimShown; lastLimShown = i.road; if (first) return;
-        showHud(`🚦 New speed limit ${i.road}`, "info");
-        if (st.snd === "myvoice" && hasClip("L" + i.road)) playClip("L" + i.road, true);
-        else if (st.snd !== "silent") ttsSay("Speed limit " + i.road);
+        say("limit_" + i.road, "Speed limit changed to " + i.road, true);
       }
     }, 1000);
     // sound must be unlocked by a touch on iPhone
@@ -2194,7 +2232,7 @@
         const save = Math.round((left - best.dur) / 60);
         if (save >= 3 && Math.abs(best.km - nav.r.km * (1 - nav.along / nav.r.total)) > 0.3) {
           frList = list; $("frTxt").textContent = `⚡ Traffic changed: faster route saves ${save} min`; $("frBan").classList.add("open");
-          sayAlert("reroute", "Faster route found");
+          say("faster_route", "Faster route found");
           setTimeout(() => $("frBan").classList.remove("open"), 30000);
         }
       } catch (_) {}
@@ -2234,23 +2272,28 @@
     }
 
     // Camera: show limit + buffer from 500 m before to 500 m after
-    // Camera banner: only while you DRIVE towards a camera, and "passed" for max 12 s after it
-    let camNow = null, camPassT = 0;
+    // Camera bar: red box. 500 m before the camera light -> dark, after the camera dark -> light, then gone.
+    let camNow = null;
     function camOff() { const el = $("camBan"); if (el) el.classList.remove("on"); document.body.classList.remove("cam-on"); }
-    function camShow(html) { const el = $("camBan"); el.innerHTML = html; el.classList.add("on"); document.body.classList.add("cam-on"); }
+    function camShow(t, html) {
+      const el = $("camBan"); t = Math.max(0, Math.min(1, t));
+      const L = [254, 202, 202], D = [153, 27, 27], c = L.map((v, i) => Math.round(v + (D[i] - v) * t));
+      el.style.background = `rgb(${c.join(",")})`; el.style.color = t > 0.45 ? "#ffffff" : "#7f1d1d";
+      el.innerHTML = html; el.classList.add("on"); document.body.classList.add("cam-on");
+    }
     function camBannerTick(kmh) {
       const el = $("camBan"); if (!el) return;
       if (!st.drv || !st.en.cam || !haveFix || mode() === "search") { camNow = null; camOff(); return; }
       let best = null, bd = 1e9;
-      if (kmh >= 10) cams.forEach(c => { const d = aheadDist(c, 520, kmh); if (d != null && d < bd) { bd = d; best = c; } });
-      const i = roadInfo(), auh = i.reg === "abudhabi";
-      const lim = (best || camNow || {}).ms || i.road, buf = auh ? "No buffer" : "Buffer " + (lim + 20);
-      if (best) { camNow = best; camPassT = 0; camShow(`📷 Camera ${fmtDist(bd)}<br>Limit <b>${lim}</b> • ${buf}`); return; }
+      if (kmh >= 5) cams.forEach(c => { const d = aheadDist(c, 500, kmh); if (d != null && d < bd) { bd = d; best = c; } });
+      const lim = c => (c && c.ms) || roadInfo().road;
+      if (best) { camNow = best; camShow(1 - bd / 500, `📷 Limit <b style="font-size:20px">${lim(best)}</b> • ${fmtDist(bd)}`); return; }
       if (camNow) {
-        if (!camPassT) camPassT = Date.now();
-        if (kmh >= 5 && Date.now() - camPassT < 12000 && distM(cur[0], cur[1], camNow.lat, camNow.lng) < 400) { camShow(`📷 Camera passed<br>Limit <b>${lim}</b> • ${buf}`); return; }
+        const d = distM(cur[0], cur[1], camNow.lat, camNow.lng);
+        if (d >= 500) camNow = null;
+        else if (kmh >= 5) { camShow(1 - d / 500, `📷 Passed • Limit <b style="font-size:20px">${lim(camNow)}</b>`); return; }
       }
-      camNow = null; camPassT = 0; camOff();
+      camOff();
     }
     // also clear it when the GPS goes quiet (parked)
     setInterval(() => camBannerTick(Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh), 2000);
@@ -2278,7 +2321,7 @@
       const auh = i.reg === "abudhabi", src = { Map: "Map", "Map?": "Guess", Route: "Route", Manual: "Manual", Est: "Guess" }[i.src] || i.src;
       if (!i.sure && st.sirenMode !== "manual") return `${src} limit • no siren`;
       if (st.sirenMode === "manual") return `Siren ${i.trigger}`;
-      return auh ? `${src} • Siren ${i.road - 2}` : `${src} • Siren ${i.road + 18} / ${i.road + 20}`;
+      return `${src} • Siren ${i.trigger}`;
     }
     // fuel search on the main screen
     const isFuelQ = q => /petrol|fuel|gas|enoc|adnoc|eppco|emarat|بنزين/i.test(q || "");
@@ -2411,7 +2454,11 @@
       syncTtUI(); loadRoads(); loadClips(); renderGoals(); renderLists(); renderStops(); if (st.reachBy) $("reachBy").value = st.reachBy; syncTrfBtn(); setTimeout(ttProbe, 2500);
       $("goalRow").addEventListener("click", goalClick); $("goalRow2").addEventListener("click", goalClick);
       $("routeOpts2").addEventListener("click", e => { const b = e.target.closest(".rt-box"); if (b) { pickRoute(+b.dataset.i); closeNavPop(); } });
-      $("recs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.r) recordClip(b.dataset.r); else { unlockAudio(); playClip(b.dataset.p, true); } });
+      $("recs").addEventListener("click", async e => { const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.p) { unlockAudio(); playClip(b.dataset.p, true); }
+        else if (b.dataset.d) { await delVoice(b.dataset.d); recUi(); }
+        else if (b.dataset.dall && confirm("Delete all voice files?")) { for (const [k] of CK) await delVoice(k); recUi(); } });
+      $("recs").addEventListener("change", e => { if (e.target.id === "vFiles" && e.target.files.length) uploadVoices([...e.target.files]); });
       $("langS").addEventListener("change", () => recUi());
       syncDrv();
       syncLimitUI();
