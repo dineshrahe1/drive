@@ -215,6 +215,7 @@
     <button class="fab" id="themeBtn" onclick="cycleTheme()" title="Day / Night">🌓</button>
     <button class="fab" id="satBtn" onclick="toggleSat()" title="Satellite">🛰️</button>
     <button class="fab" id="trfBtn" onclick="toggleTraffic()" title="Live traffic">🚦</button>
+    <button class="fab" id="impBtn" onclick="toggleImp()" title="Important places">🏥</button>
   </div>
 
   <div class="hud" id="hud"></div>
@@ -511,7 +512,7 @@
     const DEF = {
       drv: false, sat: false, theme: "auto", headUp: true, tilt: true, region: "auto", roadLim: "auto",
       sirenMode: "auto", sirenAt: 98, l100: 8.5, fuelPrice: 3.16, salikGates: 0, salikRate: 4,
-      goal: "smart", noSalik: false, traffic: true, ttMap: true, lang: "en", snd: "myvoice", audioMode: "mix", vol: 1.0, mapboxTok: "",
+      goal: "smart", noSalik: false, impOn: true, traffic: true, ttMap: true, lang: "en", snd: "myvoice", audioMode: "mix", vol: 1.0, mapboxTok: "",
       homeC: [25.3025, 55.4485], workC: [25.0695, 55.1412], haz: [], recent: [], active: null, lastPos: null,
       en: { nav: 1, cam: 1, sig: 1, spd: 1, haz: 1 }
     };
@@ -881,7 +882,7 @@
       $("regBtn").className = "mb " + (i.reg === "abudhabi" ? "r" : "g");
       if (document.activeElement !== $("sirAt")) $("sirAt").value = i.trigger;
       $("sirAutoBtn").classList.toggle("active", st.sirenMode === "auto");
-      $("bufTag").textContent = `${i.src} limit • Siren ${i.trigger}`;
+      $("bufTag").textContent = limTag(i);
       $("bufSummary").textContent = `Road ${i.road} km/h → warning above ${i.road}, siren at ${i.trigger} km/h`;
       document.querySelectorAll(".ql-btn").forEach(b => b.classList.toggle("active", b.dataset.ql === String(st.roadLim)));
     }
@@ -1151,10 +1152,14 @@
           .concat(st.recent.map(r => ({ ic: "🕘", n: r.n, sub: "Recent", c: r.c })));
         lastSug = quick;
       }
+      const fuelQ = isFuelQ(q);
+      if (q) lastSug = lastSug.slice().sort((a, b) => distM(cur[0], cur[1], a.c[0], a.c[1]) - distM(cur[0], cur[1], b.c[0], b.c[1]));
       html = lastSug.map((it, i) => {
         const km = distM(cur[0], cur[1], it.c[0], it.c[1]) / 1000;
-        return `<div class="sugi" data-i="${i}"><span class="ic">${it.ic || "📍"}</span><span class="tx">${esc(it.n)}<span class="sb">${esc(it.sub || "")}</span></span><span class="km">${km < 100 ? km.toFixed(1) : Math.round(km)} km</span></div>`;
+        const extra = fuelQ ? fuelInfo(it.c) : "";
+        return `<div class="sugi" data-i="${i}"><span class="ic">${fuelQ ? "⛽" : it.ic || "📍"}</span><span class="tx">${esc(it.n)}<span class="sb">${esc(it.sub || "")}${extra}</span></span><span class="km">${km < 100 ? km.toFixed(1) : Math.round(km)} km</span></div>`;
       }).join("");
+      if (q && lastSug.length) html = `<div class="sugi more" onclick="showSugOnMap()">🗺️ Show these ${lastSug.length} places on the map</div>` + html;
       if (q) html += `<div class="sugi more" data-more="1">🔎 Search more places for “${esc(q)}”</div>`;
       if (q && !list.length) html = `<div class="empty">No quick results.</div>` + html;
       $("sugBox").innerHTML = html;
@@ -1642,7 +1647,10 @@
       if ((acc || 0) > 35) return;
       if (kmh < 8) {                       // standing: show the nearest road once
         if (rm.id >= 0 && Date.now() - osm.t < 60000) { osm.t = Date.now(); return; }
-        const w = matchRoad(cur[0], cur[1], null, 0); if (!w) return;
+        let w = null;
+        if (isNav() && nav.snap && nav.snapD < 40) w = matchRoad(nav.snap[0], nav.snap[1], nav.snapB, 60);
+        if (!w) w = matchStill(cur[0], cur[1]);
+        if (!w) return;
         rm = { id: w.id, cand: w.id, hits: 9, miss: 0 };
         osm.v = w.m > 0 ? w.m : w.m < 0 ? 40 : null; osm.guess = w.m < 0; osm.t = Date.now(); return;
       }
@@ -2040,6 +2048,12 @@
     }
     function ttsSay(txt) {
       if (!("speechSynthesis" in window)) return;
+      const D = ALT[st.lang], code = LCODE[st.lang];
+      if (D && code && pickVoice(code)) {
+        const m = txt.match(/^Speed limit (\d+)$/);
+        const tr = m ? D["Speed limit"] + " " + m[1] : D[txt];
+        if (tr) try { applyAudioSession(); const u = new SpeechSynthesisUtterance(tr); u.lang = code; u.volume = st.vol; u.voice = pickVoice(code); speechSynthesis.cancel(); speechSynthesis.speak(u); return; } catch (_) {}
+      }
       try { applyAudioSession(); const u = new SpeechSynthesisUtterance(txt); u.lang = "en-GB"; u.rate = 1; u.volume = st.vol; const v = pickVoice("en-GB"); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
     }
     const hasClip = k => !!(clips[st.lang + "_" + k] || clips[k]);
@@ -2115,7 +2129,7 @@
       stopRes = res;
       const fuel = /petrol|fuel|gas/i.test(q);
       $("stopRes").innerHTML = res.length ? res.map((x, i) => `<div class="stop-res" onclick="addStop(${i})">📍 ${esc(x.n)}<small>${(x.off / 1000).toFixed(1)} km off route • +${x.extraKm.toFixed(1)} km • +${x.extraMin} min${fuel ? ` • 95: AED ${FUELP["Special 95"]} • 98: AED ${FUELP["Super 98"]}` : ""}</small></div>`).join("") : `<div class="note">Nothing found near the route.</div>`;
-      setGeo("srch", ptFC(res.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name })));
+      setGeo("srch", ptFC(res.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name, q })));
       if (map && res.length) { follow = false; $("recBtn").classList.add("show"); const b = new maplibregl.LngLatBounds(); res.forEach(x => b.extend([x.c[1], x.c[0]])); b.extend([cur[1], cur[0]]); try { map.fitBounds(b, { padding: { top: 140, bottom: sheetH() + 40, left: 40, right: 40 }, bearing: map.getBearing(), duration: 600 }); } catch (_) {} }
     }
     let stopRes = [];
@@ -2154,7 +2168,7 @@
 
     function goBtn(c, nm) {
       const n = esc(nm).replace(/'/g, "");
-      if (isNav()) { stopRes = [{ n: nm, c: [c[1], c[0]] }]; return `<button class="pop-btn" onclick="addStop(0);if(popup)popup.remove()">➕ Add as stop</button>`; }
+      if (isNav()) { const k = stopRes.length; stopRes.push({ n: nm, c: [c[1], c[0]] }); return `<button class="pop-btn" onclick="addStop(${k});if(popup)popup.remove()">➕ Add as stop</button>`; }
       return `<button class="pop-btn" onclick="setDest([${c[1]},${c[0]}],'${n}')">📍 Go here</button>`;
     }
 
@@ -2192,6 +2206,83 @@
       if (camNow && distM(cur[0], cur[1], camNow.lat, camNow.lng) < 500) { el.innerHTML = `📷 Camera passed • Limit <b>${lim}</b> • ${buf}`; el.classList.add("on"); return; }
       camNow = null; el.classList.remove("on");
     }
+
+    /* ===== round 8 ===== */
+    // standing: nearest road, but a road with a real limit wins if it is almost as close; never guess 40 next to a highway
+    function matchStill(a, o) {
+      const L = rGrid && rGrid.get(cellK(a, o)); if (!L) return null;
+      const kx = 111320 * Math.cos(a * Math.PI / 180), ky = 110540, c = [];
+      for (const w of L) {
+        const g = w.p; let b = 1e9;
+        for (let i = 0; i + 3 < g.length; i += 2) {
+          const x1 = (g[i + 1] - o) * kx, y1 = (g[i] - a) * ky, dx = (g[i + 3] - g[i + 1]) * kx, dy = (g[i + 2] - g[i]) * ky, l = dx * dx + dy * dy; if (!l) continue;
+          const t = Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / l)); b = Math.min(b, Math.hypot(x1 + t * dx, y1 + t * dy));
+        }
+        if (b < Math.min(60, w.far)) c.push({ d: b, w });
+      }
+      if (!c.length) return null;
+      c.sort((x, y) => x.d - y.d);
+      const real = c.find(x => x.w.m > 0 && x.d <= c[0].d + 20);
+      return real ? real.w : c[0].w.m > 0 ? c[0].w : null;
+    }
+    // bottom label under the limit sign
+    function limTag(i) {
+      const auh = i.reg === "abudhabi", src = { Map: "Map", "Map?": "Guess", Route: "Route", Manual: "Manual", Est: "Guess" }[i.src] || i.src;
+      if (!i.sure && st.sirenMode !== "manual") return `${src} limit • no siren`;
+      if (st.sirenMode === "manual") return `Siren ${i.trigger}`;
+      return auh ? `${src} • Siren ${i.road - 2}` : `${src} • Siren ${i.road + 18} / ${i.road + 20}`;
+    }
+    // fuel search on the main screen
+    const isFuelQ = q => /petrol|fuel|gas|enoc|adnoc|eppco|emarat|بنزين/i.test(q || "");
+    function fuelInfo(c) {
+      let t = ` • 95: AED ${FUELP["Special 95"]} • 98: AED ${FUELP["Super 98"]}`;
+      if (nav.r && destC) { const off = offRoute(c); t = ` • ${(off / 1000).toFixed(1)} km off route • +${Math.round(off * 2.4 / 1000 / 35 * 60 + 2)} min` + t; }
+      return t;
+    }
+    function showSugOnMap() {
+      const q = $("tI").value.trim(), L = (lastSug || []).filter(x => x.c);
+      if (!L.length) return;
+      stopRes = L.map(x => ({ n: x.n, c: x.c }));
+      setGeo("srch", ptFC(L.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name, q })));
+      closeSearch();
+      if (map) { follow = false; $("recBtn").classList.add("show"); const b = new maplibregl.LngLatBounds(); L.forEach(x => b.extend([x.c[1], x.c[0]])); b.extend([cur[1], cur[0]]); try { map.fitBounds(b, { padding: { top: 90, bottom: sheetH() + 40, left: 40, right: 40 }, duration: 600 }); } catch (_) {} }
+      showHud("Tap an orange dot to go there");
+    }
+
+    // Important places: hospital, school, college, mall, palace (small emoji icons)
+    const IMP = { hospital: "🏥", school: "🏫", college: "🎓", university: "🎓", mall: "🛍️", palace: "🏰" };
+    let impMarkers = [], impKey = "", impT = 0;
+    async function loadImportant() {
+      if (!map || !st.impOn) return;
+      const z = map.getZoom(); if (z < 13.5) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; return; }
+      const c = map.getCenter(), key = Math.round(c.lat * 50) + "_" + Math.round(c.lng * 50);
+      if (key === impKey) return; impKey = key;
+      const bb = `${(c.lat - .03).toFixed(3)},${(c.lng - .03).toFixed(3)},${(c.lat + .03).toFixed(3)},${(c.lng + .03).toFixed(3)}`;
+      const q = `[out:json][timeout:12];(nwr["amenity"~"^(hospital|school|college|university)$"]["name"](${bb});nwr["shop"="mall"]["name"](${bb});nwr["historic"="palace"](${bb}););out center 80;`;
+      try {
+        const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
+        if (key !== impKey) return;
+        impMarkers.forEach(m => m.remove()); impMarkers = [];
+        (j.elements || []).forEach(e => {
+          const t = e.tags || {}, kind = t.amenity || (t.shop === "mall" ? "mall" : t.historic === "palace" ? "palace" : ""), la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
+          if (!IMP[kind] || la == null) return;
+          const nm = cleanName(t["name:en"] || t.name) || kind;
+          const el = document.createElement("div"); el.textContent = IMP[kind]; el.style.cssText = "font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));cursor:pointer";
+          el.addEventListener("click", ev => { ev.stopPropagation(); openPop([lo, la], `<b>${IMP[kind]} ${esc(nm)}</b><div style="font-size:12px;opacity:.8">${(distM(cur[0], cur[1], la, lo) / 1000).toFixed(1)} km away</div>` + goBtn([lo, la], nm)); });
+          impMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([lo, la]).addTo(map));
+        });
+      } catch (_) { impKey = ""; }
+    }
+    function toggleImp() { st.impOn = !st.impOn; save(); if (!st.impOn) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; } else loadImportant(); showHud(st.impOn ? "🏥 Important places ON" : "Important places OFF"); }
+
+    // Alert voice in your language (phone voice), English if your phone has no such voice
+    const ALT = {
+      ta: { "You reached the road speed limit.": "சாலை வேக வரம்பை அடைந்தீர்கள்.", "Buffer limit reached. Control speed.": "கூடுதல் வரம்பை அடைந்தீர்கள். வேகத்தை கட்டுப்படுத்துங்கள்.", "Buffer limit crossed. Slow down now!": "கூடுதல் வரம்பை தாண்டினீர்கள். உடனே வேகத்தை குறையுங்கள்!", "Speed limit crossed. Slow down now!": "வேக வரம்பை தாண்டினீர்கள். உடனே வேகத்தை குறையுங்கள்!", "Faster route found": "வேகமான வழி கிடைத்தது", "Speed limit": "வேக வரம்பு" },
+      ml: { "You reached the road speed limit.": "റോഡിലെ വേഗപരിധിയിൽ എത്തി.", "Buffer limit reached. Control speed.": "അധിക പരിധിയിൽ എത്തി. വേഗം നിയന്ത്രിക്കുക.", "Buffer limit crossed. Slow down now!": "അധിക പരിധി കടന്നു. ഉടൻ വേഗം കുറയ്ക്കുക!", "Speed limit crossed. Slow down now!": "വേഗപരിധി കടന്നു. ഉടൻ വേഗം കുറയ്ക്കുക!", "Faster route found": "വേഗമേറിയ വഴി കണ്ടെത്തി", "Speed limit": "വേഗപരിധി" },
+      hi: { "You reached the road speed limit.": "आप सड़क की गति सीमा पर पहुँच गए हैं।", "Buffer limit reached. Control speed.": "बफ़र सीमा पर पहुँच गए। गति नियंत्रित करें।", "Buffer limit crossed. Slow down now!": "बफ़र सीमा पार हो गई। तुरंत धीमे चलें!", "Speed limit crossed. Slow down now!": "गति सीमा पार हो गई। तुरंत धीमे चलें!", "Faster route found": "तेज़ रास्ता मिला", "Speed limit": "गति सीमा" },
+      ar: { "You reached the road speed limit.": "وصلت إلى الحد الأقصى للسرعة.", "Buffer limit reached. Control speed.": "وصلت إلى حد السماح. تحكم في سرعتك.", "Buffer limit crossed. Slow down now!": "تجاوزت حد السماح. خفف السرعة الآن!", "Speed limit crossed. Slow down now!": "تجاوزت حد السرعة. خفف السرعة الآن!", "Faster route found": "تم العثور على طريق أسرع", "Speed limit": "حد السرعة" }
+    };
+    const LCODE = { ta: "ta-IN", ml: "ml-IN", hi: "hi-IN", ar: "ar-AE" };
 
     /* ================= Coming back to the app ================= */
     function onReturn() {
@@ -2276,7 +2367,7 @@
       ["dragstart", "rotatestart", "pitchstart", "zoomstart"].forEach(ev => map.on(ev, e => { if (e.originalEvent) userMoved(); }));
       map.on("rotate", () => { $("needle").style.transform = `rotate(${-map.getBearing()}deg)`; });
       let poiT = null;
-      map.on("moveend", () => { clearTimeout(poiT); poiT = setTimeout(loadViewPois, 1200); });
+      map.on("moveend", () => { clearTimeout(poiT); poiT = setTimeout(loadViewPois, 1200); clearTimeout(impT); impT = setTimeout(loadImportant, 1500); });
 
       let lpT = null, lpPt = null;
       map.on("touchstart", e => {
@@ -2297,7 +2388,7 @@
         const f = e.features && e.features[0];
         if (f) openPop(f.geometry.coordinates, `⚠️ Your hazard<button class="pop-btn r" onclick="removeHaz(${f.properties.t})">🗑️ Remove</button>`);
       });
-      map.on("click", "srch-c", e => { const f = e.features && e.features[0]; if (!f) return; const i = stopRes.findIndex(x => x.n === f.properties.n); openPop(f.geometry.coordinates, `<b>${esc(f.properties.n)}</b>` + (i >= 0 ? `<button class="pop-btn" onclick="addStop(${i});if(popup)popup.remove()">➕ Add as stop</button>` : "")); });
+      map.on("click", "srch-c", e => { const f = e.features && e.features[0]; if (!f) return; const c = f.geometry.coordinates; const info = isFuelQ(f.properties.q || "") ? fuelInfo([c[1], c[0]]) : ""; openPop(c, `<b>${esc(f.properties.n)}</b><div style="font-size:12px;opacity:.8">${(distM(cur[0], cur[1], c[1], c[0]) / 1000).toFixed(1)} km away${info}</div>` + goBtn(c, f.properties.n)); });
       map.on("click", "fuel-c", e => {
         const f = e.features && e.features[0];
         if (f) openPop(f.geometry.coordinates, `⛽ ${esc(f.properties.n)}` + (isNav() ? "" : `<button class="pop-btn g" style="background:#16a34a" onclick="setDest([${f.geometry.coordinates[1]},${f.geometry.coordinates[0]}],'${esc(f.properties.n).replace(/'/g, "")}')">📍 Go here</button>`));
