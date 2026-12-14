@@ -175,6 +175,8 @@
     .spd-pill.over{background:#b91c1c;border-color:#ef4444}
     #spdN{font-size:30px !important}
     .lim-badge{width:64px;height:64px;font-size:23px;border-width:6px}
+    .maplibregl-ctrl-attrib{max-width:46px!important;overflow:hidden!important;white-space:nowrap!important;border-radius:14px!important;margin:0 8px 8px 0!important}
+    .maplibregl-ctrl-attrib.maplibregl-compact-show{max-width:calc(100vw - 24px)!important;white-space:normal!important}
     .lim-badge.guess{opacity:1;border-style:dashed;color:#64748b;background:#fff}
     .nav-hdr .turn-arrow{width:72px;height:72px;font-size:52px;border-radius:18px}
     .nav-hdr.near .turn-arrow{width:92px;height:92px;font-size:68px;background:#f59e0b}
@@ -2451,6 +2453,7 @@
       $("headUpT").checked = st.headUp;
       $("tiltT").checked = st.tilt;
       renderAlerts();
+      try { const u = new URL(location.href), k = (u.searchParams.get("ttk") || "").trim(); if (k && /^[\w-]{20,200}$/.test(k) && !/your.?api/i.test(k)) { lsSet("ttk", k); u.searchParams.delete("ttk"); history.replaceState(null, "", u.pathname + (u.search || "") + u.hash); } } catch (_) {}
       syncTtUI(); loadRoads(); loadClips(); renderGoals(); renderLists(); renderStops(); if (st.reachBy) $("reachBy").value = st.reachBy; syncTrfBtn(); setTimeout(ttProbe, 2500);
       $("goalRow").addEventListener("click", goalClick); $("goalRow2").addEventListener("click", goalClick);
       $("routeOpts2").addEventListener("click", e => { const b = e.target.closest(".rt-box"); if (b) { pickRoute(+b.dataset.i); closeNavPop(); } });
