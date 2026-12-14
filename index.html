@@ -70,7 +70,15 @@
     .sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--panel);border-top-left-radius:24px;border-top-right-radius:24px;box-shadow:0 -10px 28px rgba(0,0,0,.22);padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;max-height:calc(100% - var(--safe-t) - 10px)}
     body[data-mode=search] .sheet{top:calc(var(--safe-t) + 8px)}
     body.menu-open .sheet{display:none}
-    .grab{width:42px;height:4px;background:var(--chipb);border-radius:99px;margin:0 auto 8px;flex-shrink:0}
+    .grab{width:56px;height:6px;background:var(--chipb);border-radius:99px;margin:4px auto 12px;flex-shrink:0;box-shadow:0 0 0 14px transparent}
+    body.sheet-min .p-routes > :not(.dest-row):not(.cta-row):not(#routeOpts){display:none !important}
+    body.sheet-min #routeOpts .rt-box:not(.sel){display:none}
+    body.sheet-min #routeOpts{max-height:none}
+    .sheet-hint{font-size:12px;text-align:center;opacity:.6;font-weight:800;margin:-6px 0 6px}
+    .road-now{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sheet-h) + 12px);z-index:21;background:#0f172a;color:#fff;font-weight:900;font-size:16px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.35);display:none;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body[data-mode=nav] .road-now.on{display:block}
+    .imp-ic{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #0f172a;display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer}
+    .imp-ic.big{width:48px;height:48px;font-size:28px}
     .p{display:none}
     body[data-mode=idle] .p-find,body[data-mode=search] .p-find{display:flex}
     body[data-mode=idle] .p-idle{display:flex}
@@ -98,7 +106,7 @@
     .p-routes{flex-direction:column;min-height:0}
     .dest-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
     .dest-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .xbtn{background:var(--chip);border:1.5px solid var(--chipb);color:var(--text);border-radius:50%;width:34px;height:34px;font-weight:900;flex-shrink:0}
+    .xbtn{background:var(--chip);border:1.5px solid var(--chipb);color:var(--text);border-radius:50%;width:48px;height:48px;font-size:22px;font-weight:900;flex-shrink:0}
     .pick-tag{background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
     .route-scroll{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
     .empty{text-align:center;font-size:14px;font-weight:800;color:var(--sub);padding:18px 8px}
@@ -418,6 +426,7 @@
     <a href="tel:997" style="background:#ea580c">🚒 Fire 997</a>
   </div>
   <div class="cam-ban" id="camBan"></div>
+  <div class="road-now" id="roadNow"></div>
   <div class="fr-banner" id="frBan"><div id="frTxt"></div><button style="background:#fff;color:#065f46" onclick="takeFaster()">✅ Switch</button><button style="background:#0f172a;color:#fff" onclick="$('frBan').classList.remove('open')">Keep</button></div>
   <div class="navpop" id="navPop">
     <div class="np-top"><span>🔀 Change route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
@@ -433,7 +442,8 @@
 
   <!-- Bottom sheet -->
   <div class="sheet" id="sheet">
-    <div class="grab"></div>
+    <div class="grab" id="grab"></div>
+    <div class="sheet-hint" id="sheetHint" style="display:none">Swipe up for route options</div>
 
     <div class="p p-find">
       <div class="find-row">
@@ -713,7 +723,8 @@
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#3b82f6", "line-width": W, "line-opacity": 0.78 } });
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
       add({ id: "cams-c", type: "circle", source: "cams", minzoom: 9, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 4, 16, 9], "circle-color": "#dc2626", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
-      add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
+      add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
+      try { if (map.addImage && !(map.hasImage && map.hasImage("chev"))) map.addImage("chev", chevImg(), { pixelRatio: 2 }); add({ id: "route-arrows", type: "symbol", source: "route", layout: { "symbol-placement": "line", "symbol-spacing": 90, "icon-image": "chev", "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.6, 17, 1.1], "icon-allow-overlap": true, "icon-ignore-placement": true, "icon-rotation-alignment": "map" } }); } catch (_) {}
       add({ id: "srch-c", type: "circle", source: "srch", paint: { "circle-radius": 10, "circle-color": "#f97316", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
       add({ id: "haz-c", type: "circle", source: "haz", paint: { "circle-radius": 9, "circle-color": "#f97316", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
       add({ id: "dest-c", type: "circle", source: "dest", paint: { "circle-radius": 10, "circle-color": "#ef4444", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
@@ -1005,7 +1016,7 @@
       if (!r) return;
       nav.r = r; nav.idx = 0; nav.along = 0; nav.spoken = {}; nav.off = 0; nav.arrived = false;
       drawRoutes();
-      if (fit) requestAnimationFrame(() => fitRoute(r.pts));
+      if (fit) { if (!isNav()) setSheetMin(true, true); else requestAnimationFrame(() => fitRoute(r.pts)); }
     }
     function drawRoutes() {
       const r = routeList[selOpt];
@@ -1043,7 +1054,7 @@
       box.innerHTML = html; $("routeOpts2").innerHTML = html;
       requestAnimationFrame(updSheetVar);
     }
-    function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; useRoute(i, true); renderRoutes(); }
+    function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; useRoute(i, false); renderRoutes(); requestAnimationFrame(() => fitRoute(routeList[i].pts)); }
     function syncFuel() {
       st.l100 = Math.max(1, +$("mL100").value || 8.5);
       st.fuelPrice = Math.max(0.5, +$("mFuelP").value || 3.16);
@@ -1252,7 +1263,7 @@
       save(); syncDrv(); startGPS(); beepK("start"); lastFR = Date.now();
       const r = nav.r, m = scoreRoute(r);
       startSnapshot = `Started ${clock(0)} • ${r.via} • ${r.mins} min / ${r.km} km • Fuel ${m.fL}L (AED ${m.fAed}) • Salik AED ${m.salAed}`;
-      closeQuickLim();
+      closeQuickLim(); document.body.classList.remove("sheet-min"); $("sheetHint").style.display = "none";
       setMode("nav");
       drawRoutes();
       follow = true; $("recBtn").classList.remove("show");
@@ -1323,11 +1334,12 @@
       $("laneRow").innerHTML = lh; $("laneRow").style.display = lh ? "flex" : "none";
       const n2 = r.steps[k + 1];
       $("andThenLine").textContent = n2 ? "Then: " + stepText(n2) : `Destination: ${destName}`;
+      const rn = (r.steps[k - 1] && r.steps[k - 1].name) || ""; $("roadNow").textContent = rn; $("roadNow").classList.toggle("on", !!rn);
       if (!st.en.nav) return;
       const far = kmh > 70 ? 1000 : 400, near = kmh > 70 ? 150 : 60, key = r.id + ":" + k;
       if (dist <= near) {
-        if (!nav.spoken[key + "n"]) { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; speak(stepText(s)); }
-      } else if (dist <= far && !nav.spoken[key + "f"]) {
+        if (!nav.spoken[key + "n"] && s.type !== "arrive") { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; speak(stepText(s)); }
+      } else if (dist <= far && !nav.spoken[key + "f"] && s.type !== "arrive") {
         nav.spoken[key + "f"] = 1;
         speak(`In ${fmtSay(dist)}, ${lowerFirst(stepText(s))}`);
       }
@@ -1502,6 +1514,7 @@
       }
       if (kmh > 220 || (accuracy || 0) > 60) kmh = 0;
       kmh = Math.round(kmh);
+      if (kmh < 6) kmh = 0;
       curKmh = kmh;
       if (typeof heading === "number" && !isNaN(heading) && kmh > 5) lastHeading = heading;
       else if (lastFix && moved > 10) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
@@ -1795,7 +1808,7 @@
     const CK = [["reach", "You reached the road speed limit"], ["xreach", "Buffer limit reached. Control speed."], ["xcross", "Buffer limit crossed. Slow down now!"], ["now", "Slow down now (with siren)"], ["over", "Over speed limit"], ["cam", "Speed camera ahead"], ["sig", "Signal ahead"], ["left", "Turn / keep left"], ["right", "Turn / keep right"], ["uturn", "U-turn"], ["round", "Roundabout"], ["arrive", "You have arrived"], ["reroute", "New route"], ["start", "Route started"], ...[40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["L" + v, "Speed limit " + v])];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
-      : /arriv/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
+      : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
       : /\bleft\b/i.test(t) ? "left" : /\bright\b/i.test(t) ? "right" : /hazard/i.test(t) ? "haz" : "";
     function ensureCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1898,7 +1911,7 @@
       if (!map || !st.traffic || ttTpl.trf == null || !ttKey() || st.sat) return;
       if (ttTpl.inc != null && !map.getSource("inc")) map.addSource("inc", { type: "raster", tiles: [ttUrl("inc")], tileSize: 256 });
       regTrfProto();
-      if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tiles: [(trfProto ? "ttred://" : "") + ttUrl("trf")], tileSize: 256, attribution: "Traffic © TomTom" });
+      if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tiles: [(trfProto && !st.trfPlain ? "ttred://" : "") + ttUrl("trf")], tileSize: 256, attribution: "Traffic © TomTom" });
       if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.55 } }, before); if (map.getSource("inc") && !map.getLayer("inc")) map.addLayer({ id: "inc", type: "raster", source: "inc", paint: { "raster-opacity": 1 } }); }
     }
     function syncTrfBtn() { const b = $("trfBtn"); if (b) { b.classList.toggle("on", !!st.traffic); b.style.display = ttKey() ? "" : "none"; } }
@@ -2175,10 +2188,11 @@
     // Traffic tiles: drop green (free flow), keep yellow/orange/red
     let trfProto = false;
     function regTrfProto() {
-      if (trfProto || !window.maplibregl || !maplibregl.addProtocol || typeof OffscreenCanvas === "undefined" || !window.createImageBitmap) return;
+      if (trfProto || st.trfPlain || !window.maplibregl || !maplibregl.addProtocol || typeof OffscreenCanvas === "undefined" || !window.createImageBitmap) return;
       try {
         maplibregl.addProtocol("ttred", async (params, ctrl) => {
-          const res = await fetch(params.url.replace(/^ttred:\/\//, ""), { signal: ctrl && ctrl.signal });
+          let res;
+          try { res = await fetch(params.url.replace(/^ttred:\/\//, ""), { signal: ctrl && ctrl.signal }); } catch (e) { trfBad(); throw e; }
           if (!res.ok) throw new Error("tile " + res.status);
           const bmp = await createImageBitmap(await res.blob());
           const cv = new OffscreenCanvas(bmp.width, bmp.height), g = cv.getContext("2d");
@@ -2249,26 +2263,34 @@
       showHud("Tap an orange dot to go there");
     }
 
-    // Important places: hospital, school, college, mall, palace (small emoji icons)
-    const IMP = { hospital: "🏥", school: "🏫", college: "🎓", university: "🎓", mall: "🛍️", palace: "🏰" };
+    // Important places: big icons, more when you zoom in
+    const IMPC = [
+      [13, "amenity", "hospital", "🏥"], [13, "shop", "mall", "🛍️"], [13, "tourism", "theme_park", "🎢"], [13, "amenity", "fuel", "⛽"],
+      [13, "amenity", "university", "🎓"], [13, "amenity", "college", "🎓"], [13, "historic", "palace", "🏰"], [13, "amenity", "townhall", "🏛️"],
+      [14, "office", "government", "🏛️"], [14, "amenity", "police", "🚓"], [14, "amenity", "school", "🏫"], [14, "leisure", "park", "🌳"], [14, "tourism", "museum", "🏛️"],
+      [15.5, "amenity", "restaurant", "🍴"], [15.5, "amenity", "fast_food", "🍔"], [15.5, "amenity", "cafe", "☕"], [15.5, "amenity", "place_of_worship", "🕌"], [15.5, "amenity", "pharmacy", "💊"], [15.5, "amenity", "clinic", "🏥"], [15.5, "amenity", "bank", "🏦"]
+    ];
     let impMarkers = [], impKey = "", impT = 0;
     async function loadImportant() {
-      if (!map || !st.impOn) return;
-      const z = map.getZoom(); if (z < 13.5) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; return; }
-      const c = map.getCenter(), key = Math.round(c.lat * 50) + "_" + Math.round(c.lng * 50);
+      if (!map || !st.impOn || !map.getBounds) return;
+      const z = map.getZoom();
+      if (z < 13) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; return; }
+      const b = map.getBounds(), zb = z >= 15.5 ? 3 : z >= 14 ? 2 : 1;
+      const key = zb + ":" + [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => (Math.round(v * 200) / 200).toFixed(3)).join(",");
       if (key === impKey) return; impKey = key;
-      const bb = `${(c.lat - .03).toFixed(3)},${(c.lng - .03).toFixed(3)},${(c.lat + .03).toFixed(3)},${(c.lng + .03).toFixed(3)}`;
-      const q = `[out:json][timeout:12];(nwr["amenity"~"^(hospital|school|college|university)$"]["name"](${bb});nwr["shop"="mall"]["name"](${bb});nwr["historic"="palace"](${bb}););out center 80;`;
+      const bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(4)).join(",");
+      const cats = IMPC.filter(c => z >= c[0]);
+      const q = `[out:json][timeout:15];(${cats.map(c => `nwr["${c[1]}"="${c[2]}"]["name"](${bb});`).join("")});out center 160;`;
       try {
         const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
         if (key !== impKey) return;
         impMarkers.forEach(m => m.remove()); impMarkers = [];
-        (j.elements || []).forEach(e => {
-          const t = e.tags || {}, kind = t.amenity || (t.shop === "mall" ? "mall" : t.historic === "palace" ? "palace" : ""), la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
-          if (!IMP[kind] || la == null) return;
-          const nm = cleanName(t["name:en"] || t.name) || kind;
-          const el = document.createElement("div"); el.textContent = IMP[kind]; el.style.cssText = "font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));cursor:pointer";
-          el.addEventListener("click", ev => { ev.stopPropagation(); openPop([lo, la], `<b>${IMP[kind]} ${esc(nm)}</b><div style="font-size:12px;opacity:.8">${(distM(cur[0], cur[1], la, lo) / 1000).toFixed(1)} km away</div>` + goBtn([lo, la], nm)); });
+        (j.elements || []).slice(0, 160).forEach(e => {
+          const t = e.tags || {}, cat = cats.find(c => t[c[1]] === c[2]); if (!cat) return;
+          const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; if (la == null) return;
+          const nm = cleanName(t["name:en"] || t.name) || cat[2];
+          const el = document.createElement("div"); el.className = "imp-ic" + (cat[0] === 13 ? " big" : ""); el.textContent = cat[3]; el.title = nm;
+          el.addEventListener("click", ev => { ev.stopPropagation(); openPop([lo, la], `<b>${cat[3]} ${esc(nm)}</b><div style="font-size:12px;opacity:.8">${(distM(cur[0], cur[1], la, lo) / 1000).toFixed(1)} km away${cat[2] === "fuel" ? ` • 95: AED ${FUELP["Special 95"]}` : ""}</div>` + goBtn([lo, la], nm)); });
           impMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([lo, la]).addTo(map));
         });
       } catch (_) { impKey = ""; }
@@ -2283,6 +2305,35 @@
       ar: { "You reached the road speed limit.": "وصلت إلى الحد الأقصى للسرعة.", "Buffer limit reached. Control speed.": "وصلت إلى حد السماح. تحكم في سرعتك.", "Buffer limit crossed. Slow down now!": "تجاوزت حد السماح. خفف السرعة الآن!", "Speed limit crossed. Slow down now!": "تجاوزت حد السرعة. خفف السرعة الآن!", "Faster route found": "تم العثور على طريق أسرع", "Speed limit": "حد السرعة" }
     };
     const LCODE = { ta: "ta-IN", ml: "ml-IN", hi: "hi-IN", ar: "ar-AE" };
+
+    /* ===== round 9 ===== */
+    function trfBad() {
+      if (st.trfPlain) return; st.trfPlain = true; save();
+      setTimeout(() => { try { if (map.getLayer("trf")) map.removeLayer("trf"); if (map.getSource("trf")) map.removeSource("trf"); } catch (_) {} addTraffic(); }, 300);
+    }
+    function chevImg() {
+      const c = document.createElement("canvas"); c.width = 28; c.height = 28; const g = c.getContext("2d");
+      g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(9, 6); g.lineTo(19, 14); g.lineTo(9, 22); g.stroke();
+      return g.getImageData(0, 0, 28, 28);
+    }
+    // bottom sheet: small (see the whole route) / full (all options)
+    function setSheetMin(on, fit) {
+      document.body.classList.toggle("sheet-min", !!on);
+      $("sheetHint").style.display = on && mode() === "routes" ? "block" : "none";
+      requestAnimationFrame(() => { updSheetVar(); if ((fit || on) && nav.r && !isNav()) fitRoute(nav.r.pts); });
+    }
+    (function sheetSwipe() {
+      const sh = $("sheet"); if (!sh) return; let y0 = null, sc = 0;
+      sh.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; const ro = $("routeOpts"); sc = ro ? ro.scrollTop : 0; }, { passive: true });
+      sh.addEventListener("touchend", e => {
+        if (y0 == null || isNav()) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+        if (mode() !== "routes") return;
+        if (dy > 45 && sc <= 0) setSheetMin(true, true); else if (dy < -45) setSheetMin(false);
+      }, { passive: true });
+      $("grab").addEventListener("click", () => { if (mode() === "routes") setSheetMin(!document.body.classList.contains("sheet-min"), true); });
+      $("sheetHint").addEventListener("click", () => setSheetMin(false));
+    })();
 
     /* ================= Coming back to the app ================= */
     function onReturn() {
