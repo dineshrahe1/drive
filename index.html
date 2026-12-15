@@ -187,6 +187,36 @@
     .sos-pop a{display:block;margin:8px 0;padding:14px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;text-decoration:none;text-align:center}
     .cam-ban{position:fixed;left:70px;right:70px;top:calc(var(--top-h) + 12px);z-index:44;background:#fecaca;color:#7f1d1d;border:2px solid rgba(127,29,29,.35);border-radius:12px;padding:9px 10px;font-weight:900;font-size:16px;line-height:1.2;display:none;text-align:center;white-space:nowrap;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:background .5s,color .5s}
     .cam-ban.on{display:block}
+    .lbpanel{position:fixed;inset:0;z-index:70;background:var(--panel);color:var(--text);display:none;overflow-y:auto;padding:calc(var(--safe-t) + 10px) 12px 30px}
+    .lbpanel.open{display:block}
+    .lbp-top{display:flex;justify-content:space-between;align-items:center;font-size:21px;margin-bottom:10px;position:sticky;top:0;background:var(--panel);padding:6px 0;z-index:2}
+    .lbmodal{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--panel);color:var(--text);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 30px rgba(0,0,0,.35);display:none;max-height:88vh;overflow-y:auto}
+    .lbmodal.open{display:block}
+    .lbm-t{font-size:19px;font-weight:900;margin-bottom:6px}
+    .lbl{font-size:11px;font-weight:900;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 4px}
+    .lbh{font-size:12px;font-weight:700;color:#16a34a;margin-top:4px}.lbe{font-size:13px;font-weight:800;color:#dc2626;margin-top:6px;min-height:2px}
+    .seg2{display:flex;gap:8px}.seg2 button{flex:1;border:1.5px solid var(--chipb);background:var(--panel);color:var(--text);border-radius:11px;padding:11px;font-weight:900;font-size:15px}
+    .seg2 button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+    .lbsum{background:var(--chip);border-radius:12px;padding:10px;font-size:14px}.lbsum span{display:block;font-size:12.5px;color:var(--sub);font-weight:700;margin-top:3px}
+    .lbph{display:block;border:1.5px dashed var(--chipb);border-radius:11px;padding:11px;font-weight:800;text-align:center}
+    .lbf{display:flex;gap:8px;margin-bottom:8px}
+    .lbtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 8px}.lbtiles div{background:var(--chip);border-radius:12px;padding:8px}.lbtiles b{display:block;font-size:16px}.lbtiles span{font-size:10.5px;color:var(--sub);font-weight:700}
+    .lbver{font-size:12.5px;font-weight:800;margin:4px 0 8px;padding:7px 10px;border-radius:10px;background:var(--chip)}.lbver.ok{color:#15803d}.lbver.bad{color:#b91c1c;background:#fee2e2}
+    .lbr{background:var(--chip);border-radius:12px;padding:9px 10px;margin-bottom:7px;font-size:13px;border-left:4px solid #1d4ed8}.lbr.per{border-left-color:#ea580c}.lbr.v{opacity:.5;text-decoration:line-through}
+    .lbr .a{font-weight:700}.lbr .b{font-weight:900;margin:3px 0}.lbr .c{font-size:12px;color:var(--sub);font-weight:700}
+    .tg{border-radius:99px;padding:2px 7px;font-weight:800;font-size:11px;white-space:nowrap}.tg.o{background:#dbeafe;color:#1e40af}.tg.pe{background:#ffedd5;color:#9a3412}.tg.x{background:#fee2e2;color:#991b1b}
+    .lbcur{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:10px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px;margin-bottom:10px}.lbcur .mb{margin-left:auto}
+    .lbdt{width:100%;border-collapse:collapse;font-size:13.5px}.lbdt td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.lbdt td:first-child{color:var(--sub);font-weight:700;width:40%}
+    .lbchip{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top-h) + 12px);z-index:45;background:#7f1d1d;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-weight:800;font-size:13.5px;display:none;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.35);white-space:nowrap}
+    .lbchip.on{display:flex}.lbchip button{border:0;border-radius:99px;background:#fff;color:#7f1d1d;font-weight:900;padding:6px 10px}
+    .trip-row{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:12px;background:var(--chip,#f1f5f9);margin:5px 0}
+    .trip-row .lt{flex:0 0 30px;height:30px;border-radius:50%;background:#f97316;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .trip-row .lt.d{background:#ef4444}.trip-row .lt.s{background:#2563eb}
+    .trip-row .nm{flex:1;min-width:0;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trip-row button{flex:0 0 34px;height:34px;border-radius:10px;border:0;background:#fff;font-size:15px;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+    .trip-leg{font-size:12px;font-weight:800;color:#64748b;margin:-1px 0 0 46px}
+    .edit-ban{background:#fef3c7;color:#78350f;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px;margin:6px 0}
+    .edit-ban button{margin-left:auto;border:0;border-radius:8px;padding:6px 10px;font-weight:900;background:#fff}
     body.reg-in .salik-chip{display:none}
     .cam-ban{background:#dc2626!important;color:#fff!important;padding:0!important;border:2px solid #7f1d1d!important}
     .cam-ban .cf{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#991b1b,#450a0a);transition:width 1s linear}
@@ -294,6 +324,11 @@
     </div>
 
     <div class="card">
+      <h4>📒 Log Book</h4>
+      <div class="note">Company trips: office &amp; personal, drivers, odometer km, fuel, Salik. Locked report in Excel &amp; PDF.</div>
+      <button class="mb" style="width:100%;background:#1d4ed8;margin-top:6px" onclick="lbPanel()">📒 Open Log Book</button>
+    </div>
+    <div class="card">
       <h4>🔊 Sound</h4>
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
@@ -310,7 +345,7 @@
         </select>
       </div>
       <div class="mr">
-        <button class="mb g" style="flex:1" onclick="speakTest('In 400 meters, take right turn')">🗣️ Test Voice</button>
+        <button class="mb g" style="flex:1" onclick="speakTest('In 400 metres, turn right')">🗣️ Test Voice</button>
         <button class="mb r" style="flex:1" onclick="testSiren()">🚨 Test Siren</button>
       </div>
       <div class="mr">
@@ -450,16 +485,19 @@
     <a href="tel:998" style="background:#dc2626">🚑 Ambulance 998</a>
     <a href="tel:997" style="background:#ea580c">🚒 Fire 997</a>
   </div>
+  <div class="lbpanel" id="lbPanel"><div class="lbp-top"><b>📒 Log Book</b><button class="xbtn" onclick="lbPanel(false)">✕</button></div><div id="lbBody"></div></div>
+  <div class="lbmodal" id="lbModal"></div>
+  <div class="lbchip" id="lbChip"></div>
   <div class="cam-ban" id="camBan"></div>
   <div class="road-now" id="roadNow"></div>
   <div class="fr-banner" id="frBan"><div id="frTxt"></div><button style="background:#fff;color:#065f46" onclick="takeFaster()">✅ Switch</button><button style="background:#0f172a;color:#fff" onclick="$('frBan').classList.remove('open')">Keep</button></div>
   <div class="navpop" id="navPop">
     <div class="np-top"><span>➕ Add stop • 🔀 Route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
-    <div style="font-weight:900;margin:2px 0 6px">➕ Add a stop on the way</div>
+    <div id="stopList"></div>
+    <div style="font-weight:900;margin:8px 0 6px" id="stopHead">➕ Add a stop on the way</div>
     <div class="goal-row" id="stopChips"></div>
     <div class="mr"><input class="mi" id="stopQ" placeholder="Search petrol, cafe, ATM…" autocomplete="off" oninput="stopType(this.value)" onkeydown="if(event.key==='Enter')stopSearch(this.value)" /><button class="mb" onclick="stopSearch($('stopQ').value)">Go</button></div>
     <div id="stopRes"></div>
-    <div id="stopList"></div>
     <div style="font-weight:900;margin:10px 0 6px">🔀 Route</div>
     <div class="goal-row" id="goalRow2"></div>
     <div class="route-scroll" id="routeOpts2"></div>
@@ -603,7 +641,7 @@
     }
     function setMode(m) {
       document.body.dataset.mode = m;
-      requestAnimationFrame(() => { updSheetVar(); updTopVar(); });
+      requestAnimationFrame(() => { updSheetVar(); updTopVar(); try { lbChip(); } catch (_) {} });
     }
     // height of the turn panel, so buttons and banners always sit BELOW it (SOS never hidden)
     function updTopVar() {
@@ -861,7 +899,7 @@
         if (!("speechSynthesis" in window)) return res();
         const D = ALT[st.lang], code = LCODE[st.lang];
         let t = txt, lang = regionNow() === "india" ? "en-IN" : "en-GB";
-        if (D && code && pickVoice(code)) { const m = txt.match(/^Speed limit changed to (\d+)$/), tr = D[txt] || (m && D["Speed limit"] ? D["Speed limit"] + " " + m[1] : ""); if (tr) { t = tr; lang = code; } }
+        if (D && code && pickVoice(code)) { const m = txt.match(/^Speed limit (\d+)$/), tr = D[txt] || (m && D["Speed limit"] ? D["Speed limit"] + " " + m[1] : ""); if (tr) { t = tr; lang = code; } }
         const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = 1; u.pitch = 1.05; u.volume = Math.min(1, st.vol);
         const v = lang.startsWith("en") ? pickFemale(lang) : pickVoice(lang); if (v) u.voice = v;
         vKeep.push(u); if (vKeep.length > 8) vKeep.shift();          // keep it alive, else iPhone can cut it
@@ -903,7 +941,7 @@
     function testSiren() {
       unlockAudio();
       showHud("🚨 Siren test");
-      say("crossed_limit", "Crossed speed limit, reduce speed immediately", true);
+      say("crossed_limit", "Over speed limit. Slow down now", true);
       setTimeout(() => sirenN(2), 2600);
     }
 
@@ -970,7 +1008,7 @@
       if (document.activeElement !== $("sirAt")) $("sirAt").value = i.trigger;
       $("sirAutoBtn").classList.toggle("active", st.sirenMode === "auto");
       $("bufTag").textContent = limTag(i);
-      $("bufSummary").textContent = `Road ${i.road} km/h → "Control speed" at ${i.road + 1}, siren from ${i.trigger} until you slow down`;
+      $("bufSummary").textContent = `Road ${i.road} km/h → "Slow down" at ${i.road + 1}, siren from ${i.trigger} until you slow down`;
       document.querySelectorAll(".ql-btn").forEach(b => b.classList.toggle("active", b.dataset.ql === String(st.roadLim)));
     }
     function toggleQuickLim() { $("quickLimPop").classList.toggle("open"); }
@@ -1047,7 +1085,7 @@
       const sum = legs.length === 1 ? cleanName(legs[0].summary) : "";
       const top = steps.filter(s => s.road).sort((a, b) => b.len - a.len).slice(0, 2).map(s => s.road);
       const via = sum || [...new Set(top)].join(" / ") || "main roads";
-      return { id: ++routeSeq, real: true, pts, cum, total: cum[cum.length - 1], dur: rt.duration, km: +(rt.distance / 1000).toFixed(1), mins: Math.max(1, Math.round(rt.duration / 60)), via: "Via " + via, steps };
+      return { legs: legs.map(l => ({ km: (l.distance || 0) / 1000, mins: (l.duration || 0) / 60 })), id: ++routeSeq, real: true, pts, cum, total: cum[cum.length - 1], dur: rt.duration, km: +(rt.distance / 1000).toFixed(1), mins: Math.max(1, Math.round(rt.duration / 60)), via: "Via " + via, steps };
     }
     function straightRoute() {
       const d = distM(cur[0], cur[1], destC[0], destC[1]), dur = d / 1000 / 40 * 3600 * 1.3;
@@ -1099,6 +1137,7 @@
       useRoute(selOpt, !keep);
       renderRoutes();
       if (keep && isNav()) navTick(curKmh, 20);
+      if (fitAfter) { fitAfter = false; showWhole(); }
       if (resumeNav) { resumeNav = false; lockAndStartRoute(true); }
       else if (startAfter) { startAfter = false; lockAndStartRoute(false, true); }
       enrichAll(list, req);
@@ -1130,7 +1169,7 @@
       pts.forEach(p => { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); });
       [cur].forEach(p => { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); });
       follow = false;
-      map.fitBounds([[w, s], [e, n]], { padding: { top: 90, bottom: sheetH() + 30, left: 50, right: 50 }, bearing: 0, pitch: 0, maxZoom: 16, duration: 700 });
+      map.fitBounds([[w, s], [e, n]], { padding: { top: isNav() ? (document.querySelector(".nav-hdr").offsetHeight || 150) + 30 : 90, bottom: sheetH() + 30, left: 60, right: 70 }, bearing: 0, pitch: 0, maxZoom: 16, duration: 900 });
     }
     function renderRoutes() {
       const box = $("routeOpts"), tag = $("smartPickTag");
@@ -1364,6 +1403,9 @@
       if (quiet !== true && !fresh && haveFix && nav.r.from && distM(nav.r.from[0], nav.r.from[1], cur[0], cur[1]) > 300) {
         startAfter = true; showHud("📍 Updating route from where you are…"); fetchRoute(false); return;
       }
+      // 📒 Log Book: driver, type, purpose, start km before the trip
+      if (quiet !== true && lb.on && !lb.cur) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
+      if (lb.cur && nav.r) { lb.cur.via = nav.r.via || lb.cur.via; lb.cur.to = destName; lb.cur.salik = scoreRoute(nav.r).salAed; lbSave(); }
       st.drv = true; st.active = { c: destC, n: destName, t: Date.now() };
       if (!quiet) { st.trips = [{ n: destName, c: destC, t: Date.now(), km: nav.r.km }].concat((st.trips || []).filter(x => x.n !== destName)).slice(0, 30); renderLists(); }
       save(); syncDrv(); startGPS(); beepK("start"); lastFR = Date.now();
@@ -1377,7 +1419,7 @@
       navTick(curKmh, 20);
       loadRoutePois(r);
       if (quiet !== true) {
-        say("route_started", "Route started", true);
+        say("route_started", "Starting route", true);
       } else showHud("▶ Navigation resumed");
     }
     function locate() {
@@ -1426,7 +1468,7 @@
         const a = nav.along * (r.limScale || 1), j = r.trf.find(x => x.red && x.s > a + 100 && x.s < a + 1500);
         if (j && !(nav.said || {})["j" + j.s]) { nav.said = nav.said || {}; nav.said["j" + j.s] = 1; say("traffic_ahead", "Traffic jam ahead"); }
       }
-      if (st.en.nav && remain < 300 && remain > 60 && !(nav.said || {}).dest) { nav.said = nav.said || {}; nav.said.dest = 1; say("dest_ahead", "Your destination is ahead"); }
+      if (st.en.nav && remain < 300 && remain > 60 && !(nav.said || {}).dest) { nav.said = nav.said || {}; nav.said.dest = 1; say("dest_ahead", "Destination ahead"); }
     }
     function nextStepIdx() {
       const r = nav.r;
@@ -1482,6 +1524,7 @@
       $("startPlanLine").textContent = startSnapshot;
     }
     function stopRoute() {
+      const lbWas = !!lb.cur; if (lbWas) setTimeout(lbEndForm, 450);
       routeReq++; startAfter = false;
       destC = null; destName = ""; routeList = []; nav.r = null; startSnapshot = ""; stops = []; $("frBan").classList.remove("open");
       st.active = null; save();
@@ -1565,17 +1608,17 @@
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
         if (d != null) warnOnce("c" + c.id, c, () => {
-          say("camera", `Speed camera ahead${c.ms ? ", limit " + c.ms : ""}`);
+          say("camera", `Speed camera${c.ms ? ", " + c.ms : " ahead"}`);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
         if (Math.abs(s.lat - cur[0]) > 0.004 || Math.abs(s.lng - cur[1]) > 0.004) return;
         const d = aheadDist(s, 300, kmh);
-        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => say("signal", "Traffic signal ahead"));
+        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => say("signal", "Traffic light ahead"));
       });
       if (st.en.haz) st.haz.forEach(h => {
         const d = aheadDist(h, 500, kmh);
-        if (d != null) warnOnce("h" + h.t, h, () => say("hazard", "Road hazard ahead"));
+        if (d != null) warnOnce("h" + h.t, h, () => say("hazard", "Hazard ahead"));
       });
       if (warned.size) warned.forEach((p, k) => { if (distM(cur[0], cur[1], p.lat, p.lng) > 800) warned.delete(k); });
     }
@@ -1655,6 +1698,7 @@
       const first = !haveFix;
       haveFix = true;
       cur = [la, lo];
+      lbTrack(la, lo, acc, t);
       if (Date.now() - lastPosSave > 30000) { lastPosSave = Date.now(); st.lastPos = cur.slice(); save(); }
       if (meMarker) { meMarker.setLngLat(toLL(cur)); meMarker.setRotation(lastHeading); }
 
@@ -1880,7 +1924,7 @@
         const red = mg >= 3 || /CLOSURE/i.test(x.simpleCategory || "") || (/JAM/i.test(x.simpleCategory || "") && mg >= 2);
         return b > a ? { s: cum[a], e: cum[b], c: red ? "#dc2626" : "#f97316", red, pts: pts.slice(a, b + 1) } : null;
       }).filter(Boolean);
-      return { trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
+      return { legs: z.legs.map(l => ({ km: ((l.summary || {}).lengthInMeters || 0) / 1000, mins: ((l.summary || {}).travelTimeInSeconds || 0) / 60 })), trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
         toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null,
         steps: [{ type: "depart", mod: "", name: "", idx: 0, len: 0 }, { type: "arrive", mod: "", name: "", idx: pts.length - 1, len: 0 }] };
     }
@@ -1937,7 +1981,7 @@
       if (isNav()) { useRoute(i, false); navTick(curKmh, 20); } else useRoute(i, true);
       renderRoutes();
     }
-    function openNavPop() { renderGoals(); renderRoutes(); renderStops(); $("navPop").classList.add("open"); if (ttKey() && Date.now() - (openNavPop.t || 0) > 60000) { openNavPop.t = Date.now(); fetchRoute(true); } }
+    function openNavPop() { editIdx = null; renderGoals(); renderRoutes(); renderStops(); $("navPop").classList.add("open"); if (ttKey() && Date.now() - (openNavPop.t || 0) > 60000) { openNavPop.t = Date.now(); fetchRoute(true); } }
     function closeNavPop() { $("navPop").classList.remove("open"); }
     function findFuel() { openSearch(); $("tI").value = "petrol station"; deepSearch(); }
 
@@ -1946,13 +1990,13 @@
     const laneHtml = s => !s || !s.lanes ? "" : s.lanes.map(l => `<span class="ln${l.v ? " ok" : ""}">${(l.i.length ? l.i : ["none"]).slice(0, 2).map(x => LA[x] || "↑").join("")}</span>`).join("");
 
     /* ================= My recorded voice (plays over music) ================= */
-    const CK = [["take_left", "Take left turn"], ["take_right", "Take right turn"], ["take_uturn", "Take U-turn"], ["keep_left_lane", "Keep left lane"], ["keep_right_lane", "Keep right lane"],
-      ...[1, 2, 3, 4, 5].map(n => ["round_exit_" + n, `Roundabout ahead, take ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]), ...[1, 2, 3, 4, 5].map(n => ["exit_" + n, `Take ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]),
-      ["control_speed", "Control speed"], ["crossed_limit", "Crossed speed limit, reduce speed immediately"],
-      ...[40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit changed to " + v]),
-      ["camera", "Speed camera ahead"], ["signal", "Traffic signal ahead"], ["hazard", "Road hazard ahead"],
-      ["route_started", "Route started"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["arrived", "You have arrived"],
-      ["dest_ahead", "Your destination is ahead"], ["traffic_ahead", "Traffic jam ahead"], ["stop_added", "Stop added"], ["stop_reached", "You have reached your stop"], ["gps_weak", "GPS signal weak"]];
+    const CK = [["take_left", "Turn left"], ["take_right", "Turn right"], ["take_uturn", "Make a U-turn"], ["keep_left_lane", "Keep left"], ["keep_right_lane", "Keep right"],
+      ...[1, 2, 3, 4, 5].map(n => ["round_exit_" + n, `Roundabout ahead, ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]), ...[1, 2, 3, 4, 5].map(n => ["exit_" + n, `Take the ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]),
+      ["control_speed", "Slow down"], ["crossed_limit", "Over speed limit. Slow down now"],
+      ...[20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit " + v]),
+      ["camera", "Speed camera ahead"], ["signal", "Traffic light ahead"], ["hazard", "Hazard ahead"], ["traffic_ahead", "Traffic jam ahead"],
+      ["route_started", "Starting route"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["dest_ahead", "Destination ahead"], ["arrived", "You have arrived"],
+      ["stop_added", "Stop added"], ["stop_changed", "Stop changed"], ["stop_removed", "Stop removed"], ["stop_reached", "Stop reached"], ["dest_changed", "Destination changed"], ["gps_weak", "GPS signal lost"]];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
       : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
@@ -2211,7 +2255,7 @@
     function stopSirenLoop() { clearInterval(sirenLoop); sirenLoop = null; }
     function nowKmh() { return Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh; }
     function startSirenLoop() {
-      say("crossed_limit", "Crossed speed limit, reduce speed immediately", true);
+      say("crossed_limit", "Over speed limit. Slow down now", true);
       let n = 0;
       sirenLoop = setInterval(() => {
         const i = roadInfo();
@@ -2226,7 +2270,7 @@
       overN = kmh >= i.trigger ? overN + 1 : 0;
       if (overN >= 2) { if (!sirenLoop) startSirenLoop(); return; }   // 2 GPS readings in a row
       if (!sirenLoop && kmh > L && kmh < i.trigger && Date.now() - lastCtrl >= OVER_LIMIT_COOLDOWN_MS) {
-        lastCtrl = Date.now(); say("control_speed", "Control speed");
+        lastCtrl = Date.now(); say("control_speed", "Slow down");
       }
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
@@ -2245,14 +2289,14 @@
       const m = s.mod || "", side = m.includes("left") ? "left" : m.includes("right") ? "right" : "";
       if (s.type === "roundabout" || s.type === "rotary") {
         const n = Math.min(5, Math.max(1, s.exit || 1));
-        return { round: 1, k: "exit_" + n, now: `Take ${ORD[n]} exit`, kf: "round_exit_" + n, far: () => `Roundabout ahead, take ${ORD[n]} exit` };
+        return { round: 1, k: "exit_" + n, now: `Take the ${ORD[n]} exit`, kf: "round_exit_" + n, far: () => `Roundabout ahead, ${ORD[n]} exit` };
       }
-      if (m === "uturn") return { k: "take_uturn", now: "Take U-turn", far: d => `In ${fmtSay(d)}, take U-turn` };
+      if (m === "uturn") return { k: "take_uturn", now: "Make a U-turn", far: d => `In ${fmtSay(d)}, make a U-turn` };
       if (!side) return null;
       const lane = /fork|merge|on ramp|off ramp/.test(s.type) || m.includes("slight") || s.type === "continue" || s.type === "new name";
-      if (lane && s.exitNo) return { k: `keep_${side}_lane`, now: `Keep ${side} lane, take exit ${s.exitNo}`, far: d => `In ${fmtSay(d)}, keep ${side} lane for exit ${s.exitNo}` };
-      if (lane) return { k: `keep_${side}_lane`, now: `Keep ${side} lane`, far: d => `In ${fmtSay(d)}, keep ${side} lane` };
-      return { round: s.type === "roundabout turn" ? 1 : 0, k: "take_" + side, now: `Take ${side} turn`, far: d => `In ${fmtSay(d)}, take ${side} turn` };
+      if (lane && s.exitNo) return { k: `keep_${side}_lane`, now: `Keep ${side}, exit ${s.exitNo}`, far: d => `In ${fmtSay(d)}, keep ${side} for exit ${s.exitNo}` };
+      if (lane) return { k: `keep_${side}_lane`, now: `Keep ${side}`, far: d => `In ${fmtSay(d)}, keep ${side}` };
+      return { round: s.type === "roundabout turn" ? 1 : 0, k: "take_" + side, now: `Turn ${side}`, far: d => `In ${fmtSay(d)}, turn ${side}` };
     }
     function ttsSay(txt) { say("_", txt, true); }
     const hasClip = k => !!(clips[st.lang + "_" + k] || clips[k]);
@@ -2263,7 +2307,7 @@
       if (i.road !== limStable.v) { limStable = { v: i.road, t: Date.now() }; return; }
       if (Date.now() - limStable.t > 2500 && lastLimShown !== i.road) {
         const first = !lastLimShown; lastLimShown = i.road; if (first) return;
-        say("limit_" + i.road, "Speed limit changed to " + i.road, true);
+        say("limit_" + i.road, "Speed limit " + i.road, true);
       }
     }, 1000);
     // sound must be unlocked by a touch on iPhone
@@ -2303,16 +2347,34 @@
 
     /* add a stop while driving */
     const STOPQ = [["⛽ Petrol", "petrol station"], ["☕ Cafe", "cafe"], ["🍔 Food", "restaurant"], ["🏧 ATM", "atm"], ["🕌 Mosque", "mosque"], ["🛒 Shop", "supermarket"], ["🅿️ Parking", "parking"]];
+    let fitAfter = false, editIdx = null;
+    const LET = i => String.fromCharCode(65 + i);
+    // whole trip on one screen, then back to driving view after 10 s
+    function showWhole() {
+      const r = nav.r; if (!r || !map) return;
+      fitRoute(r.pts.concat(stops.map(x => x.c)));
+      $("recBtn").classList.add("show"); clearTimeout(followTimer); if (isNav()) followTimer = setTimeout(recenter, 10000);
+    }
     function renderStops() {
       $("stopChips").innerHTML = STOPQ.map(([t, q]) => `<button class="chip" onclick="stopSearch('${q}')">${t}</button>`).join("");
-      $("stopList").innerHTML = stops.map((x, i) => `<div class="li-row"><span>🟠 Stop ${i + 1}: ${esc(x.n)}</span><button onclick="delStop(${i})">✕</button></div>`).join("");
+      const lg = (nav.r && nav.r.legs) || [], leg = i => lg[i] && lg.length === stops.length + 1 ? `<div class="trip-leg">↓ ${lg[i].km.toFixed(1)} km • ${Math.max(1, Math.round(lg[i].mins))} min</div>` : "";
+      const n = stops.length, btn = (t, f, dis) => `<button onclick="${f}" ${dis ? "disabled style='opacity:.3'" : ""}>${t}</button>`;
+      $("stopList").innerHTML = !destC ? "" : `<div style="font-weight:900;margin:2px 0 4px">🧭 Your trip</div>`
+        + `<div class="trip-row"><span class="lt s">●</span><span class="nm">Start (you)</span></div>` + leg(0)
+        + stops.map((x, i) => `<div class="trip-row"><span class="lt">${LET(i)}</span><span class="nm">${esc(x.n)}</span>${btn("▲", `moveStop(${i},-1)`, i === 0)}${btn("▼", `moveStop(${i},1)`, i === n - 1)}${btn("✏️", `editStop(${i})`)}${btn("✕", `delStop(${i})`)}</div>` + leg(i + 1)).join("")
+        + `<div class="trip-row"><span class="lt d">🏁</span><span class="nm">${esc(destName || "Destination")}</span>${btn("✏️", "editStop('dest')")}</div>`
+        + (editIdx !== null ? `<div class="edit-ban">✏️ Pick a new place for ${editIdx === "dest" ? "🏁 destination" : "stop " + LET(editIdx)}<button onclick="editStop(null)">Cancel</button></div>` : "");
+      $("stopHead").textContent = editIdx !== null ? "🔍 Search the new place" : n >= 5 ? "Max 5 stops" : "➕ Add a stop on the way";
       drawStopPins();
+      if (lb.cur) { stops.forEach(x => { if (!lb.cur.stops.includes(x.n)) lb.cur.stops.push(x.n); }); lbSave(); }
     }
+    function editStop(i) { editIdx = i; renderStops(); if (i !== null) { $("stopQ").value = ""; $("stopQ").focus(); } }
+    function moveStop(i, d) { const j = i + d; if (j < 0 || j >= stops.length) return; [stops[i], stops[j]] = [stops[j], stops[i]]; renderStops(); fitAfter = true; fetchRoute(true); }
     let stopPins = [];
     function drawStopPins() {
       stopPins.forEach(m => m.remove()); stopPins = [];
       if (!map) return;
-      stops.forEach((x, i) => { const el = document.createElement("div"); el.className = "stop-pin"; el.innerHTML = `<span>${i + 1}</span>`; stopPins.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([x.c[1], x.c[0]]).addTo(map)); });
+      stops.forEach((x, i) => { const el = document.createElement("div"); el.className = "stop-pin"; el.innerHTML = `<span>${LET(i)}</span>`; stopPins.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([x.c[1], x.c[0]]).addTo(map)); });
     }
     let stopT = 0;
     function stopType(v) { clearTimeout(stopT); v = (v || "").trim(); if (v.length < 2) { $("stopRes").innerHTML = ""; return; } stopT = setTimeout(() => stopSearch(v), 450); }
@@ -2333,7 +2395,7 @@
       const seen = new Set();
       res = res.filter(x => { const k = x.n + Math.round(x.c[0] * 1e3) + Math.round(x.c[1] * 1e3); if (seen.has(k)) return false; seen.add(k); return true; })
         .map(x => { const off = offRoute(x.c); return { ...x, off, extraKm: off * 2.4 / 1000, extraMin: Math.round(off * 2.4 / 1000 / 35 * 60 + 2) }; })
-        .filter(x => x.off < 8000).sort((a, b) => a.off - b.off).slice(0, 8);
+        .filter(x => editIdx === "dest" || x.off < 8000).sort((a, b) => a.off - b.off).slice(0, 8);
       stopRes = res;
       const fuel = /petrol|fuel|gas/i.test(q);
       $("stopRes").innerHTML = res.length ? res.map((x, i) => `<div class="stop-res" onclick="addStop(${i})">📍 ${esc(x.n)}<small>${(x.off / 1000).toFixed(1)} km off route • +${x.extraKm.toFixed(1)} km • +${x.extraMin} min${fuel && !inIndia() ? ` • 95: AED ${FUELP["Special 95"]} • 98: AED ${FUELP["Super 98"]}` : ""}</small></div>`).join("") : `<div class="note">Nothing found near the route.</div>`;
@@ -2343,21 +2405,31 @@
     let stopRes = [];
     function addStop(i) {
       const x = stopRes[i]; if (!x) return;
-      // up to 3 stops, in the order you reach them on the route
-      const ix = c => { const r = nav.r; if (!r) return 0; let b = 0, bd = 1e9; for (let i = 0; i < r.pts.length; i += 2) { const d = distM(r.pts[i][0], r.pts[i][1], c[0], c[1]); if (d < bd) { bd = d; b = i; } } return b; };
-      stops = stops.filter(y => distM(y.c[0], y.c[1], x.c[0], x.c[1]) > 30).concat([{ n: x.n, c: x.c }]).map(y => ({ ...y, ix: ix(y.c) })).sort((a, b) => a.ix - b.ix).slice(0, 3);
+      if (editIdx === "dest") {             // change the destination
+        destC = x.c.slice(); destName = x.n; setGeo("dest", ptFC([{ lat: destC[0], lng: destC[1] }]));
+        if (st.active) { st.active.c = destC; st.active.n = destName; save(); }
+      } else if (editIdx !== null && stops[editIdx]) {   // change one stop
+        stops[editIdx] = { n: x.n, c: x.c };
+      } else {                               // new stop: put it where it comes on the route
+        if (stops.length >= 5) return;
+        const ix = c => { const r = nav.r; if (!r) return 0; let b = 0, bd = 1e9; for (let k = 0; k < r.pts.length; k += 2) { const d = distM(r.pts[k][0], r.pts[k][1], c[0], c[1]); if (d < bd) { bd = d; b = k; } } return b; };
+        const nx = ix(x.c), pos = stops.findIndex(y => ix(y.c) > nx);
+        stops = stops.filter(y => distM(y.c[0], y.c[1], x.c[0], x.c[1]) > 30);
+        stops.splice(pos < 0 ? stops.length : pos, 0, { n: x.n, c: x.c });
+      }
+      const was = editIdx; editIdx = null;
       setGeo("srch", EMPTY); $("stopRes").innerHTML = ""; $("stopQ").value = ""; renderStops(); closeNavPop();
-      say("stop_added", "Stop added"); follow = true; $("recBtn").classList.remove("show");
-      fetchRoute(true);
+      say(was === "dest" ? "dest_changed" : was !== null ? "stop_changed" : "stop_added", was === "dest" ? "Destination changed" : was !== null ? "Stop changed" : "Stop added");
+      fitAfter = true; fetchRoute(true);
     }
-    function delStop(i) { stops.splice(i, 1); renderStops(); fetchRoute(true); }
+    function delStop(i) { stops.splice(i, 1); editIdx = null; renderStops(); say("stop_removed", "Stop removed"); fitAfter = true; fetchRoute(true); }
     // stop reached -> drop it
-    setInterval(() => { if (stops.length && haveFix && distM(cur[0], cur[1], stops[0].c[0], stops[0].c[1]) < 70) { say("stop_reached", "You have reached your stop", true); stops.shift(); renderStops(); } }, 4000);
+    setInterval(() => { if (stops.length && haveFix && distM(cur[0], cur[1], stops[0].c[0], stops[0].c[1]) < 70) { say("stop_reached", "Stop reached", true); stops.shift(); renderStops(); } }, 4000);
     // GPS lost while driving
     setInterval(() => {
       if (!isNav() || !haveFix) return;
       const lost = Date.now() - (onFix.at || Date.now()) > 15000;
-      if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal weak"); }
+      if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal lost"); }
       if (!lost) nav.gpsSaid = false;
     }, 5000);
 
@@ -2581,6 +2653,344 @@
     }, { passive: true }));
     setInterval(() => { if (isNav()) updateTrip(); syncLimitUI(); }, 10000);
     setInterval(() => applyStyle(), 60000);
+
+    /* ================= 📒 LOG BOOK (trips for company / drivers) =================
+       Every trip is saved on this phone, locked (no edit / delete for drivers),
+       numbered #0001… and chained with a security code. Manager PIN for changes.
+       Optional: each trip is also sent to the company Google Sheet. */
+    const LB_KEY = "lb_v1";
+    let lb = Object.assign({ on: true, drivers: [], vehicles: [], drv: "", veh: "", company: "", pin: "", url: "", code: "", trips: [], next: 1, last: "0", q: [], cur: null, dev: "" }, lsGet(LB_KEY) || {});
+    if (!lb.dev) lb.dev = "P" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    let lbSaveT = 0, lbMgr = false, lbF = null, lbVer = null;
+    const lbSave = now => { clearTimeout(lbSaveT); if (now) lsSet(LB_KEY, lb); else lbSaveT = setTimeout(() => lsSet(LB_KEY, lb), 1500); };
+    lbSave(true);
+    const SN = n => "#" + String(n).padStart(4, "0");
+    async function sha(t) {
+      try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+      catch (_) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0").repeat(8); }
+    }
+    const canon = o => JSON.stringify(Object.keys(o).filter(k => k !== "h").sort().reduce((a, k) => (a[k] = o[k], a), {}));
+    // add one locked record to the chain
+    async function lbAppend(rec) {
+      rec.sn = lb.next++; rec.saved = Date.now(); rec.dev = lb.dev;
+      rec.h = await sha(lb.last + "|" + canon(rec)); lb.last = rec.h;
+      lb.trips.push(rec); lb.q.push(rec.sn); lbSave(true); lbVer = null; lbSync();
+      return rec;
+    }
+    // check the whole chain: numbers in order, nothing changed
+    async function lbVerify() {
+      let prev = "0", n = 1;
+      for (const r of lb.trips) {
+        if (r.sn !== n) return { ok: false, at: r.sn, why: "number missing before " + SN(r.sn) };
+        if (await sha(prev + "|" + canon(r)) !== r.h) return { ok: false, at: r.sn, why: SN(r.sn) + " was changed" };
+        prev = r.h; n++;
+      }
+      return { ok: true, n: lb.trips.length };
+    }
+    // internet clock (phone clock can be changed)
+    async function netOff() {
+      try { const c = new AbortController(), t = setTimeout(() => c.abort(), 4000); const r = await fetch(location.href.split("#")[0].split("?")[0] + "?t=" + Date.now(), { method: "HEAD", cache: "no-store", signal: c.signal }); clearTimeout(t); const d = Date.parse(r.headers.get("date") || ""); return isNaN(d) ? null : Math.round((Date.now() - d) / 1000); } catch (_) { return null; }
+    }
+    async function lbPlace(la, lo) {
+      const t = new Promise(y => setTimeout(() => y(""), 5000));
+      let n = ""; try { n = await Promise.race([placeAddress(la, lo), t]); } catch (_) {}
+      return cleanName(n) || `${la.toFixed(4)}, ${lo.toFixed(4)}`;
+    }
+    const lbLastEnd = () => { for (let i = lb.trips.length - 1; i >= 0; i--) { const r = lb.trips[i]; if (r.kind === "trip" && r.veh === lb.veh) return r.odoE; } return ""; };
+
+    /* ---------- view: trips with manager corrections applied ---------- */
+    function lbRows() {
+      const fx = {}; lb.trips.filter(r => r.kind === "fix").forEach(f => (fx[f.ref] = fx[f.ref] || []).push(f));
+      return lb.trips.filter(r => r.kind === "trip").map(r => {
+        const v = { ...r }; (fx[r.sn] || []).forEach(f => { v[f.field] = f.val; v.edited = (v.edited ? v.edited + "; " : "") + `${f.field}: ${f.old} → ${f.val}${f.why ? " (" + f.why + ")" : ""}`; });
+        v.odoKm = Math.max(0, (+v.odoE || 0) - (+v.odoS || 0));
+        const fl = []; if (v.gpsKm >= 2 && v.odoKm && Math.abs(v.odoKm - v.gpsKm) / v.gpsKm > 0.10) fl.push(`odometer ${v.odoKm} km vs GPS ${v.gpsKm} km`);
+        if (v.odoBack) fl.push("start km lower than last trip"); if (v.clockOff) fl.push("phone clock wrong");
+        if (v.gpsKm < 0.5 && v.odoKm > 3) fl.push("no GPS during trip");
+        v.flags = fl; return v;
+      });
+    }
+    const lbDay = t => new Date(t).toISOString().slice(0, 10);
+    function lbFiltered() {
+      const f = lbF; return lbRows().filter(r => (!f.from || lbDay(r.t0) >= f.from) && (!f.to || lbDay(r.t0) <= f.to) && (!f.drv || r.drv === f.drv) && (!f.type || r.type === f.type) && (!f.veh || r.veh === f.veh));
+    }
+    function lbTot(L) {
+      const a = L.filter(r => !r.void), s = k => a.reduce((x, r) => x + (+r[k] || 0), 0);
+      return { n: a.length, off: a.filter(r => r.type === "Office").length, per: a.filter(r => r.type === "Personal").length, odo: s("odoKm"), gps: +s("gpsKm").toFixed(1), fuel: +s("fuelL").toFixed(1), fuelC: +s("fuelC").toFixed(2), sal: +s("salik").toFixed(2), tot: +s("total").toFixed(2), cur: (a[0] && a[0].cur) || CUR() };
+    }
+
+    /* ---------- trip start / end ---------- */
+    function lbTrack(la, lo, acc, t) {
+      const c = lb.cur; if (!c) return;
+      if (c.lp && acc <= 35) { const d = distM(c.lp[0], c.lp[1], la, lo), dt = Math.max(1, (t - c.lp[2]) / 1000); if (d > 3 && d / dt * 3.6 < 250) c.gpsKm = +(c.gpsKm + d / 1000).toFixed(3); else if (d <= 3) return; }
+      if (acc <= 35) c.lp = [la, lo, t]; lbSave();
+      lbChip();
+    }
+    let lbNext = null;
+    function lbOpen(html) { $("lbModal").innerHTML = html; $("lbModal").classList.add("open"); }
+    function lbClose() { $("lbModal").classList.remove("open"); }
+    function lbStartForm(then) {
+      lbNext = then || null;
+      const last = lbLastEnd(), dl = lb.drivers, vl = lb.vehicles, recent = [...new Set(lb.trips.filter(r => r.kind === "trip" && r.cust && r.cust !== "—").map(r => r.cust).reverse())].slice(0, 8);
+      const sel = (id, list, cur, ph) => list.length ? `<select class="ms" id="${id}">${list.map(x => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input class="mi" id="${id}" placeholder="${ph}" />`;
+      lbOpen(`<div class="lbm-t">▶ Start trip</div>
+        <div class="lbl">Who is driving?</div>${sel("lbD", dl, lb.drv, "Driver name")}
+        <div class="lbl">Vehicle</div>${sel("lbV", vl, lb.veh, "Plate no. e.g. DXB K 45821")}
+        <div class="lbl">Trip type</div><div class="seg2"><button id="lbTO" class="on" onclick="lbType('Office')">💼 Office</button><button id="lbTP" onclick="lbType('Personal')">🏠 Personal</button></div>
+        <div class="lbl">Customer / purpose</div><input class="mi" id="lbC" list="lbCL" placeholder="e.g. Al Noor Trading – delivery" /><datalist id="lbCL">${recent.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+        <div class="lbl">Start odometer km</div><input class="mi" id="lbO" type="number" inputmode="numeric" value="${last}" placeholder="e.g. 45230" />${last ? `<div class="lbh">✓ From last trip of this vehicle</div>` : ""}
+        <div class="lbe" id="lbErr"></div>
+        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8" onclick="lbClose()">Cancel</button><button class="mb g" style="flex:2;background:#16a34a" onclick="lbStart()">▶ Start</button></div>`);
+      lbType("Office");
+    }
+    let lbTy = "Office";
+    function lbType(t) { lbTy = t; $("lbTO").classList.toggle("on", t === "Office"); $("lbTP").classList.toggle("on", t === "Personal"); if ($("lbC")) $("lbC").placeholder = t === "Personal" ? "Optional" : "e.g. Al Noor Trading – delivery"; }
+    async function lbStart() {
+      const drv = ($("lbD").value || "").trim(), veh = ($("lbV").value || "").trim(), cust = ($("lbC").value || "").trim(), odo = +$("lbO").value;
+      const err = m => { $("lbErr").textContent = m; };
+      if (!drv) return err("Type the driver name"); if (!veh) return err("Type the vehicle number");
+      if (!odo || odo < 1) return err("Type the start odometer km");
+      if (lbTy === "Office" && !cust) return err("Type the customer or purpose");
+      if (!lb.drivers.includes(drv)) lb.drivers.push(drv);      // first set-up only (list was empty)
+      if (!lb.vehicles.includes(veh)) lb.vehicles.push(veh);
+      const last = +lbLastEnd() || 0;
+      lb.drv = drv; lb.veh = veh;
+      lb.cur = { drv, veh, type: lbTy, cust: cust || "—", odoS: odo, odoBack: !!(last && odo < last), t0: Date.now(), from: haveFix ? `${cur[0].toFixed(4)}, ${cur[1].toFixed(4)}` : "", fromC: haveFix ? cur.slice() : null, gpsKm: 0, lp: null, stops: [], via: "", salik: 0, clockOff: false };
+      if (nav.r && destC) { lb.cur.via = nav.r.via || ""; lb.cur.salik = scoreRoute(nav.r).salAed; lb.cur.to = destName; }
+      lbSave(true); lbClose(); lbChip();
+      const c = lb.cur;
+      netOff().then(o => { if (o !== null && Math.abs(o) > 300 && lb.cur === c) { c.clockOff = true; lbSave(); } });
+      if (c.fromC) lbPlace(c.fromC[0], c.fromC[1]).then(n => { if (lb.cur === c) { c.from = n; lbSave(); } });
+      const f = lbNext; lbNext = null; if (f) f();
+    }
+    function lbEndForm() {
+      const c = lb.cur; if (!c) return;
+      const g = +c.gpsKm.toFixed(1);
+      lbOpen(`<div class="lbm-t">🏁 Trip finished</div>
+        <div class="lbsum"><b>${esc(c.from || "Start")} → ${esc(destName || c.to || "here")}</b><span>${esc(c.drv)} • ${c.type === "Office" ? "💼 Office" : "🏠 Personal"} • ${g} km GPS</span></div>
+        <div class="lbl">End odometer km</div><input class="mi" id="lbOE" type="number" inputmode="numeric" value="${c.odoS + Math.round(g)}" oninput="lbOdoHint()" /><div class="lbh" id="lbOH"></div>
+        <div class="lbl">Fuel receipt (optional)</div><label class="lbph" id="lbPhL">📷 Add photo<input type="file" accept="image/*" id="lbPh" style="display:none" onchange="lbPhotoPick(this)" /></label>
+        <div class="lbl">Note (optional)</div><input class="mi" id="lbN" placeholder="e.g. Delivered 12 boxes" />
+        <div class="lbe" id="lbErr"></div>
+        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8" onclick="lbClose()">Not finished</button><button class="mb" style="flex:2;background:#16a34a" onclick="lbSaveTrip()">💾 Save trip</button></div>
+        <div class="lbh" style="text-align:center">🔒 After saving, the driver cannot edit or delete</div>`);
+      lbOdoHint();
+    }
+    function lbOdoHint() { const c = lb.cur, e = +$("lbOE").value, k = e - c.odoS; $("lbOH").textContent = k >= 0 ? `= ${k} km (GPS ${c.gpsKm.toFixed(1)} km)` : "End km is lower than start km"; }
+    let lbPhotoData = "";
+    async function lbPhotoPick(inp) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try {
+        const img = await new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.src = URL.createObjectURL(f); });
+        const sc = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        lbPhotoData = cv.toDataURL("image/jpeg", 0.6); $("lbPhL").firstChild.textContent = "✅ Photo added ";
+      } catch (_) { $("lbPhL").firstChild.textContent = "Photo failed – try again "; }
+    }
+    async function lbSaveTrip() {
+      const c = lb.cur; if (!c) return lbClose();
+      const odoE = +$("lbOE").value; if (!odoE || odoE < c.odoS) { $("lbErr").textContent = "End km must be the same or more than start km (" + c.odoS + ")"; return; }
+      $("lbErr").textContent = "Saving…";
+      const endC = haveFix ? cur.slice() : null, reg = regionNow();
+      const to = destName || c.to || (endC ? await lbPlace(endC[0], endC[1]) : "");
+      const gps = +c.gpsKm.toFixed(1), fuelL = +(gps * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
+      const off = await netOff();
+      const rec = { kind: "trip", drv: c.drv, veh: c.veh, type: c.type, cust: c.cust, from: c.from, to, stops: c.stops.join(" • "), via: c.via || (nav.r && nav.r.via) || "", t0: c.t0, t1: Date.now(),
+        odoS: c.odoS, odoE, gpsKm: gps, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: ($("lbN").value || "").trim(),
+        photo: !!lbPhotoData, odoBack: c.odoBack, clockOff: c.clockOff || (off !== null && Math.abs(off) > 300) };
+      const r = await lbAppend(rec);
+      if (lbPhotoData) { try { await dbTx("readwrite", q => q.put(lbPhotoData, "rc" + r.sn)); } catch (_) {} lbPhotoData = ""; lbSync(); }
+      lb.cur = null; lbSave(true); lbClose(); lbChip();
+      showHud(`📒 Trip ${SN(r.sn)} saved`);
+    }
+    // trip running without a route (e.g. normal drive)
+    function lbStartFree() { if (lb.cur) return; lbStartForm(() => { if (!st.drv) { st.drv = true; save(); syncDrv(); startGPS(); } lbPanel(false); }); }
+    function lbChip() {
+      const el = $("lbChip"); if (!el) return;
+      el.classList.toggle("on", !!lb.cur && !isNav());
+      if (lb.cur) el.innerHTML = `🔴 ${esc(lb.cur.drv)} • ${lb.cur.gpsKm.toFixed(1)} km <button onclick="lbEndForm()">End trip</button>`;
+    }
+
+    /* ---------- Log Book screen ---------- */
+    function lbPanel(open) {
+      if (open === false) { $("lbPanel").classList.remove("open"); return; }
+      if (!lbF) { const d = new Date(); lbF = { from: lbDay(new Date(d.getFullYear(), d.getMonth(), 1, 12)), to: lbDay(Date.now()), drv: "", type: "", veh: "" }; }
+      $("lbPanel").classList.add("open"); closeMenuSafe(); document.body.classList.remove("menu-open"); $("drw").classList.remove("open");
+      lbRender();
+    }
+    function lbSetF(k, v) { lbF[k] = v; lbRender(); }
+    async function lbRender() {
+      const L = lbFiltered(), T = lbTot(L), all = lbRows();
+      const opts = (k, list, lab) => `<select class="ms" onchange="lbSetF('${k}',this.value)"><option value="">${lab}: All</option>${list.map(x => `<option ${lbF[k] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+      const drvs = [...new Set(lb.drivers.concat(all.map(r => r.drv)))], vehs = [...new Set(lb.vehicles.concat(all.map(r => r.veh)))];
+      const row = r => `<div class="lbr${r.type === "Personal" ? " per" : ""}${r.void ? " v" : ""}" onclick="lbDetail(${r.sn})">
+          <div class="a"><b>${SN(r.sn)}</b> ${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} ${new Date(r.t0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} • ${esc(r.drv)} <span class="tg ${r.type === "Office" ? "o" : "pe"}">${r.type === "Office" ? "💼 Office" : "🏠 Personal"}</span>${r.void ? ' <span class="tg x">VOID</span>' : ""}</div>
+          <div class="b">${esc(r.from)} → ${esc(r.to)}</div>
+          <div class="c">${esc(r.cust)} • Odo <b>${r.odoKm} km</b> • GPS ${r.gpsKm} km • ${r.cur} ${(+r.total).toFixed(2)} ${r.flags.length ? "⚠️" : "✅"}${r.edited ? " ✏️" : ""}${r.photo ? " 📷" : ""}</div></div>`;
+      $("lbBody").innerHTML = `
+        ${lb.cur ? `<div class="lbcur">🔴 Trip running: ${esc(lb.cur.drv)} • ${lb.cur.type} • ${lb.cur.gpsKm.toFixed(1)} km<button class="mb" style="background:#dc2626" onclick="lbEndForm()">■ End trip</button></div>` : `<button class="mb" style="width:100%;background:#16a34a;margin-bottom:10px" onclick="lbStartFree()">▶ Start a trip (without route)</button>`}
+        <div class="lbf"><input class="mi" type="date" value="${lbF.from}" onchange="lbSetF('from',this.value)" /><input class="mi" type="date" value="${lbF.to}" onchange="lbSetF('to',this.value)" /></div>
+        <div class="lbf">${opts("drv", drvs, "Driver")}${opts("type", ["Office", "Personal"], "Type")}</div>
+        <div class="lbf">${opts("veh", vehs, "Vehicle")}</div>
+        <div class="lbtiles"><div><b>${T.n}</b><span>Trips (${T.off} 💼 • ${T.per} 🏠)</span></div><div><b>${T.odo} km</b><span>Odometer</span></div><div><b>${T.gps} km</b><span>GPS</span></div>
+          <div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>${T.cur === "₹" ? "Tolls" : "Salik"}</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div></div>
+        <div class="lbver" id="lbVer">🔐 Checking…</div>
+        <div class="mr"><button class="mb" style="flex:1;background:#15803d" onclick="lbExcel()">📊 Excel</button><button class="mb" style="flex:1;background:#b91c1c" onclick="lbPdf()">📄 PDF</button></div>
+        ${lb.url ? `<div class="lbh" style="text-align:center">☁️ Google Sheet: ${lb.q.length ? lb.q.length + " waiting to send" : "all sent ✓"}</div>` : ""}
+        <div style="margin-top:8px">${L.slice().reverse().slice(0, 150).map(row).join("") || '<div class="note">No trips in these filters.</div>'}</div>
+        <details class="card" style="margin-top:12px" ${lbMgr ? "open" : ""}><summary style="font-weight:900">🔑 Manager</summary><div id="lbMgrBox"></div></details>`;
+      lbMgrUI();
+      if (!lbVer) lbVer = await lbVerify();
+      const v = lbVer; if ($("lbVer")) { $("lbVer").className = "lbver " + (v.ok ? "ok" : "bad"); $("lbVer").textContent = v.ok ? `🔐 Verified: ${v.n} records, no gaps, no changes` : `⚠️ Not verified: ${v.why}`; }
+    }
+    function lbDetail(sn) {
+      const r = lbRows().find(x => x.sn === sn); if (!r) return;
+      const t = (a, b) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`;
+      lbOpen(`<div class="lbm-t">${SN(r.sn)} ${r.void ? '<span class="tg x">VOID</span>' : ""}</div><table class="lbdt">
+        ${t("Date", new Date(r.t0).toLocaleString("en-GB"))}${t("End", new Date(r.t1).toLocaleTimeString("en-GB"))}${t("Driver", esc(r.drv))}${t("Vehicle", esc(r.veh))}${t("Type", r.type)}${t("Customer / purpose", esc(r.cust))}
+        ${t("From", esc(r.from))}${t("To", esc(r.to))}${r.stops ? t("Stops", esc(r.stops)) : ""}${t("Route", esc(r.via || "—"))}${t("Odometer", `${r.odoS} → ${r.odoE} = ${r.odoKm} km`)}${t("GPS km", r.gpsKm)}
+        ${t("Fuel", `${r.fuelL} L • ${r.cur} ${r.fuelC}`)}${t(r.cur === "₹" ? "Tolls" : "Salik (est.)", r.cur + " " + r.salik)}${t("Total", r.cur + " " + r.total)}${r.note ? t("Note", esc(r.note)) : ""}
+        ${t("Check", r.flags.length ? "⚠️ " + r.flags.join(", ") : "✅ OK")}${r.edited ? t("Edited by manager", esc(r.edited)) : ""}${t("Security code", r.h.slice(0, 8).toUpperCase())}</table>
+        <div id="lbPhV"></div><button class="mb" style="width:100%;margin-top:10px" onclick="lbClose()">Close</button>`);
+      if (r.photo) dbTx("readonly", q => q.get("rc" + sn)).then(d => { if (d && $("lbPhV")) $("lbPhV").innerHTML = `<img src="${d}" style="width:100%;border-radius:12px;margin-top:8px" />`; }).catch(() => {});
+    }
+
+    /* ---------- manager (PIN) ---------- */
+    function lbMgrUI() {
+      const b = $("lbMgrBox"); if (!b) return;
+      if (!lb.pin) { b.innerHTML = `<div class="note">Set a manager PIN first. Only the manager can change drivers, vehicles, settings and correct trips.</div><div class="mr"><input class="mi" id="lbP1" type="password" inputmode="numeric" placeholder="New PIN (4–8 digits)" /><button class="mb" onclick="lbSetPin()">Set</button></div>`; return; }
+      if (!lbMgr) { b.innerHTML = `<div class="mr"><input class="mi" id="lbP1" type="password" inputmode="numeric" placeholder="Manager PIN" /><button class="mb" onclick="lbUnlock()">Unlock</button></div><div class="lbe" id="lbPE"></div>`; return; }
+      const list = (k, ph) => `${lb[k].map((x, i) => `<div class="li-row"><span>${esc(x)}</span><button onclick="lbDel('${k}',${i})">✕</button></div>`).join("")}<div class="mr"><input class="mi" id="lbAdd_${k}" placeholder="${ph}" /><button class="mb" onclick="lbAdd('${k}')">Add</button></div>`;
+      b.innerHTML = `<div class="lbl">👤 Drivers</div>${list("drivers", "Driver name")}<div class="lbl">🚙 Vehicles</div>${list("vehicles", "Plate number")}
+        <div class="lbl">🏢 Company name (on reports)</div><div class="mr"><input class="mi" id="lbCo" value="${esc(lb.company)}" placeholder="Your Company LLC" /><button class="mb" onclick="lb.company=$('lbCo').value.trim();lbSave(true);showHud('Saved')">Save</button></div>
+        <div class="lbl">☁️ Google Sheet link + company code</div><input class="mi" id="lbU" value="${esc(lb.url)}" placeholder="https://script.google.com/macros/s/…/exec" /><div class="mr" style="margin-top:6px"><input class="mi" id="lbK" value="${esc(lb.code)}" placeholder="Company code (same as in the script)" /><button class="mb" onclick="lbSetSheet()">Save</button></div>
+        <div class="lbl">✏️ Correct a trip (original is kept)</div><div class="mr"><input class="mi" id="lbFs" type="number" placeholder="Trip no." style="max-width:90px" /><select class="ms" id="lbFf"><option value="odoS">Start km</option><option value="odoE">End km</option><option value="cust">Customer / purpose</option><option value="type">Type (Office/Personal)</option><option value="drv">Driver</option><option value="to">To</option><option value="void">Cancel trip (VOID)</option></select></div>
+        <div class="mr" style="margin-top:6px"><input class="mi" id="lbFv" placeholder="New value" /><input class="mi" id="lbFw" placeholder="Reason" /></div><button class="mb" style="width:100%;margin-top:6px;background:#b45309" onclick="lbFix()">Save correction</button><div class="lbe" id="lbFE"></div>
+        <div class="lbl">📒 Log Book on Go now</div><button class="mb" style="width:100%;background:${lb.on ? "#16a34a" : "#64748b"}" onclick="lb.on=!lb.on;lbSave(true);lbRender()">${lb.on ? "ON – asks driver at every trip" : "OFF"}</button>
+        <div class="mr" style="margin-top:10px"><input class="mi" id="lbP2" type="password" inputmode="numeric" placeholder="Change PIN" /><button class="mb" onclick="lbSetPin(true)">Change</button></div>
+        <button class="mb" style="width:100%;margin-top:8px;background:#475569" onclick="lbMgr=false;lbRender()">🔒 Lock</button>`;
+    }
+    async function lbSetPin(chg) {
+      const p = ($(chg ? "lbP2" : "lbP1").value || "").trim(); if (!/^\d{4,8}$/.test(p)) { showHud("PIN must be 4–8 digits", "warn"); return; }
+      lb.pin = await sha("pin:" + p); lbSave(true); lbMgr = true; showHud("🔑 Manager PIN saved"); lbRender();
+    }
+    async function lbUnlock() {
+      const p = ($("lbP1").value || "").trim();
+      if (Date.now() < (lbUnlock.wait || 0)) { $("lbPE").textContent = "Too many tries. Wait 1 minute."; return; }
+      if (await sha("pin:" + p) === lb.pin) { lbMgr = true; lbUnlock.n = 0; lbRender(); }
+      else { lbUnlock.n = (lbUnlock.n || 0) + 1; if (lbUnlock.n >= 5) { lbUnlock.wait = Date.now() + 60000; lbUnlock.n = 0; } $("lbPE").textContent = "Wrong PIN"; }
+    }
+    function lbAdd(k) { const v = ($("lbAdd_" + k).value || "").trim(); if (v && !lb[k].includes(v)) { lb[k].push(v); lbSave(true); } lbRender(); }
+    function lbDel(k, i) { lb[k].splice(i, 1); lbSave(true); lbRender(); }
+    function lbSetSheet() { lb.url = ($("lbU").value || "").trim(); lb.code = ($("lbK").value || "").trim(); lbSave(true); showHud(lb.url ? "☁️ Google Sheet saved – sending trips…" : "Google Sheet off"); if (lb.url) { lb.q = lb.trips.map(r => r.sn); lbSave(true); lbSync(); } }
+    async function lbFix() {
+      const sn = +$("lbFs").value, field = $("lbFf").value, why = ($("lbFw").value || "").trim(); let val = ($("lbFv").value || "").trim();
+      const r = lbRows().find(x => x.sn === sn); const e = m => { $("lbFE").textContent = m; };
+      if (!r) return e("No trip with this number"); if (!why) return e("Type the reason");
+      if (field === "void") val = true;
+      else if (field === "odoS" || field === "odoE") { val = +val; if (!val) return e("Type a number"); }
+      else if (field === "type" && !["Office", "Personal"].includes(val)) return e("Type Office or Personal");
+      else if (!val) return e("Type the new value");
+      await lbAppend({ kind: "fix", ref: sn, field, old: field === "void" ? false : r[field], val, why, by: "manager", t0: Date.now() });
+      showHud(`✏️ ${SN(sn)} corrected`); lbRender();
+    }
+
+    /* ---------- Google Sheet sync (only adds rows, never changes them) ---------- */
+    async function lbSync() {
+      if (!lb.url || !lb.q.length || lbSync.busy || !navigator.onLine) return;
+      lbSync.busy = true;
+      try {
+        for (const sn of lb.q.slice(0, 20)) {
+          const r = lb.trips.find(x => x.sn === sn); if (!r) { lb.q = lb.q.filter(x => x !== sn); continue; }
+          const body = { code: lb.code, company: lb.company, ...r, odoKm: r.kind === "trip" ? Math.max(0, r.odoE - r.odoS) : undefined, date: new Date(r.t0).toISOString() };
+          if (r.photo) { try { body.receipt = await dbTx("readonly", q => q.get("rc" + sn)); } catch (_) {} }
+          const res = await fetch(lb.url, { method: "POST", body: JSON.stringify(body) });
+          const j = await res.json().catch(() => ({}));
+          if (!j.ok) { if (j.err === "code") showHud("☁️ Company code does not match the Google Sheet", "warn"); break; }
+          lb.q = lb.q.filter(x => x !== sn); lbSave(true);
+        }
+      } catch (_) {}
+      lbSync.busy = false;
+    }
+    setInterval(lbSync, 60000); window.addEventListener("online", lbSync);
+
+    /* ---------- export: Excel (.xlsx) and PDF ---------- */
+    const lbCols = [["No.", r => SN(r.sn)], ["Date", r => new Date(r.t0).toLocaleDateString("en-GB")], ["Start", r => new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })], ["End", r => new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })],
+      ["Driver", r => r.drv], ["Vehicle", r => r.veh], ["Type", r => r.void ? "VOID" : r.type], ["Customer / purpose", r => r.cust], ["From", r => r.from], ["To", r => r.to], ["Stops", r => r.stops || ""], ["Route", r => r.via || ""],
+      ["Odo start", r => +r.odoS], ["Odo end", r => +r.odoE], ["Odo km", r => r.odoKm], ["GPS km", r => +r.gpsKm], ["Fuel L", r => +r.fuelL], ["Fuel cost", r => +r.fuelC], ["Salik / toll", r => +r.salik], ["Total", r => +r.total], ["Currency", r => r.cur],
+      ["Check", r => r.flags.length ? "⚠ " + r.flags.join("; ") : "OK"], ["Edited by manager", r => r.edited || ""], ["Note", r => r.note || ""], ["Receipt", r => r.photo ? "Yes" : ""], ["Code", r => r.h.slice(0, 8).toUpperCase()]];
+    function lbFileName(ext) { return `Log Book ${lbF.from || lbF.to ? (lbF.from || "start") + " to " + (lbF.to || "today") : "all trips"}${lbF.drv ? " " + lbF.drv : ""}${lbF.type ? " " + lbF.type : ""}.${ext}`.replace(/[^\w .-]/g, "").replace(/\s+/g, " "); }
+    async function lbShareFile(blob, name) {
+      const file = new File([blob], name, { type: blob.type });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+    }
+    // tiny .xlsx writer (no internet needed)
+    function xlsx(sheets) {
+      const enc = new TextEncoder(), X = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+      const col = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+      const sheetXml = rows => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${rows[0].map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(40, Math.max(9, ...rows.map(r => String(r[i] ?? "").length + 2)))}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => { const ref = col(ci) + (ri + 1), s = ri === 0 ? ' s="1"' : ""; return typeof v === "number" && isFinite(v) ? `<c r="${ref}"${s}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${X(v ?? "")}</t></is></c>`; }).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${col(rows[0].length - 1)}${rows.length}"/></worksheet>`;
+      const files = [["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+        ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${X(s[0])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`],
+        ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+        ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1430"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+        ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s[1])])];
+      // zip (stored, no compression)
+      const crcT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+      const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+      const parts = [], cen = []; let off = 0;
+      for (const [name, txt] of files) {
+        const nb = enc.encode(name), data = enc.encode(txt), c = crc(data), h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true);
+        parts.push(new Uint8Array(h.buffer), nb, data);
+        const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, c, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+        cen.push(new Uint8Array(ch.buffer), nb); off += 30 + nb.length + data.length;
+      }
+      const cl = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+      return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+    function lbSummary(L) {
+      const g = {}; L.filter(r => !r.void).forEach(r => { const k = r.drv + "|" + r.type; g[k] = g[k] || { drv: r.drv, type: r.type, n: 0, odo: 0, gps: 0, fuel: 0, tot: 0 }; const x = g[k]; x.n++; x.odo += r.odoKm; x.gps += +r.gpsKm; x.fuel += +r.fuelL; x.tot += +r.total; });
+      return Object.values(g).sort((a, b) => (a.drv + a.type).localeCompare(b.drv + b.type));
+    }
+    async function lbExcel() {
+      const L = lbFiltered(), T = lbTot(L), v = lbVer || await lbVerify();
+      const trips = [lbCols.map(c => c[0])].concat(L.map(r => lbCols.map(c => c[1](r))));
+      const sum = [["Driver", "Type", "Trips", "Odo km", "GPS km", "Fuel L", "Total cost"]].concat(lbSummary(L).map(x => [x.drv, x.type, x.n, x.odo, +x.gps.toFixed(1), +x.fuel.toFixed(1), +x.tot.toFixed(2)]))
+        .concat([[], ["TOTAL", "", T.n, T.odo, T.gps, T.fuel, T.tot], [], ["Company", lb.company || ""], ["Period", `${lbF.from || "all"} to ${lbF.to || "today"}`], ["Filters", `Driver: ${lbF.drv || "All"} • Type: ${lbF.type || "All"} • Vehicle: ${lbF.veh || "All"}`], ["Created", new Date().toLocaleString("en-GB")], ["Check", v.ok ? `Verified – ${v.n} records, no gaps, no changes. Code ${lb.last.slice(0, 8).toUpperCase()}` : "NOT VERIFIED – " + v.why]]);
+      await lbShareFile(xlsx([["Trips", trips], ["Summary", sum]]), lbFileName("xlsx"));
+    }
+    async function lbPdf() {
+      const w = window.open("", "_blank");   // must open right away (iPhone)
+      const L = lbFiltered(), T = lbTot(L), v = lbVer || await lbVerify(), S = lbSummary(L);
+      const hdr = ["No.", "Date", "Driver", "Type", "Customer / purpose", "From → To", "Route", "Odo start / end", "Odo km", "GPS km", "Check", "Fuel L", "Fuel", "Salik", "Total", "Code"];
+      const tr = r => `<tr class="${r.type === "Personal" ? "p" : ""}${r.void ? " v" : ""}"><td>${SN(r.sn)}</td><td>${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}<br><small>${new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}–${new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</small></td><td>${esc(r.drv)}</td><td>${r.void ? "VOID" : r.type === "Office" ? "💼 Office" : "🏠 Personal"}</td><td>${esc(r.cust)}${r.edited ? "<br><small>✏️ " + esc(r.edited) + "</small>" : ""}</td><td><b>${esc(r.from)}</b><br><small>→ ${esc(r.to)}</small></td><td>${esc(r.via || "")}</td><td class="n">${r.odoS}<br><small>${r.odoE}</small></td><td class="n b">${r.odoKm}</td><td class="n">${r.gpsKm}</td><td class="c">${r.flags.length ? "⚠️" : "✅"}</td><td class="n">${r.fuelL}</td><td class="n">${(+r.fuelC).toFixed(2)}</td><td class="n">${r.salik}</td><td class="n b">${(+r.total).toFixed(2)}</td><td class="c k">${r.h.slice(0, 6).toUpperCase()}</td></tr>`;
+      const flagged = L.filter(r => r.flags.length);
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(lbFileName("pdf"))}</title><style>
+        @page{size:A4 landscape;margin:9mm}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        h1{font-size:20px;margin:0}.m{font-size:11px;color:#475569}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+        .f span{display:inline-block;border:1.5px solid #bfdbfe;color:#1e3a8a;border-radius:99px;padding:3px 9px;font-size:10.5px;font-weight:700;margin:0 4px 6px 0}
+        .t{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 8px}.t div{background:#f1f5f9;border-radius:10px;padding:6px 8px}.t b{display:block;font-size:15px}.t span{font-size:9.5px;color:#64748b;font-weight:700}
+        table{width:100%;border-collapse:collapse;font-size:8.6px}th{background:#0b1430;color:#fff;text-align:left;padding:5px 4px}td{padding:4px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+        small{color:#64748b}.n{text-align:right}.c{text-align:center}.b{font-weight:800}.k{font-family:monospace}tr.p td{background:#fff7ed}tr.v td{text-decoration:line-through;color:#94a3b8}
+        tfoot td{font-weight:800;background:#f1f5f9;border-top:2px solid #0b1430}.ok{color:#15803d;font-weight:800}.bad{color:#b91c1c;font-weight:800}
+        .s{margin-top:10px;display:flex;gap:14px}.s table{font-size:10px;width:auto}.btn{position:fixed;right:12px;bottom:12px;background:#b91c1c;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px}
+        @media print{.btn{display:none}}</style></head><body>
+        <button class="btn" onclick="print()">🖨️ Save as PDF</button>
+        <div class="top"><div><h1>🚗 Vehicle Trip Report</h1><div class="m">${esc(lb.company || "")}${lbF.veh ? " • Vehicle: " + esc(lbF.veh) : ""}</div></div><div class="m" style="text-align:right">Period: ${lbF.from || "all"} – ${lbF.to || "today"}<br>Created: ${new Date().toLocaleString("en-GB")}</div></div>
+        <div class="f"><span>👤 Driver: ${esc(lbF.drv || "All")}</span><span>💼🏠 Type: ${esc(lbF.type || "All")}</span><span>🚙 Vehicle: ${esc(lbF.veh || "All")}</span></div>
+        <div class="t"><div><b>${T.n}</b><span>Trips (${T.off} office • ${T.per} personal)</span></div><div><b>${T.odo} km</b><span>Odometer</span></div><div><b>${T.gps} km</b><span>GPS</span></div><div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>Salik / tolls</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div></div>
+        <table><thead><tr>${hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${L.map(tr).join("")}</tbody>
+        <tfoot><tr><td colspan="8">TOTAL (${T.n} trips)</td><td class="n">${T.odo}</td><td class="n">${T.gps}</td><td></td><td class="n">${T.fuel}</td><td class="n">${T.fuelC}</td><td class="n">${T.sal}</td><td class="n">${T.tot}</td><td></td></tr></tfoot></table>
+        <div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
+        <div style="font-size:10.5px">${flagged.length ? `<b>⚠️ Needs checking (${flagged.length}):</b><br>${flagged.map(r => `${SN(r.sn)} ${esc(r.drv)}: ${esc(r.flags.join(", "))}`).join("<br>")}` : "✅ No trips need checking"}</div></div>
+        <p class="${v.ok ? "ok" : "bad"}" style="font-size:10.5px;margin-top:8px">${v.ok ? `🔐 Verified: ${v.n} records, serial numbers without gaps, no changes. Check code ${lb.last.slice(0, 8).toUpperCase()}` : "⚠️ NOT VERIFIED – " + esc(v.why)}</p>
+        <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script></body></html>`;
+      if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+      else lbShareFile(new Blob([html], { type: "text/html" }), lbFileName("html"));
+    }
 
     /* ================= Start ================= */
     window.addEventListener("DOMContentLoaded", () => {
