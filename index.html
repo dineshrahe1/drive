@@ -76,6 +76,8 @@
     .sheet-hint{font-size:12px;text-align:center;opacity:.6;font-weight:800;margin:-6px 0 6px}
     .road-now{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sheet-h) + 12px);z-index:21;background:#0f172a;color:#fff;font-weight:900;font-size:16px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.35);display:none;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     body[data-mode=nav] .road-now.on{display:block}
+    .road-now{max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;bottom:calc(var(--sheet-h) + 10px)!important}
+    body[data-mode=nav] .lb{bottom:calc(var(--sheet-h) + 62px)}
     .imp-ic{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #0f172a;display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer}
     .imp-ic.big{width:48px;height:48px;font-size:28px}
     .p{display:none}
@@ -185,6 +187,26 @@
     .sos-pop a{display:block;margin:8px 0;padding:14px;border-radius:12px;color:#fff;font-weight:900;font-size:18px;text-decoration:none;text-align:center}
     .cam-ban{position:fixed;left:70px;right:70px;top:calc(var(--top-h) + 12px);z-index:44;background:#fecaca;color:#7f1d1d;border:2px solid rgba(127,29,29,.35);border-radius:12px;padding:9px 10px;font-weight:900;font-size:16px;line-height:1.2;display:none;text-align:center;white-space:nowrap;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:background .5s,color .5s}
     .cam-ban.on{display:block}
+    body.reg-in .salik-chip{display:none}
+    .cam-ban{background:#dc2626!important;color:#fff!important;padding:0!important;border:2px solid #7f1d1d!important}
+    .cam-ban .cf{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#991b1b,#450a0a);transition:width 1s linear}
+    .cam-ban .cf:after{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:#fde047;box-shadow:0 0 12px #fde047}
+    .cam-ban .ct{position:relative;padding:9px 10px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+    .exit-row{display:none;align-items:center;gap:8px;margin-top:9px;font-weight:900;font-size:17px;color:#fff;min-width:0}
+    .exit-row.on{display:flex}
+    .exit-b{background:#fff;color:#0b1220;border-radius:7px;padding:3px 9px;font-size:15px;white-space:nowrap;font-weight:900}
+    .exit-d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lanes .ln{margin:0 2px}
+    .lanes .ln+.ln{box-shadow:-5px 0 0 -3px rgba(255,255,255,.35)}
+    .lanes .ln.ok+.ln,.lanes .ln+.ln.ok{box-shadow:none}
+    .lanes .ln.ok{box-shadow:0 0 14px rgba(34,197,94,.7)!important}
+    .cam-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:camPop .35s ease-out}
+    .cam-pin .b{background:#dc2626;color:#fff;border:3px solid #fff;border-radius:14px;padding:4px 8px;font-weight:900;font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
+    .cam-pin .t{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fff;margin-top:-1px}
+    @keyframes camPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+    .nxt-lbl{background:#1e3a8a;color:#fff;font-weight:900;font-size:14px;padding:6px 10px;border-radius:10px;border:2px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.4);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transform:translateY(-22px)}
+    .stop-pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#f97316;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+    .stop-pin span{transform:rotate(45deg);color:#fff;font-weight:900;font-size:15px}
     .cam-ban b{font-size:22px}
     .fr-banner{position:fixed;left:10px;right:10px;top:calc(var(--top-h) + 12px);z-index:47;background:#065f46;color:#fff;border-radius:16px;padding:12px;display:none;box-shadow:0 12px 28px rgba(0,0,0,.4);font-weight:900}
     .fr-banner.open{display:block}
@@ -208,6 +230,7 @@
         <div class="turn-road" id="turnRoad">Starting route…</div>
       </div>
     </div>
+    <div class="exit-row" id="exitRow"></div>
     <div class="lanes" id="laneRow"></div>
     <div class="and-then" id="andThenLine">Follow the blue route</div>
   </div>
@@ -274,19 +297,20 @@
       <h4>🔊 Sound</h4>
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
-          <option value="voice">Phone voice + siren (song pauses)</option>
-          <option value="myvoice">✅ My AI voice files + siren (song keeps playing)</option>
+          <option value="voice">✅ Female voice + siren</option>
+          <option value="myvoice">My AI voice files + siren (female voice if a file is missing)</option>
           <option value="silent">Silent (screen only)</option>
         </select>
       </div>
       <div class="mr">
         <select class="ms" id="audSel" onchange="setAudioMode(this.value)">
-          <option value="mix">Play over music (car / CarPlay)</option>
+          <option value="duck">🔉 Lower music while voice speaks (like Waze)</option>
+          <option value="mix">Music stays loud, voice on top</option>
           <option value="loud">Loud – works on silent switch (pauses music)</option>
         </select>
       </div>
       <div class="mr">
-        <button class="mb g" style="flex:1" onclick="speakTest('In 400 meters, turn right')">🗣️ Test Voice</button>
+        <button class="mb g" style="flex:1" onclick="speakTest('In 400 meters, take right turn')">🗣️ Test Voice</button>
         <button class="mb r" style="flex:1" onclick="testSiren()">🚨 Test Siren</button>
       </div>
       <div class="mr">
@@ -433,7 +457,7 @@
     <div class="np-top"><span>➕ Add stop • 🔀 Route</span><button class="xbtn" onclick="closeNavPop()">✕</button></div>
     <div style="font-weight:900;margin:2px 0 6px">➕ Add a stop on the way</div>
     <div class="goal-row" id="stopChips"></div>
-    <div class="mr"><input class="mi" id="stopQ" placeholder="Search petrol, cafe, ATM…" autocomplete="off" /><button class="mb" onclick="stopSearch($('stopQ').value)">Go</button></div>
+    <div class="mr"><input class="mi" id="stopQ" placeholder="Search petrol, cafe, ATM…" autocomplete="off" oninput="stopType(this.value)" onkeydown="if(event.key==='Enter')stopSearch(this.value)" /><button class="mb" onclick="stopSearch($('stopQ').value)">Go</button></div>
     <div id="stopRes"></div>
     <div id="stopList"></div>
     <div style="font-weight:900;margin:10px 0 6px">🔀 Route</div>
@@ -460,7 +484,7 @@
       <button class="chip" onclick="goPreset('work')">💼 Work</button>
       <button class="chip" onclick="findFuel()">⛽ Petrol</button>
       <span id="placeChips" style="display:contents"></span>
-      <button class="chip" onclick="toggleSalik()">Salik gates: <span id="salikTxt">0</span></button>
+      <button class="chip salik-chip" onclick="toggleSalik()">Salik gates: <span id="salikTxt">0</span></button>
     </div>
 
     <div class="p p-search" id="sugBox"></div>
@@ -713,7 +737,7 @@
     function toggleSat() { st.sat = !st.sat; save(); applyStyle(); showHud(st.sat ? "Satellite view" : "Street map"); }
 
     /* ================= Map overlays ================= */
-    const geo = { alts: EMPTY, route: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
+    const geo = { alts: EMPTY, route: EMPTY, rtrf: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
     function setGeo(id, data) {
       geo[id] = data;
       const s = map && map.getSource(id);
@@ -732,6 +756,7 @@
       add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
       add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
+      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": W, "line-opacity": 1 } });
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
       add({ id: "cams-c", type: "circle", source: "cams", minzoom: 9, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 4, 16, 9], "circle-color": "#dc2626", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
       add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
@@ -753,9 +778,14 @@
     }
 
     /* ================= Sound ================= */
+    // Sound: "ambient" = your music keeps playing. While a voice speaks we ask iPhone for a short "transient" sound
+    // (it lowers the music like Waze), then give the sound back so the music comes back up.
     function applyAudioSession() {
-      try { if (navigator.audioSession) navigator.audioSession.type = st.snd === "myvoice" ? "ambient" : st.audioMode === "loud" ? "playback" : "transient"; } catch (_) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = st.audioMode === "loud" ? "playback" : "ambient"; } catch (_) {}
     }
+    let duckT = 0;
+    function duckOn() { clearTimeout(duckT); if (st.audioMode !== "duck") return; try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (_) {} }
+    function duckOff() { clearTimeout(duckT); duckT = setTimeout(() => { if (!vBusy) applyAudioSession(); }, 700); }
     function setAudioMode(v) { st.audioMode = v; save(); applyAudioSession(); testSiren(); }
     function makeSirenWav() {
       const sr = 22050, dur = 1.3, n = Math.floor(sr * dur);
@@ -780,14 +810,6 @@
       if (unlocked) return;
       unlocked = true;
       applyAudioSession();
-      if (st.snd !== "myvoice") try {
-        sirenAudio = new Audio(makeSirenWav());
-        sirenAudio.preload = "auto";
-        sirenAudio.muted = true;
-        const p = sirenAudio.play();
-        const done = () => { try { sirenAudio.pause(); sirenAudio.currentTime = 0; } catch (_) {} sirenAudio.muted = false; };
-        if (p && p.then) p.then(done).catch(done); else done();
-      } catch (_) {}
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC && !audioCtx) audioCtx = new AC();
@@ -813,35 +835,69 @@
         o.start(now); o.stop(now + 1.27);
       } catch (_) {}
     }
-    function playSiren() {
-      if (st.snd === "silent") return;
-      unlockAudio();
-      if (sirenAudio && st.snd !== "myvoice") {
-        try { sirenAudio.currentTime = 0; const p = sirenAudio.play(); if (p && p.catch) p.catch(webAudioSiren); return; } catch (_) {}
-      }
-      webAudioSiren();
-    }
+    function playSiren() { unlockAudio(); sirenN(2); }
     function pickVoice(code) {
       try {
         const vs = speechSynthesis.getVoices();
         return vs.find(v => v.lang === code) || vs.find(v => v.lang.startsWith(code.slice(0, 2))) || null;
       } catch (_) { return null; }
     }
-    function speak(txt, force = false) {
-      if (st.snd === "silent" || !("speechSynthesis" in window)) return;
-      unlockAudio();
-      const code = "en-GB";
-      const go = () => {
+    function speak(txt, force = false) { say("_", txt, force); }
+    // ---- female voice ----
+    const FEM = /samantha|karen|moira|tessa|serena|martha|catherine|kate|stephanie|fiona|victoria|allison|ava\b|susan|zira|hazel|libby|sonia|veena|aditi|raveena|heera|neerja|isha|female|woman|siri.*(voice ?[24])/i;
+    const MALE = /daniel|alex|fred|oliver|arthur|rishi|aaron|\btom\b|gordon|ralph|\bmale\b/i;
+    function pickFemale(lang) {
+      try {
+        const en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+        const same = en.filter(v => v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase()), pool = same.concat(en);
+        return pool.find(v => FEM.test(v.name) && /enhanced|premium|natural/i.test(v.name)) || pool.find(v => FEM.test(v.name)) || pool.find(v => !MALE.test(v.name)) || pool[0] || null;
+      } catch (_) { return null; }
+    }
+    try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (_) {}
+    // ---- voice queue: one message at a time, never cut in the middle ----
+    const VQ = [], vKeep = []; let vBusy = false, lastVoiceEnd = 0;
+    function speakP(txt) {
+      return new Promise(res => {
+        if (!("speechSynthesis" in window)) return res();
+        const D = ALT[st.lang], code = LCODE[st.lang];
+        let t = txt, lang = regionNow() === "india" ? "en-IN" : "en-GB";
+        if (D && code && pickVoice(code)) { const m = txt.match(/^Speed limit changed to (\d+)$/), tr = D[txt] || (m && D["Speed limit"] ? D["Speed limit"] + " " + m[1] : ""); if (tr) { t = tr; lang = code; } }
+        const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = 1; u.pitch = 1.05; u.volume = Math.min(1, st.vol);
+        const v = lang.startsWith("en") ? pickFemale(lang) : pickVoice(lang); if (v) u.voice = v;
+        vKeep.push(u); if (vKeep.length > 8) vKeep.shift();          // keep it alive, else iPhone can cut it
+        let done = false; const tm = setTimeout(() => fin(), 3000 + t.length * 120);
+        function fin() { if (done) return; done = true; clearTimeout(tm); res(); }
+        u.onend = fin; u.onerror = fin;
+        try { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } catch (_) { fin(); }
+      });
+    }
+    function playClipP(k) {
+      return new Promise(res => {
+        const b = clips[st.lang + "_" + k] || clips[k], ctx = ensureCtx(); if (!b || !ctx) return res();
         try {
-          if (speechSynthesis.paused) speechSynthesis.resume();
-          const u = new SpeechSynthesisUtterance(txt);
-          u.volume = st.vol; u.rate = 0.98; u.lang = code;
-          const v = pickVoice(code); if (v) u.voice = v;
-          speechSynthesis.speak(u);
-        } catch (_) {}
-      };
-      if (force && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); setTimeout(go, 150); }
-      else go();
+          const n = ctx.createBufferSource(), g = ctx.createGain(), c = ctx.createDynamicsCompressor(), d = b.getChannelData(0); let m = .01;
+          for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i]));
+          g.gain.value = Math.min(12, 1.8 / m) * st.vol; n.buffer = b; n.connect(g); g.connect(c); c.connect(ctx.destination);
+          clipSrc = n; let done = false; const fin = () => { if (done) return; done = true; if (clipSrc === n) clipSrc = null; res(); };
+          n.onended = fin; setTimeout(fin, b.duration * 1000 + 1200); n.start();
+        } catch (_) { res(); }
+      });
+    }
+    // Bluetooth / CarPlay sleep after a quiet moment and cut the first word: wake them with a tiny quiet sound first
+    async function warmRoute() {
+      if (Date.now() - lastVoiceEnd < 4000) return;
+      const ctx = ensureCtx(); if (!ctx) return;
+      try { const n = Math.floor(ctx.sampleRate * 0.45), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.0006; const x = ctx.createBufferSource(); x.buffer = b; x.connect(ctx.destination); x.start(); } catch (_) {}
+      await nap(350);
+    }
+    async function pumpVoice() {
+      if (vBusy) return;
+      const it = VQ.shift(); if (!it) { duckOff(); return; }
+      if (Date.now() - it.t > 15000) return pumpVoice();         // too old, skip
+      vBusy = true; unlockAudio(); duckOn();
+      try { await warmRoute(); if (hasClip(it.key)) await playClipP(it.key); else await speakP(it.txt); } catch (_) {}
+      lastVoiceEnd = Date.now(); await nap(220); vBusy = false; lastVoiceEnd = Date.now();
+      pumpVoice();
     }
     function speakTest(msg) { unlockAudio(); showHud("🔊 " + msg); speak(msg, true); }
     function testSiren() {
@@ -854,7 +910,13 @@
     /* ================= Speed limit ================= */
     const TIERS = [40, 60, 80, 100, 120, 140];
     const isAUH = (lat, lng) => lat < 24.6 || (lat < 24.95 && lng < 55.0);
-    const regionNow = () => st.region === "auto" ? (isAUH(cur[0], cur[1]) ? "abudhabi" : "dxb") : st.region;
+    const isIN = (lat, lng) => lat > 6 && lat < 37.5 && lng > 68 && lng < 97.5;
+    const regionNow = () => st.region === "auto" ? (isIN(cur[0], cur[1]) ? "india" : isAUH(cur[0], cur[1]) ? "abudhabi" : "dxb") : st.region;
+    const inIndia = () => regionNow() === "india";
+    const CUR = () => inIndia() ? "₹" : "AED";
+    // India (cars): expressway 120, highway 100, city roads 50–70. Used only when the map has no limit (shown as a guess, no siren).
+    const IN_DEF = { motorway: 120, motorway_link: 60, trunk: 100, trunk_link: 60, primary: 70, primary_link: 50, secondary: 60, secondary_link: 50, tertiary: 50, unclassified: 50, residential: 30, living_street: 20 };
+    const IN_TOL = 5;   // India: siren from limit + 5 (no Dubai-style buffer)
 
     function estimateLimit(spd) {
       let i = TIERS.indexOf(est.lim);
@@ -877,28 +939,32 @@
       if (fresh || (kmh < 3 && osm.t)) return;
       osm.busy = true;
       try {
-        const d = await overpass(`[out:json][timeout:8];way(around:25,${cur[0]},${cur[1]})[highway][maxspeed];out tags;`);
-        const vals = (d.elements || []).map(e => parseInt(e.tags.maxspeed, 10)).filter(v => v >= 20 && v <= 160);
+        const d = await overpass(`[out:json][timeout:8];way(around:25,${cur[0]},${cur[1]})[highway];out tags;`);
+        const els = (d.elements || []).filter(e => IN_DEF[e.tags.highway] || e.tags.maxspeed);
+        const vals = els.map(e => parseInt(e.tags.maxspeed, 10)).filter(v => v >= 20 && v <= 160);
+        osm.guess = false;
         osm.v = vals.length ? (kmh > 70 ? Math.max(...vals) : Math.min(...vals)) : null;
+        if (!osm.v && inIndia()) { const g = els.map(e => IN_DEF[e.tags.highway]).filter(Boolean); if (g.length) { osm.v = kmh > 70 ? Math.max(...g) : Math.min(...g); osm.guess = true; } }
         if (osm.v) est.lim = TIERS.reduce((a, b) => Math.abs(b - osm.v) < Math.abs(a - osm.v) ? b : a);
       } catch (_) {}
       osm.t = Date.now(); osm.lat = cur[0]; osm.lng = cur[1]; osm.busy = false;
     }
     function roadInfo() {
-      const reg = regionNow(), buf = reg === "abudhabi" ? 0 : 20;
+      const reg = regionNow(), buf = reg === "dxb" ? 20 : 0;
       let road, src;
       if (st.roadLim !== "auto") { road = +st.roadLim; src = "Manual"; }
       else if (routeLim() && !osmFresh()) { road = routeLim(); src = "Route"; }
       else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
       else { road = est.lim; src = "Est"; }
-      const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : road + (buf ? buf - 2 : 1);
+      const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : reg === "india" ? road + IN_TOL : road + (buf ? buf - 2 : 1);
       return { road, buf, src, reg, trigger, sure: src === "Map" || src === "Manual" || src === "Route" };
     }
     function syncLimitUI() {
       const i = roadInfo();
       $("limN").textContent = (!i.sure && i.src === "Est" && curKmh < 8) ? "--" : i.road; $("limN").classList.toggle("guess", !i.sure);
       $("roadSel").value = st.roadLim;
-      const regTxt = i.reg === "abudhabi" ? "AUH 0" : "DXB +20";
+      const regTxt = i.reg === "india" ? "India +5" : i.reg === "abudhabi" ? "AUH 0" : "DXB +20";
+      syncSos(i.reg);
       $("regBtn").textContent = st.region === "auto" ? `Auto • ${regTxt}` : regTxt;
       $("regBtn").className = "mb " + (i.reg === "abudhabi" ? "r" : "g");
       if (document.activeElement !== $("sirAt")) $("sirAt").value = i.trigger;
@@ -910,7 +976,17 @@
     function toggleQuickLim() { $("quickLimPop").classList.toggle("open"); }
     function closeQuickLim() { $("quickLimPop").classList.remove("open"); }
     function pickQuickLim(v) { setRoadLim(String(v)); closeQuickLim(); showHud(v === "auto" ? "Speed limit: Auto" : `Speed limit: ${v} km/h`); }
-    function toggleRegion() { st.region = st.region === "auto" ? "dxb" : st.region === "dxb" ? "abudhabi" : "auto"; save(); syncLimitUI(); }
+    function toggleRegion() { st.region = st.region === "auto" ? "dxb" : st.region === "dxb" ? "abudhabi" : st.region === "abudhabi" ? "india" : "auto"; save(); syncLimitUI(); }
+    // SOS numbers for where you are
+    function syncSos(reg) {
+      if (syncSos.r === reg) return; syncSos.r = reg;
+      const box = $("sosPop"); if (!box) return;
+      box.querySelectorAll("a").forEach(a => a.remove());
+      const L = reg === "india" ? [["🆘 Emergency 112", "112", "#7c3aed"], ["🚓 Police 100", "100", "#1d4ed8"], ["🚑 Ambulance 108", "108", "#dc2626"], ["🚒 Fire 101", "101", "#ea580c"]]
+        : [["🚓 Police 999", "999", "#1d4ed8"], ["🚑 Ambulance 998", "998", "#dc2626"], ["🚒 Fire 997", "997", "#ea580c"]];
+      L.forEach(([t, n, c]) => { const a = document.createElement("a"); a.href = "tel:" + n; a.style.background = c; a.textContent = t; box.appendChild(a); });
+      document.body.classList.toggle("reg-in", reg === "india");
+    }
     function setRoadLim(v) { st.roadLim = v; if (v !== "auto") est.lim = +v; save(); syncLimitUI(); }
     function setCustomSiren(v) { st.sirenMode = "manual"; st.sirenAt = Math.min(220, Math.max(30, +v || 98)); save(); syncLimitUI(); }
     function setSirenAuto() { st.sirenMode = "auto"; save(); syncLimitUI(); showHud("Siren: auto from speed limit"); }
@@ -946,6 +1022,7 @@
     const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
 
     /* ================= Routes ================= */
+    const refFix = r => String(r || "").split(";")[0].trim().replace(/^([A-Za-z]{1,3})\s+(\d)/, "$1$2");
     function parseRoute(rt) {
       const pts = rt.geometry.coordinates.map(p => [p[1], p[0]]);
       const cum = [0];
@@ -964,7 +1041,8 @@
         from = best;
         const nm = cleanName(s.name), ref = cleanName(s.ref);
         const ln = s.intersections && s.intersections[0] && s.intersections[0].lanes;
-        return { lanes: ln && ln.length > 1 ? ln.map(x => ({ i: x.indications || [], v: !!x.valid })) : null, type: s.maneuver.type, mod: s.maneuver.modifier || "", exit: s.maneuver.exit, name: nm && ref ? `${nm} (${ref})` : (nm || ref), road: nm || ref, len: s.distance || 0, idx: best };
+        const exitNo = String(s.exits || "").split(";")[0].trim(), dest = cleanName(String(s.destinations || "").split(",")[0].replace(/^[^:]*:\s*/, ""));
+        return { lanes: ln && ln.length > 1 ? ln.map(x => ({ i: x.indications || [], v: !!x.valid })) : null, type: s.maneuver.type, mod: s.maneuver.modifier || "", exit: s.maneuver.exit, exitNo, dest, name: nm && ref ? `${refFix(ref)} – ${nm}` : (nm || refFix(ref)), road: nm || ref, len: s.distance || 0, idx: best };
       });
       const sum = legs.length === 1 ? cleanName(legs[0].summary) : "";
       const top = steps.filter(s => s.road).sort((a, b) => b.len - a.len).slice(0, 2).map(s => s.road);
@@ -981,8 +1059,8 @@
     }
     function scoreRoute(rt) {
       const fL = +(rt.km * st.l100 / 100 * fuelF(rt.km / Math.max(60, rt.dur) * 3600)).toFixed(1);
-      const fAed = +(fL * st.fuelPrice).toFixed(2);
-      const salAed = rt.toll === false ? 0 : +(st.salikGates * st.salikRate).toFixed(2);
+      const fAed = +(fL * (inIndia() ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
+      const salAed = inIndia() || rt.toll === false ? 0 : +(st.salikGates * st.salikRate).toFixed(2);
       const totalCost = +(fAed + salAed).toFixed(2);
       return { fL, fAed, salAed, totalCost, score: rt.mins * 1.15 + totalCost * 2.2 };
     }
@@ -1028,7 +1106,7 @@
     function useRoute(i, fit) {
       const r = routeList[i];
       if (!r) return;
-      nav.r = r; nav.idx = 0; nav.along = 0; nav.spoken = {}; nav.off = 0; nav.arrived = false;
+      nav.r = r; nav.idx = 0; nav.along = 0; nav.spoken = {}; nav.said = {}; nav.off = 0; nav.arrived = false;
       drawRoutes();
       if (fit) { if (!isNav()) setSheetMin(true, true); else requestAnimationFrame(() => fitRoute(r.pts)); }
     }
@@ -1037,6 +1115,14 @@
       setGeo("route", r ? { type: "FeatureCollection", features: [lineFeat(r.pts)] } : EMPTY);
       const alts = isNav() ? [] : routeList.map((x, i) => i === selOpt ? null : Object.assign(lineFeat(x.pts), { properties: { i } })).filter(Boolean);
       setGeo("alts", { type: "FeatureCollection", features: alts });
+      drawTrf(true);
+    }
+    function drawTrf(force) {
+      const r = routeList[selOpt] || nav.r;
+      if (!r || !r.trf || !r.trf.length) { if (drawTrf.n) { drawTrf.n = 0; setGeo("rtrf", EMPTY); } return; }
+      const a = isNav() ? nav.along * (r.limScale || 1) : -1, list = r.trf.filter(x => x.e > a);
+      if (!force && list.length === drawTrf.n) return; drawTrf.n = list.length;
+      setGeo("rtrf", { type: "FeatureCollection", features: list.map(x => Object.assign(lineFeat(x.pts), { properties: { c: x.c } })) });
     }
     function fitRoute(pts) {
       if (!map || !pts || pts.length < 2) return;
@@ -1062,7 +1148,7 @@
           <div style="min-width:0">
             <div><span class="rt-time">${r.mins} min</span>${idx === bi ? '<span class="rt-badge">BEST</span>' : ""}${r.toll == null ? "" : r.toll ? '<span class="rt-salik">Salik</span>' : '<span class="rt-salik no">No Salik</span>'}</div>
             <div class="rt-via">${esc(r.via)}</div>
-            <div class="rt-meta">Reach ${clock(offsetMins + r.mins)} • Fuel ${m.fL}L • AED ${m.totalCost}</div>${reachTxt(r)}
+            <div class="rt-meta">Reach ${clock(offsetMins + r.mins)} • Fuel ${m.fL}L • ${CUR()} ${m.totalCost}</div>${reachTxt(r)}
           </div>
           <div class="rt-km">${r.km} km</div>
         </div>`).join("");
@@ -1141,7 +1227,7 @@
     }
     async function nominatim(q) {
       try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=ae&limit=10&accept-language=en&viewbox=51.4,26.3,56.5,22.5`);
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}${inIndia() ? "&countrycodes=in" : "&countrycodes=ae&viewbox=51.4,26.3,56.5,22.5"}&limit=10&accept-language=en`);
         const d = await r.json();
         return d.map(x => {
           const parts = String(x.display_name || "").split(",").map(cleanName).filter(Boolean);
@@ -1238,7 +1324,7 @@
       if (!map || !follow) return;
       if (isNav()) {
         map.easeTo({
-          center: toLL(cur), zoom: zoomFor(kmh), bearing: st.headUp ? lastHeading : 0, pitch: st.tilt ? 50 : 0,
+          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 25 && kmh > 5 ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
           padding: { top: Math.round(innerHeight * 0.62), bottom: sheetH() + 10, left: 0, right: 0 },
           duration: instant ? 0 : 950, easing: t => t
         });
@@ -1282,7 +1368,7 @@
       if (!quiet) { st.trips = [{ n: destName, c: destC, t: Date.now(), km: nav.r.km }].concat((st.trips || []).filter(x => x.n !== destName)).slice(0, 30); renderLists(); }
       save(); syncDrv(); startGPS(); beepK("start"); lastFR = Date.now();
       const r = nav.r, m = scoreRoute(r);
-      startSnapshot = `Started ${clock(0)} • ${r.via} • ${r.mins} min / ${r.km} km • Fuel ${m.fL}L (AED ${m.fAed}) • Salik AED ${m.salAed}`;
+      startSnapshot = `Started ${clock(0)} • ${r.via} • ${r.mins} min / ${r.km} km • Fuel ${m.fL}L (${CUR()} ${m.fAed})${inIndia() ? "" : ` • Salik AED ${m.salAed}`}`;
       closeQuickLim(); document.body.classList.remove("sheet-min"); $("sheetHint").style.display = "none";
       setMode("nav");
       drawRoutes();
@@ -1320,7 +1406,6 @@
       const remain = Math.max(0, r.total - nav.along);
       if (!nav.arrived && (distM(cur[0], cur[1], destC[0], destC[1]) < 40 || (remain < 30 && b.d < 50))) {
         nav.arrived = true;
-        showHud("🏁 You have arrived: " + destName);
         say("arrived", "You have arrived", true);
         setTimeout(stopRoute, 4000);
         return;
@@ -1328,12 +1413,20 @@
       nav.off = b.d > Math.max(50, (acc || 20) * 1.5) ? nav.off + 1 : 0;
       if (nav.off >= 3 && Date.now() - nav.lastReroute > (r.real ? 15000 : 60000)) {
         nav.lastReroute = Date.now(); nav.off = 0;
-        showHud("↻ Finding a new route…");
         say("rerouting", "Rerouting");
         fetchRoute(true);
       }
       updateTurn(kmh);
       updateTrip();
+      drawTrf();
+      // car arrow sits on the road and points along it
+      if (meMarker && b.d < 25) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); }
+      // traffic jam ahead (needs TomTom key)
+      if (st.en.nav && r.trf && r.trf.length) {
+        const a = nav.along * (r.limScale || 1), j = r.trf.find(x => x.red && x.s > a + 100 && x.s < a + 1500);
+        if (j && !(nav.said || {})["j" + j.s]) { nav.said = nav.said || {}; nav.said["j" + j.s] = 1; say("traffic_ahead", "Traffic jam ahead"); }
+      }
+      if (st.en.nav && remain < 300 && remain > 60 && !(nav.said || {}).dest) { nav.said = nav.said || {}; nav.said.dest = 1; say("dest_ahead", "Your destination is ahead"); }
     }
     function nextStepIdx() {
       const r = nav.r;
@@ -1345,15 +1438,20 @@
       if (!r || !r.steps.length) return;
       const k = nextStepIdx(), s = r.steps[k];
       const dist = Math.max(0, r.cum[s.idx] - nav.along);
-      $("turnArrow").textContent = stepArrow(s);
+      const rn = (r.steps[k - 1] && r.steps[k - 1].name) || "", farAway = dist > 2000 && s.type !== "arrive";
+      $("turnArrow").textContent = farAway ? "↑" : stepArrow(s);
       $("turnDist").textContent = fmtDist(dist);
-      $("turnRoad").textContent = stepText(s);
+      $("turnRoad").textContent = farAway ? (rn ? "Continue on " + rn : "Continue straight") : stepText(s);
       document.querySelector(".nav-hdr").classList.toggle("near", dist < 300 && s.type !== "arrive");
-      const lh = dist < 1000 ? laneHtml(s) : "";
+      const ex = !farAway && (s.exitNo || (s.dest && /ramp|fork/.test(s.type)));
+      $("exitRow").innerHTML = ex ? `${s.exitNo ? `<span class="exit-b">EXIT ${esc(s.exitNo)}</span>` : ""}<span class="exit-d">${esc(s.dest || s.name || "")}</span>` : "";
+      $("exitRow").classList.toggle("on", !!ex);
+      nextLabel(s, dist);
+      const lh = dist < 1500 ? laneHtml(s) : "";
       $("laneRow").innerHTML = lh; $("laneRow").style.display = lh ? "flex" : "none";
       const n2 = r.steps[k + 1];
-      $("andThenLine").textContent = n2 ? "Then: " + stepText(n2) : `Destination: ${destName}`;
-      const rn = (r.steps[k - 1] && r.steps[k - 1].name) || ""; $("roadNow").textContent = rn; $("roadNow").classList.toggle("on", !!rn);
+      $("andThenLine").textContent = farAway ? "Then: " + stepText(s) : n2 ? "Then: " + stepText(n2) : `Destination: ${destName}`;
+      $("roadNow").textContent = rn; $("roadNow").classList.toggle("on", !!rn);
       if (!st.en.nav) return;
       const v = turnVoice(s); if (!v) return;
       const far = v.round ? 300 : kmh > 70 ? 1000 : 400, near = kmh > 70 ? 150 : 60, key = r.id + ":" + k;
@@ -1363,6 +1461,15 @@
         nav.spoken[key + "f"] = 1;
         say(v.kf || v.k, v.far(dist));
       }
+    }
+    // Waze-style label of the next road, on the map at the turn
+    let nxtM = null;
+    function nextLabel(s, dist) {
+      const show = map && s && s.name && s.type !== "arrive" && dist < 1500 && dist > 20 && nav.r;
+      if (!show) { if (nxtM) { nxtM.remove(); nxtM = null; } return; }
+      const p = nav.r.pts[s.idx], txt = (s.exitNo ? "Exit " + s.exitNo + " • " : "") + s.name;
+      if (!nxtM) { const el = document.createElement("div"); el.className = "nxt-lbl"; nxtM = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(toLL(p)).addTo(map); }
+      nxtM.setLngLat(toLL(p)); if (nxtM.getElement().textContent !== txt) nxtM.getElement().textContent = txt;
     }
     function updateTrip() {
       const r = nav.r;
@@ -1378,7 +1485,8 @@
       routeReq++; startAfter = false;
       destC = null; destName = ""; routeList = []; nav.r = null; startSnapshot = ""; stops = []; $("frBan").classList.remove("open");
       st.active = null; save();
-      setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY);
+      setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY); setGeo("rtrf", EMPTY); drawTrf.n = 0;
+      if (nxtM) { nxtM.remove(); nxtM = null; } drawStopPins(); camPin(null);
       setMode("idle");
       follow = true; $("recBtn").classList.remove("show");
       setTimeout(() => { map.resize(); map.easeTo({ center: toLL(cur), zoom: 15.5, pitch: 0, bearing: 0, padding: { top: 0, bottom: sheetH(), left: 0, right: 0 }, duration: 700 }); }, 60);
@@ -1564,7 +1672,7 @@
         lastPoiPos = [la, lo];
         loadPois({ s: la - 0.03, w: lo - 0.03, n: la + 0.03, e: lo + 0.03 }, true);
       }
-      if (st.roadLim === "auto") { if (kmh > 8) estimateLimit(kmh); if (rGrid) roadLimitTick(kmh, accuracy); else if (st.drv) refreshOsmLimit(kmh); }
+      if (st.roadLim === "auto") { if (kmh > 8) estimateLimit(kmh); if (rGrid && !inIndia()) roadLimitTick(kmh, accuracy); else if (st.drv) refreshOsmLimit(kmh); }
       $("spdN").textContent = kmh;
       if (st.drv) { speedAlerts(kmh); checkAhead(kmh); }
       else $("spdPill").classList.remove("warn", "over");
@@ -1742,7 +1850,7 @@
       if (!ttKey()) return [];
       try {
         const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/search/" : "search/2/search/") + encodeURIComponent(q) + ".json",
-          { countrySet: "AE", limit: 10, typeahead: true, language: "en-GB", ...(m === "o" ? { apiVersion: 1, geobias: `point:${cur[0].toFixed(4)},${cur[1].toFixed(4)}` } : { lat: cur[0].toFixed(4), lon: cur[1].toFixed(4) }) }));
+          { countrySet: inIndia() ? "IN" : "AE", limit: 10, typeahead: true, language: "en-GB", ...(m === "o" ? { apiVersion: 1, geobias: `point:${cur[0].toFixed(4)},${cur[1].toFixed(4)}` } : { lat: cur[0].toFixed(4), lon: cur[1].toFixed(4) }) }));
         return (j.results || []).map(x => ({ n: cleanName(x.poi ? x.poi.name : x.address.freeformAddress) || q, sub: cleanName(x.poi ? x.address.freeformAddress : x.address.municipality || ""), c: [x.position.lat, x.position.lon] }));
       } catch (_) { return []; }
     }
@@ -1754,10 +1862,11 @@
                             : { routeType: type === "f" ? "fastest" : "eco", traffic: "true", travelMode: "car", maxAlternatives: alts };
         if (st.noSalik) q.avoid = "tollRoads";
         const p = (m === "o" ? "maps/orbis/routing/calculateRoute/" : "routing/1/calculateRoute/") + loc + "/json";
-        try { const j = await ttGet(p, { ...q, sectionType: ["toll", "speedLimit"] }); j.toll = 1; return j; }
-        catch (e) { if (e.status !== 400) throw e; }
-        try { const j = await ttGet(p, { ...q, sectionType: "toll" }); j.toll = 1; return j; }
-        catch (e) { if (e.status !== 400) throw e; return ttGet(p, q); }
+        for (const sec of [["toll", "speedLimit", "traffic"], ["toll", "traffic"], ["toll", "speedLimit"], "toll"]) {
+          try { const j = await ttGet(p, { ...q, sectionType: sec }); j.toll = 1; return j; }
+          catch (e) { if (e.status !== 400) throw e; }
+        }
+        return ttGet(p, q);
       });
     }
     function ttToRoute(z, toll) {
@@ -1765,7 +1874,13 @@
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distM(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
       const dur = z.summary.travelTimeInSeconds, km = +(z.summary.lengthInMeters / 1000).toFixed(1);
       const lims = (z.sections || []).filter(x => /SPEED_?LIMIT/i.test(x.sectionType) && (x.maxSpeedLimitInKmh || x.speedLimitInKmh || x.maxSpeedInKmh)).map(x => [cum[x.startPointIndex] || 0, cum[Math.min(cum.length - 1, x.endPointIndex)] || 0, x.maxSpeedLimitInKmh || x.speedLimitInKmh || x.maxSpeedInKmh]);
-      return { lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
+      // traffic on the route: orange = slow, red = jam
+      const trf = (z.sections || []).filter(x => /TRAFFIC/i.test(x.sectionType)).map(x => {
+        const a = x.startPointIndex || 0, b = Math.min(pts.length - 1, x.endPointIndex || 0), mg = +x.magnitudeOfDelay || 0;
+        const red = mg >= 3 || /CLOSURE/i.test(x.simpleCategory || "") || (/JAM/i.test(x.simpleCategory || "") && mg >= 2);
+        return b > a ? { s: cum[a], e: cum[b], c: red ? "#dc2626" : "#f97316", red, pts: pts.slice(a, b + 1) } : null;
+      }).filter(Boolean);
+      return { trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
         toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null,
         steps: [{ type: "depart", mod: "", name: "", idx: 0, len: 0 }, { type: "arrive", mod: "", name: "", idx: pts.length - 1, len: 0 }] };
     }
@@ -1809,7 +1924,7 @@
     const GOALN = { smart: "Best", time: "Fastest", fuel: "Save fuel", km: "Less km" };
     function renderGoals() {
       const h = Object.entries({ smart: "💡 Best", time: "⚡ Fast", fuel: "⛽ Fuel", km: "📏 Less km" }).map(([g, t]) => `<button class="chip ${st.goal === g ? "on" : ""}" data-g="${g}">${t}</button>`).join("")
-        + `<button class="chip ${st.noSalik ? "on" : ""}" data-s="1">🚫 Avoid Salik: ${st.noSalik ? "ON" : "OFF"}</button>`;
+        + `<button class="chip ${st.noSalik ? "on" : ""}" data-s="1">🚫 Avoid ${inIndia() ? "tolls" : "Salik"}: ${st.noSalik ? "ON" : "OFF"}</button>`;
       $("goalRow").innerHTML = h; $("goalRow2").innerHTML = h;
     }
     function goalClick(e) {
@@ -1836,7 +1951,8 @@
       ["control_speed", "Control speed"], ["crossed_limit", "Crossed speed limit, reduce speed immediately"],
       ...[40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit changed to " + v]),
       ["camera", "Speed camera ahead"], ["signal", "Traffic signal ahead"], ["hazard", "Road hazard ahead"],
-      ["route_started", "Route started"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["arrived", "You have arrived"]];
+      ["route_started", "Route started"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["arrived", "You have arrived"],
+      ["dest_ahead", "Your destination is ahead"], ["traffic_ahead", "Traffic jam ahead"], ["stop_added", "Stop added"], ["stop_reached", "You have reached your stop"], ["gps_weak", "GPS signal weak"]];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
       : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
@@ -2070,13 +2186,23 @@
     function sirenN(n) {
       if (st.snd === "silent") return;
       const ctx = ensureCtx(); if (!ctx) return;
-      const t0 = ctx.currentTime + 0.05;
-      for (let k = 0; k < n; k++) {
-        const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + k * 0.75;
-        o.type = "sawtooth"; o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1500, t + 0.35); o.frequency.linearRampToValueAtTime(700, t + 0.7);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35 * st.vol, t + 0.03); g.gain.setValueAtTime(0.35 * st.vol, t + 0.66); g.gain.linearRampToValueAtTime(0, t + 0.7);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.72);
-      }
+      try {
+        const comp = ctx.createDynamicsCompressor(), lp = ctx.createBiquadFilter(), master = ctx.createGain();
+        lp.type = "lowpass"; lp.frequency.value = 4200; lp.Q.value = 0.8; master.gain.value = 0.55 * st.vol;
+        lp.connect(master); master.connect(comp); comp.connect(ctx.destination);
+        const t0 = ctx.currentTime + 0.05, cyc = 0.8;
+        for (let k = 0; k < n; k++) {
+          const t = t0 + k * cyc, g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.04); g.gain.setValueAtTime(1, t + cyc - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + cyc);
+          g.connect(lp);
+          [["sawtooth", 0], ["square", 7], ["sawtooth", -7]].forEach(([type, det], j) => {
+            const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.detune.value = det; og.gain.value = j === 1 ? 0.25 : 0.4;
+            o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(1550, t + cyc * 0.5); o.frequency.exponentialRampToValueAtTime(620, t + cyc);
+            const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 7; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
+            o.connect(og); og.connect(g); o.start(t); o.stop(t + cyc + 0.02); lfo.start(t); lfo.stop(t + cyc + 0.02);
+          });
+        }
+      } catch (_) {}
     }
     // Speed alerts (example 110 road, Dubai): 111 = "Control speed" (max once every 7 min)
     // 128 = "Crossed speed limit, reduce speed immediately" + siren that keeps going until 127 or less.
@@ -2105,11 +2231,11 @@
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
     function say(key, txt, force) {
-      if (st.snd === "silent") return;
-      if (hasClip(key)) { playClip(key, true); return; }
-      const D = ALT[st.lang];
-      if (D && D[txt] && LCODE[st.lang] && pickVoice(LCODE[st.lang])) { ttsSay(txt); return; }
-      speak(txt, force);
+      if (st.snd === "silent" || !txt) return;
+      if (force) for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].p) VQ.splice(i, 1);   // urgent: drop waiting normal ones
+      if (VQ.some(x => x.txt === txt)) return;
+      VQ.push({ key, txt, p: force ? 1 : 0, t: Date.now() }); VQ.sort((a, b) => b.p - a.p);
+      pumpVoice();
     }
     function sayAlert(k, txt) { say(k, txt, true); }
     const ORD = ["", "1st", "2nd", "3rd", "4th", "5th"];
@@ -2124,19 +2250,11 @@
       if (m === "uturn") return { k: "take_uturn", now: "Take U-turn", far: d => `In ${fmtSay(d)}, take U-turn` };
       if (!side) return null;
       const lane = /fork|merge|on ramp|off ramp/.test(s.type) || m.includes("slight") || s.type === "continue" || s.type === "new name";
+      if (lane && s.exitNo) return { k: `keep_${side}_lane`, now: `Keep ${side} lane, take exit ${s.exitNo}`, far: d => `In ${fmtSay(d)}, keep ${side} lane for exit ${s.exitNo}` };
       if (lane) return { k: `keep_${side}_lane`, now: `Keep ${side} lane`, far: d => `In ${fmtSay(d)}, keep ${side} lane` };
       return { round: s.type === "roundabout turn" ? 1 : 0, k: "take_" + side, now: `Take ${side} turn`, far: d => `In ${fmtSay(d)}, take ${side} turn` };
     }
-    function ttsSay(txt) {
-      if (!("speechSynthesis" in window)) return;
-      const D = ALT[st.lang], code = LCODE[st.lang];
-      if (D && code && pickVoice(code)) {
-        const m = txt.match(/^Speed limit (\d+)$/);
-        const tr = m ? D["Speed limit"] + " " + m[1] : D[txt];
-        if (tr) try { applyAudioSession(); const u = new SpeechSynthesisUtterance(tr); u.lang = code; u.volume = st.vol; u.voice = pickVoice(code); speechSynthesis.cancel(); speechSynthesis.speak(u); return; } catch (_) {}
-      }
-      try { applyAudioSession(); const u = new SpeechSynthesisUtterance(txt); u.lang = "en-GB"; u.rate = 1; u.volume = st.vol; const v = pickVoice("en-GB"); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {}
-    }
+    function ttsSay(txt) { say("_", txt, true); }
     const hasClip = k => !!(clips[st.lang + "_" + k] || clips[k]);
     // limit change sound
     setInterval(() => {
@@ -2187,8 +2305,17 @@
     const STOPQ = [["⛽ Petrol", "petrol station"], ["☕ Cafe", "cafe"], ["🍔 Food", "restaurant"], ["🏧 ATM", "atm"], ["🕌 Mosque", "mosque"], ["🛒 Shop", "supermarket"], ["🅿️ Parking", "parking"]];
     function renderStops() {
       $("stopChips").innerHTML = STOPQ.map(([t, q]) => `<button class="chip" onclick="stopSearch('${q}')">${t}</button>`).join("");
-      $("stopList").innerHTML = stops.map((x, i) => `<div class="li-row"><span>🛑 Stop: ${esc(x.n)}</span><button onclick="delStop(${i})">✕</button></div>`).join("");
+      $("stopList").innerHTML = stops.map((x, i) => `<div class="li-row"><span>🟠 Stop ${i + 1}: ${esc(x.n)}</span><button onclick="delStop(${i})">✕</button></div>`).join("");
+      drawStopPins();
     }
+    let stopPins = [];
+    function drawStopPins() {
+      stopPins.forEach(m => m.remove()); stopPins = [];
+      if (!map) return;
+      stops.forEach((x, i) => { const el = document.createElement("div"); el.className = "stop-pin"; el.innerHTML = `<span>${i + 1}</span>`; stopPins.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([x.c[1], x.c[0]]).addTo(map)); });
+    }
+    let stopT = 0;
+    function stopType(v) { clearTimeout(stopT); v = (v || "").trim(); if (v.length < 2) { $("stopRes").innerHTML = ""; return; } stopT = setTimeout(() => stopSearch(v), 450); }
     function offRoute(c) { // metres from the route line ahead
       const r = nav.r; if (!r) return distM(cur[0], cur[1], c[0], c[1]);
       let b = 1e9; const st0 = Math.max(0, nav.idx || 0);
@@ -2198,30 +2325,41 @@
     async function stopSearch(q) {
       q = (q || "").trim(); if (!q) return;
       $("stopRes").innerHTML = `<div class="note">⏳ Searching ${esc(q)}…</div>`;
+      const myReq = stopSearch.n = (stopSearch.n || 0) + 1;
       let res = await ttSearch(q);
       if (/petrol|fuel|gas/i.test(q)) res = res.concat([...fuels.values()].map(f => ({ n: f.name, sub: "", c: [f.lat, f.lng] })));
       if (!res.length) try { const j = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${cur[0]}&lon=${cur[1]}&limit=8&lang=en`)).json(); res = (j.features || []).map(f => ({ n: f.properties.name || q, sub: f.properties.city || "", c: [f.geometry.coordinates[1], f.geometry.coordinates[0]] })); } catch (_) {}
+      if (myReq !== stopSearch.n) return;   // a newer search is running
       const seen = new Set();
       res = res.filter(x => { const k = x.n + Math.round(x.c[0] * 1e3) + Math.round(x.c[1] * 1e3); if (seen.has(k)) return false; seen.add(k); return true; })
         .map(x => { const off = offRoute(x.c); return { ...x, off, extraKm: off * 2.4 / 1000, extraMin: Math.round(off * 2.4 / 1000 / 35 * 60 + 2) }; })
         .filter(x => x.off < 8000).sort((a, b) => a.off - b.off).slice(0, 8);
       stopRes = res;
       const fuel = /petrol|fuel|gas/i.test(q);
-      $("stopRes").innerHTML = res.length ? res.map((x, i) => `<div class="stop-res" onclick="addStop(${i})">📍 ${esc(x.n)}<small>${(x.off / 1000).toFixed(1)} km off route • +${x.extraKm.toFixed(1)} km • +${x.extraMin} min${fuel ? ` • 95: AED ${FUELP["Special 95"]} • 98: AED ${FUELP["Super 98"]}` : ""}</small></div>`).join("") : `<div class="note">Nothing found near the route.</div>`;
+      $("stopRes").innerHTML = res.length ? res.map((x, i) => `<div class="stop-res" onclick="addStop(${i})">📍 ${esc(x.n)}<small>${(x.off / 1000).toFixed(1)} km off route • +${x.extraKm.toFixed(1)} km • +${x.extraMin} min${fuel && !inIndia() ? ` • 95: AED ${FUELP["Special 95"]} • 98: AED ${FUELP["Super 98"]}` : ""}</small></div>`).join("") : `<div class="note">Nothing found near the route.</div>`;
       setGeo("srch", ptFC(res.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name, q })));
       if (map && res.length) { follow = false; $("recBtn").classList.add("show"); const b = new maplibregl.LngLatBounds(); res.forEach(x => b.extend([x.c[1], x.c[0]])); b.extend([cur[1], cur[0]]); try { map.fitBounds(b, { padding: { top: 140, bottom: sheetH() + 40, left: 40, right: 40 }, bearing: map.getBearing(), duration: 600 }); } catch (_) {} }
     }
     let stopRes = [];
     function addStop(i) {
       const x = stopRes[i]; if (!x) return;
-      stops = [{ n: x.n, c: x.c }]; // one stop at a time keeps it simple
-      setGeo("srch", EMPTY); $("stopRes").innerHTML = ""; renderStops(); closeNavPop();
-      showHud("🛑 Stop added: " + x.n); follow = true; $("recBtn").classList.remove("show");
+      // up to 3 stops, in the order you reach them on the route
+      const ix = c => { const r = nav.r; if (!r) return 0; let b = 0, bd = 1e9; for (let i = 0; i < r.pts.length; i += 2) { const d = distM(r.pts[i][0], r.pts[i][1], c[0], c[1]); if (d < bd) { bd = d; b = i; } } return b; };
+      stops = stops.filter(y => distM(y.c[0], y.c[1], x.c[0], x.c[1]) > 30).concat([{ n: x.n, c: x.c }]).map(y => ({ ...y, ix: ix(y.c) })).sort((a, b) => a.ix - b.ix).slice(0, 3);
+      setGeo("srch", EMPTY); $("stopRes").innerHTML = ""; $("stopQ").value = ""; renderStops(); closeNavPop();
+      say("stop_added", "Stop added"); follow = true; $("recBtn").classList.remove("show");
       fetchRoute(true);
     }
     function delStop(i) { stops.splice(i, 1); renderStops(); fetchRoute(true); }
     // stop reached -> drop it
-    setInterval(() => { if (stops.length && haveFix && distM(cur[0], cur[1], stops[0].c[0], stops[0].c[1]) < 70) { showHud("✅ Stop reached: " + stops[0].n); stops.shift(); renderStops(); } }, 4000);
+    setInterval(() => { if (stops.length && haveFix && distM(cur[0], cur[1], stops[0].c[0], stops[0].c[1]) < 70) { say("stop_reached", "You have reached your stop", true); stops.shift(); renderStops(); } }, 4000);
+    // GPS lost while driving
+    setInterval(() => {
+      if (!isNav() || !haveFix) return;
+      const lost = Date.now() - (onFix.at || Date.now()) > 15000;
+      if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal weak"); }
+      if (!lost) nav.gpsSaid = false;
+    }, 5000);
 
     /* faster route check every 3 min while driving (needs TomTom key) */
     setInterval(async () => {
@@ -2276,12 +2414,22 @@
     // Camera: show limit + buffer from 500 m before to 500 m after
     // Camera bar: red box. 500 m before the camera light -> dark, after the camera dark -> light, then gone.
     let camNow = null;
-    function camOff() { const el = $("camBan"); if (el) el.classList.remove("on"); document.body.classList.remove("cam-on"); }
+    function camOff() { const el = $("camBan"); if (el) el.classList.remove("on"); document.body.classList.remove("cam-on"); camPin(null); }
     function camShow(t, html) {
       const el = $("camBan"); t = Math.max(0, Math.min(1, t));
-      const L = [254, 202, 202], D = [153, 27, 27], c = L.map((v, i) => Math.round(v + (D[i] - v) * t));
-      el.style.background = `rgb(${c.join(",")})`; el.style.color = t > 0.45 ? "#ffffff" : "#7f1d1d";
-      el.innerHTML = html; el.classList.add("on"); document.body.classList.add("cam-on");
+      if (!el.querySelector(".cf")) el.innerHTML = '<div class="cf"></div><div class="ct"></div>';
+      el.querySelector(".cf").style.width = Math.round(t * 100) + "%";
+      const ct = el.querySelector(".ct"); if (ct.innerHTML !== html) ct.innerHTML = html;
+      el.classList.add("on"); document.body.classList.add("cam-on");
+    }
+    // camera pops up on the map at its real place
+    let camM = null, camMid = null;
+    function camPin(c, lim) {
+      if (!c || !map) { if (camM) { camM.remove(); camM = null; camMid = null; } return; }
+      if (camMid === c.id && camM) return;
+      if (camM) camM.remove();
+      const el = document.createElement("div"); el.className = "cam-pin"; el.innerHTML = `<div class="b">📷 ${lim}</div><div class="t"></div>`;
+      camM = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([c.lng, c.lat]).addTo(map); camMid = c.id;
     }
     function camBannerTick(kmh) {
       const el = $("camBan"); if (!el) return;
@@ -2289,11 +2437,11 @@
       let best = null, bd = 1e9;
       if (kmh >= 5) cams.forEach(c => { const d = aheadDist(c, 500, kmh); if (d != null && d < bd) { bd = d; best = c; } });
       const lim = c => (c && c.ms) || roadInfo().road;
-      if (best) { camNow = best; camShow(1 - bd / 500, `📷 Limit <b style="font-size:20px">${lim(best)}</b> • ${fmtDist(bd)}`); return; }
+      if (best) { camNow = best; camShow(1 - bd / 500, `📷 Limit <b style="font-size:20px">${lim(best)}</b> • ${fmtDist(bd)}`); camPin(best, lim(best)); return; }
       if (camNow) {
         const d = distM(cur[0], cur[1], camNow.lat, camNow.lng);
         if (d >= 500) camNow = null;
-        else if (kmh >= 5) { camShow(1 - d / 500, `📷 Passed • Limit <b style="font-size:20px">${lim(camNow)}</b>`); return; }
+        else if (kmh >= 5) { camShow(1 - d / 500, `📷 Passed • Limit <b style="font-size:20px">${lim(camNow)}</b>`); camPin(null); return; }
       }
       camOff();
     }
@@ -2440,6 +2588,8 @@
       $("langS").value = st.lang;
       $("roadSel").value = st.roadLim;
       $("themeSel").value = st.theme;
+      if (!st.v11) { st.v11 = 1; if (st.snd !== "silent") st.snd = Object.keys(clips || {}).length ? "myvoice" : "voice"; st.audioMode = "duck"; save(); }
+      if (!["duck", "mix", "loud"].includes(st.audioMode)) st.audioMode = "duck";
       $("sndSel").value = st.snd;
       $("audSel").value = st.audioMode;
       $("sndBtn").textContent = st.snd === "silent" ? "🔇" : "🔊";
