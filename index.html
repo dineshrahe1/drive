@@ -332,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v16</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v18</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -855,7 +855,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v16";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v18";
     }
 
     /* ================= Sound ================= */
@@ -966,7 +966,7 @@
           if (done) return; done = true; clearTimeout(tm);
           vAud.onended = vAud.onerror = vAud.onplaying = null;
           try { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } catch (_) {}   // let go of the speaker
-          if (ok) netFails = 0; else netFails++;
+          if (ok) { netFails = 0; netOK = true; } else netFails++;
           res(ok);
         };
         tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
@@ -1546,7 +1546,7 @@
       // route was made from an old / wrong GPS spot: make it again from where you are now
       if (quiet !== true && customStart) { customStart = null; $("fromTxt").textContent = "My location"; }
       if (quiet !== true && !fresh && haveFix && nav.r.from && distM(nav.r.from[0], nav.r.from[1], cur[0], cur[1]) > 300) {
-        startAfter = true; showHud("📍 Updating route from where you are…"); fetchRoute(false); return;
+        startAfter = true; showHud("📍 Updating route from where you are…"); goVoice(); fetchRoute(false); return;
       }
       // 📒 Log Book: driver, type, purpose, start km before the trip
       if (quiet !== true && lb.on && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
@@ -1564,9 +1564,8 @@
       setTimeout(() => { map.resize(); navCamera(curKmh, true); }, 60);
       navTick(curKmh, 20);
       loadRoutePois(r);
-      if (quiet !== true) {
-        say("route_started", "Starting route", true);
-      } else showHud("▶ Navigation resumed");
+      if (quiet !== true) { if (Date.now() - (goVoice.t || 0) > 15000) goVoice(); }
+      else showHud("▶ Navigation resumed");
     }
     function locate() {
       const r = nav.r, n = r.pts.length;
@@ -1608,7 +1607,7 @@
       updateTrip();
       drawTrf();
       // car arrow sits on the road and points along it
-      if (meMarker && b.d < 25) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); }
+      if (meMarker && b.d < 40) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); if (kmh < 5) lastHeading = nav.snapB; }
       // traffic jam ahead (needs TomTom key)
       if (st.en.nav && r.trf && r.trf.length) {
         const a = nav.along * (r.limScale || 1), j = r.trf.find(x => x.red && x.s > a + 100 && x.s < a + 1500);
@@ -1836,9 +1835,9 @@
       if (kmh > 220 || (accuracy || 0) > 60) kmh = 0;
       kmh = Math.round(kmh);
       if (kmh < 6) kmh = 0;
-      curKmh = kmh;
+      curKmh = kmh; if (kmh >= 15) onFix.lastMove = Date.now();
       if (typeof heading === "number" && !isNaN(heading) && kmh > 5) lastHeading = heading;
-      else if (lastFix && moved > 10) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
+      else if (lastFix && moved > 10 && kmh >= 5) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
       lastFix = { la, lo, t };
 
       const first = !haveFix;
@@ -2431,6 +2430,14 @@
       pumpVoice();
     }
     function sayAlert(k, txt) { say(k, txt, true); }
+    // "Starting route": played right inside the Go tap. If the online voice has not worked yet, the iPhone voice speaks at once.
+    let netOK = false;
+    function goVoice() {
+      goVoice.t = Date.now(); showHud("🔊 Starting route", "info");
+      if (st.snd === "silent") return;
+      if (hasClip("route_started") || netOK) { say("route_started", "Starting route", true); return; }
+      try { applyAudioSession(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance("Starting route"); u.lang = "en-GB"; u.volume = Math.min(1, st.vol); const v = pickFemale("en-GB"); if (v) u.voice = v; vKeep.push(u); speechSynthesis.speak(u); } catch (_) {}
+    }
     const ORD = ["", "1st", "2nd", "3rd", "4th", "5th"];
     // short, clear turn voice
     function turnVoice(s) {
@@ -2577,7 +2584,9 @@
     // GPS lost while driving
     setInterval(() => {
       if (!isNav() || !haveFix) return;
-      const lost = Date.now() - (onFix.at || Date.now()) > 25000;
+      const quiet = Date.now() - (onFix.at || Date.now());
+      if (quiet > 20000 && Date.now() - (startGPS.kick || 0) > 20000) { startGPS.kick = Date.now(); startGPS(true); }   // wake the GPS again
+      const lost = quiet > 40000 && (onFix.lastMove || 0) > (onFix.at || 0) - 15000;   // only if you were moving just before
       if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal lost"); }
       if (!lost) nav.gpsSaid = false;
     }, 5000);
