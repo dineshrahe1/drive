@@ -70,10 +70,21 @@
     body[data-mode=search] .sheet{top:calc(var(--safe-t) + 8px)}
     body.menu-open .sheet{display:none}
     .grab{width:56px;height:6px;background:var(--chipb);border-radius:99px;margin:4px auto 12px;flex-shrink:0;box-shadow:0 0 0 14px transparent}
-    body.sheet-min .p-routes > :not(.dest-row):not(.cta-row):not(#routeOpts){display:none !important}
-    body.sheet-min #routeOpts .rt-box:not(.sel){display:none}
+    body.sheet-min .p-routes{display:none !important}
+    body.sheet-min .sheet-hint{display:flex !important}
     body.sheet-min #routeOpts{max-height:none}
-    .sheet-hint{font-size:12px;text-align:center;opacity:.6;font-weight:800;margin:-6px 0 6px}
+    .sheet-hint{align-items:center;gap:10px;font-weight:800;margin:-2px 0 4px}
+    .sheet-hint .sh-t{flex:1;min-width:0}.sheet-hint .sh-t b{display:block;font-size:19px}.sheet-hint .sh-t small{display:block;font-size:12.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sheet-hint .sh-go{background:#1d6fd1;color:#fff;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:17px}
+    .from-row{display:flex;justify-content:space-between;align-items:center;background:var(--chip);border:1.5px solid var(--chipb);border-radius:13px;padding:9px 12px;margin-bottom:8px;font-size:14.5px;font-weight:700}
+    .from-row b{font-weight:900}.from-ed{color:#1d6fd1;font-weight:900;white-space:nowrap}
+    .dly{background:#f97316;color:#fff;font-weight:900;font-size:13.5px;padding:5px 9px;border-radius:12px;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;-webkit-font-smoothing:antialiased}
+    .dly.red{background:#dc2626}
+    #recBtn{width:64px!important;height:64px!important;font-size:30px!important}
+    #xBtn{font-size:22px!important;width:44px;height:44px;border-radius:50%;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+    body.search-min .p-search{display:none!important}
+    .srch-x{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top-h) + 12px);z-index:46;background:#0f172a;color:#fff;border:0;border-radius:99px;padding:10px 16px;font-weight:900;font-size:14.5px;display:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+    .srch-x.on{display:block}
     .road-now{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sheet-h) + 12px);z-index:21;background:#0f172a;color:#fff;font-weight:900;font-size:16px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.35);display:none;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     body[data-mode=nav] .road-now.on{display:block}
     .road-now{max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;bottom:calc(var(--sheet-h) + 10px)!important}
@@ -488,6 +499,7 @@
   <div class="lbpanel" id="lbPanel"><div class="lbp-top"><b>📒 Log Book</b><button class="xbtn" onclick="lbPanel(false)">✕</button></div><div id="lbBody"></div></div>
   <div class="lbmodal" id="lbModal"></div>
   <div class="lbchip" id="lbChip"></div>
+  <button class="srch-x" id="srchX" onclick="clearSrch()">✕ Hide places</button>
   <div class="cam-ban" id="camBan"></div>
   <div class="road-now" id="roadNow"></div>
   <div class="fr-banner" id="frBan"><div id="frTxt"></div><button style="background:#fff;color:#065f46" onclick="takeFaster()">✅ Switch</button><button style="background:#0f172a;color:#fff" onclick="$('frBan').classList.remove('open')">Keep</button></div>
@@ -506,7 +518,7 @@
   <!-- Bottom sheet -->
   <div class="sheet" id="sheet">
     <div class="grab" id="grab"></div>
-    <div class="sheet-hint" id="sheetHint" style="display:none">Swipe up for route options</div>
+    <div class="sheet-hint" id="sheetHint" style="display:none"></div>
 
     <div class="p p-find">
       <div class="find-row">
@@ -532,6 +544,7 @@
         <div class="dest-name" id="destTitle">📍 Destination</div>
         <button class="xbtn" onclick="cancelRoute()">✕</button>
       </div>
+      <div class="from-row" onclick="pickStart()"><span>🔵 From: <b id="fromTxt">My location</b></span><span class="from-ed">✏️ Change</span></div>
       <div class="goal-row"><button class="chip" onclick="saveDestAs('home')">🏠 Save as Home</button><button class="chip" onclick="saveDestAs('work')">💼 Save as Work</button><button class="chip" onclick="savePlace()">⭐ Save place</button></div>
       <div class="goal-row" style="align-items:center"><span style="font-weight:900;font-size:13.5px">⏰ Reach by</span><input type="time" id="reachBy" class="mi" style="max-width:130px;padding:7px" onchange="setReachBy(this.value)" /><button class="chip" onclick="setReachBy('')">Clear</button></div>
       <div class="goal-row" id="goalRow"></div>
@@ -723,6 +736,24 @@
       sources: { r: { type: "raster", tiles: [url], tileSize: 256, maxzoom: 18, attribution: attr } },
       layers: [{ id: "r", type: "raster", source: "r" }]
     });
+    // satellite: sharp photo (double detail on iPhone screens) + roads + place names on top
+    function satStyle() {
+      const hd = (window.devicePixelRatio || 1) >= 1.5, ref = n => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/${n}/MapServer/tile/{z}/{y}/{x}`;
+      return { version: 8,
+        sources: { r: { type: "raster", tiles: [ESRI_SAT], tileSize: hd ? 128 : 256, maxzoom: 19, attribution: "Imagery © Esri" },
+          rd: { type: "raster", tiles: [ref("World_Transportation")], tileSize: 256, maxzoom: 19 },
+          lb: { type: "raster", tiles: [ref("World_Boundaries_and_Places")], tileSize: 256, maxzoom: 19 } },
+        layers: [{ id: "r", type: "raster", source: "r", paint: { "raster-resampling": "linear", "raster-contrast": 0.08, "raster-saturation": 0.1 } },
+          { id: "rd", type: "raster", source: "rd", paint: { "raster-opacity": 0.85 } }, { id: "lb", type: "raster", source: "lb" }] };
+    }
+    // labels and road number shields never upside down when the map turns
+    function upright(s) {
+      (s.layers || []).forEach(l => {
+        if (l.type !== "symbol") return; l.layout = l.layout || {};
+        if ((l.layout["symbol-placement"] || "point") === "point") { l.layout["text-rotation-alignment"] = "viewport"; l.layout["icon-rotation-alignment"] = "viewport"; }
+        else { l.layout["text-keep-upright"] = true; l.layout["icon-keep-upright"] = true; }
+      });
+    }
     async function baseStyle() {
       if (!baseStyleText) {
         const r = await fetch(STYLE_URL);
@@ -747,14 +778,14 @@
     async function applyStyle(force = false) {
       if (!map) return;
       const night = isNightNow();
-      const want = (st.sat ? "sat" : night ? "night" : "day") + (ttTpl.map != null && ttKey() && st.ttMap !== false ? "-tt" : "");
+      const want = st.sat ? "sat" : (night ? "night" : "day") + (ttTpl.map != null && ttKey() && st.ttMap !== false ? "-tt" : "");
       document.body.classList.toggle("night", night);
       updThemeBtn();
       $("satBtn").classList.toggle("on", st.sat);
       if (!force && want === curStyle) return;
       curStyle = want;
       let s;
-      if (want === "sat") s = rasterStyle(ESRI_SAT, "Imagery © Esri");
+      if (want === "sat") s = satStyle();
       else if (ttKey() && st.ttMap !== false && (s = await ttVectorStyle(night))) {}
       else if (ttTpl.map != null && ttKey() && st.ttMap !== false) s = rasterStyle(ttUrl("map", night), "© TomTom");
       else {
@@ -762,6 +793,7 @@
         catch (_) { s = rasterStyle(ESRI_STREET, "Tiles © Esri"); }
       }
       if (curStyle !== want) return;
+      try { upright(s); } catch (_) {}
       map.setStyle(s, { diff: false });
       if (s && s.__vec) vecCheck();
     }
@@ -772,10 +804,10 @@
       setTheme(nx);
       showHud(nx === "auto" ? "🌓 Auto day/night" : nx === "day" ? "☀️ Day map" : "🌙 Night map");
     }
-    function toggleSat() { st.sat = !st.sat; save(); applyStyle(); showHud(st.sat ? "Satellite view" : "Street map"); }
+    function toggleSat() { st.sat = !st.sat; save(); applyStyle(true); showHud(st.sat ? "🛰️ Satellite view" : "🗺️ Street map"); }
 
     /* ================= Map overlays ================= */
-    const geo = { alts: EMPTY, route: EMPTY, rtrf: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
+    const geo = { alts: EMPTY, route: EMPTY, rtrf: EMPTY, rname: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
     function setGeo(id, data) {
       geo[id] = data;
       const s = map && map.getSource(id);
@@ -793,8 +825,10 @@
       add({ id: "alt-line", type: "line", source: "alts", layout: lay, paint: { "line-color": "#8a9bb4", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4, 15, 7, 19, 12], "line-opacity": 1 } });
       add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
       add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
+      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WC, "line-opacity": 1 } });
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
-      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": W, "line-opacity": 1 } });
+      addRouteNames();
+
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
       add({ id: "cams-c", type: "circle", source: "cams", minzoom: 9, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 4, 16, 9], "circle-color": "#dc2626", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 } });
       add({ id: "fuel-c", type: "circle", source: "fuel", minzoom: 11, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 16, 8], "circle-color": "#16a34a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
@@ -1088,9 +1122,9 @@
       return { legs: legs.map(l => ({ km: (l.distance || 0) / 1000, mins: (l.duration || 0) / 60 })), id: ++routeSeq, real: true, pts, cum, total: cum[cum.length - 1], dur: rt.duration, km: +(rt.distance / 1000).toFixed(1), mins: Math.max(1, Math.round(rt.duration / 60)), via: "Via " + via, steps };
     }
     function straightRoute() {
-      const d = distM(cur[0], cur[1], destC[0], destC[1]), dur = d / 1000 / 40 * 3600 * 1.3;
+      const o0 = ORG(), d = distM(o0[0], o0[1], destC[0], destC[1]), dur = d / 1000 / 40 * 3600 * 1.3;
       return {
-        id: ++routeSeq, real: false, pts: [cur.slice(), destC.slice()], cum: [0, d], total: d, dur,
+        id: ++routeSeq, real: false, pts: [o0.slice(), destC.slice()], cum: [0, d], total: d, dur,
         km: +(d / 1000).toFixed(1), mins: Math.max(1, Math.round(dur / 60)), via: "Direct line (no road data)",
         steps: [{ type: "depart", mod: "", name: "", idx: 0, len: d }, { type: "arrive", mod: "", name: "", idx: 1, len: 0 }]
       };
@@ -1114,7 +1148,7 @@
         $("goBtn").disabled = true;
       }
       let list = [];
-      const from = cur.slice();
+      const from = ORG().slice();
       userPicked = false;
       if (ttKey()) {
         try { list = await ttPlan(); }
@@ -1123,7 +1157,7 @@
       }
       if (!list.length) try {
         const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 12000);
-        const url = `https://router.project-osrm.org/route/v1/driving/${[cur, ...stops.map(x => x.c), destC].map(p => p[1] + "," + p[0]).join(";")}?overview=full&geometries=geojson&steps=true${stops.length ? "" : "&alternatives=3"}`;
+        const url = `https://router.project-osrm.org/route/v1/driving/${[ORG(), ...stops.map(x => x.c), destC].map(p => p[1] + "," + p[0]).join(";")}?overview=full&geometries=geojson&steps=true${stops.length ? "" : "&alternatives=3"}`;
         const res = await fetch(url, { signal: ctrl.signal });
         clearTimeout(tm);
         const d = await res.json();
@@ -1154,7 +1188,7 @@
       setGeo("route", r ? { type: "FeatureCollection", features: [lineFeat(r.pts)] } : EMPTY);
       const alts = isNav() ? [] : routeList.map((x, i) => i === selOpt ? null : Object.assign(lineFeat(x.pts), { properties: { i } })).filter(Boolean);
       setGeo("alts", { type: "FeatureCollection", features: alts });
-      drawTrf(true);
+      drawTrf(true); drawNames();
     }
     function drawTrf(force) {
       const r = routeList[selOpt] || nav.r;
@@ -1162,6 +1196,40 @@
       const a = isNav() ? nav.along * (r.limScale || 1) : -1, list = r.trf.filter(x => x.e > a);
       if (!force && list.length === drawTrf.n) return; drawTrf.n = list.length;
       setGeo("rtrf", { type: "FeatureCollection", features: list.map(x => Object.assign(lineFeat(x.pts), { properties: { c: x.c } })) });
+      delayPins(list);
+    }
+    // sharp "+4 min" bubbles in the middle of each slow part of the route
+    let dlyM = [];
+    function delayPins(list) {
+      dlyM.forEach(m => m.remove()); dlyM = [];
+      if (!map || !list) return;
+      list.filter(x => x.d >= 60).slice(0, 8).forEach(x => {
+        const p = x.pts[Math.floor(x.pts.length / 2)], el = document.createElement("div");
+        el.className = "dly" + (x.red ? " red" : ""); el.textContent = `🚗 +${Math.round(x.d / 60)} min`;
+        dlyM.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(toLL(p)).addTo(map));
+      });
+    }
+    // road names written on the blue line (like Waze)
+    function addRouteNames() {
+      if (!map || map.getLayer("route-name")) return;
+      let font = null; try { const st0 = map.getStyle(); if (!st0.glyphs) return; const L = (st0.layers || []).find(l => l.type === "symbol" && l.layout && l.layout["text-font"]); font = L ? L.layout["text-font"] : null; } catch (_) { return; }
+      if (!map.getSource("rname")) map.addSource("rname", { type: "geojson", data: EMPTY });
+      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 14, 19, 17], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 8 };
+      if (font) lay["text-font"] = font;
+      try { map.addLayer({ id: "route-name", type: "symbol", source: "rname", minzoom: 11, layout: lay, paint: { "text-color": "#ffffff", "text-halo-color": "#0b3d91", "text-halo-width": 2.2 } }); } catch (_) {}
+      drawNames();
+    }
+    function drawNames() {
+      if (!map || !map.getSource("rname")) return;
+      const r = routeList[selOpt] || nav.r; if (!r || !r.steps || !r.pts) { setGeo("rname", EMPTY); return; }
+      const f = [];
+      r.steps.forEach((x, k) => {
+        const nx = r.steps[k + 1]; if (!x.name || !nx || nx.idx - x.idx < 2) return;
+        if ((r.cum[nx.idx] - r.cum[x.idx]) < 250) return;
+        const n = x.name.length > 26 ? (x.name.split(" – ")[0].length > 2 ? x.name.split(" – ")[0] : x.name.slice(0, 24) + "…") : x.name;
+        f.push(Object.assign(lineFeat(r.pts.slice(x.idx, nx.idx + 1)), { properties: { n } }));
+      });
+      setGeo("rname", { type: "FeatureCollection", features: f });
     }
     function fitRoute(pts) {
       if (!map || !pts || pts.length < 2) return;
@@ -1183,6 +1251,7 @@
       tag.textContent = `💡 ${GOALN[st.goal] || GOALN.smart}: ${routeList[bi].via.replace(/^Via /, "")} • Fuel ${bm.fL}L • Reach ${clock(offsetMins + routeList[bi].mins)}${routeList[bi].tt ? " • live traffic" : ""}`;
       renderGoals();
       scored.sort((a, b) => (a.idx === bi ? -1 : b.idx === bi ? 1 : a.r.dur - b.r.dur));
+      setTimeout(updHint, 0);
       const html = scored.map(({ r, idx, m }) => `<div class="rt-box ${idx === selOpt ? "sel" : ""} ${idx === bi ? "best" : ""}" data-i="${idx}">
           <div style="min-width:0">
             <div><span class="rt-time">${r.mins} min</span>${idx === bi ? '<span class="rt-badge">BEST</span>' : ""}${r.toll == null ? "" : r.toll ? '<span class="rt-salik">Salik</span>' : '<span class="rt-salik no">No Salik</span>'}</div>
@@ -1211,7 +1280,20 @@
     }
 
     /* ================= Destination & search ================= */
+    // start point: my location (default) or a place you pick
+    let customStart = null, startPick = false;
+    const ORG = () => customStart && !isNav() ? customStart.c : cur;
+    function pickStart() { startPick = true; setMode("search"); $("tI").placeholder = "Start from…"; $("tI").value = ""; $("tI").focus(); renderStartSug(); }
+    function renderStartSug() { $("sugBox").innerHTML = `<div class="sugi" onclick="setStart(null)"><span class="ic">🔵</span><span class="tx">My location<span class="sb">Use GPS (default)</span></span></div>`; }
+    function setStart(p) {
+      startPick = false; $("tI").placeholder = "Where to?"; $("tI").value = ""; $("tI").blur();
+      customStart = p ? { n: cleanName(p.n) || "Picked place", c: [+p.c[0], +p.c[1]] } : null;
+      $("fromTxt").textContent = customStart ? customStart.n : "My location";
+      setMode("routes"); fetchRoute(false);
+    }
     function setDest(c, lbl) {
+      if (startPick) { setStart({ c, n: lbl }); return; }
+      clearSrch(); document.body.classList.remove("search-min");
       destC = [+c[0], +c[1]];
       destName = cleanName(lbl) || "Dropped pin";
       $("tI").value = ""; $("tI").blur();
@@ -1225,7 +1307,7 @@
       fetchRoute(false);
     }
     function cancelRoute() {
-      routeReq++; startAfter = false;
+      routeReq++; startAfter = false; customStart = null; if ($("fromTxt")) $("fromTxt").textContent = "My location";
       destC = null; destName = ""; routeList = []; nav.r = null; stops = [];
       setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY);
       setMode("idle");
@@ -1319,7 +1401,7 @@
     function typeSearch() {
       clearTimeout(searchTimer);
       const q = $("tI").value.trim();
-      if (q.length < 2) { renderSug([], ""); return; }
+      if (q.length < 2) { if (startPick) renderStartSug(); else renderSug([], ""); return; }
       searchTimer = setTimeout(async () => {
         const list = await searchPlaces(q, false);
         if ($("tI").value.trim() === q) renderSug(list, q);
@@ -1334,6 +1416,9 @@
     }
     function openSearch() { if (isNav()) return; setMode("search"); typeSearch(); }
     function closeSearch() {
+      if (startPick) { startPick = false; $("tI").placeholder = "Where to?"; }
+      if (document.body.classList.contains("search-min") || !$("srchX").classList.contains("on")) clearSrch();
+      document.body.classList.remove("search-min");
       $("tI").blur(); $("tI").value = "";
       setMode(destC && routeList.length ? "routes" : "idle");
     }
@@ -1400,11 +1485,13 @@
       unlockAudio(); keepScreenAwake();
       if (!destC || !nav.r) { showHud("Search a place first", "warn"); return; }
       // route was made from an old / wrong GPS spot: make it again from where you are now
+      if (quiet !== true && customStart) { customStart = null; $("fromTxt").textContent = "My location"; }
       if (quiet !== true && !fresh && haveFix && nav.r.from && distM(nav.r.from[0], nav.r.from[1], cur[0], cur[1]) > 300) {
         startAfter = true; showHud("📍 Updating route from where you are…"); fetchRoute(false); return;
       }
       // 📒 Log Book: driver, type, purpose, start km before the trip
-      if (quiet !== true && lb.on && !lb.cur) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
+      if (quiet !== true && lb.on && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
+      lbSkip = false;
       if (lb.cur && nav.r) { lb.cur.via = nav.r.via || lb.cur.via; lb.cur.to = destName; lb.cur.salik = scoreRoute(nav.r).salAed; lbSave(); }
       st.drv = true; st.active = { c: destC, n: destName, t: Date.now() };
       if (!quiet) { st.trips = [{ n: destName, c: destC, t: Date.now(), km: nav.r.km }].concat((st.trips || []).filter(x => x.n !== destName)).slice(0, 30); renderLists(); }
@@ -1529,7 +1616,7 @@
       destC = null; destName = ""; routeList = []; nav.r = null; startSnapshot = ""; stops = []; $("frBan").classList.remove("open");
       st.active = null; save();
       setGeo("dest", EMPTY); setGeo("route", EMPTY); setGeo("alts", EMPTY); setGeo("rtrf", EMPTY); drawTrf.n = 0;
-      if (nxtM) { nxtM.remove(); nxtM = null; } drawStopPins(); camPin(null);
+      if (nxtM) { nxtM.remove(); nxtM = null; } drawStopPins(); camPin(null); delayPins(null); setGeo("rname", EMPTY);
       setMode("idle");
       follow = true; $("recBtn").classList.remove("show");
       setTimeout(() => { map.resize(); map.easeTo({ center: toLL(cur), zoom: 15.5, pitch: 0, bearing: 0, padding: { top: 0, bottom: sheetH(), left: 0, right: 0 }, duration: 700 }); }, 60);
@@ -1708,7 +1795,7 @@
         applyStyle();
       }
       // route options were made from an old spot: remake them from here
-      if (mode() === "routes" && nav.r && nav.r.from && acc <= 60 && distM(nav.r.from[0], nav.r.from[1], la, lo) > 300 && Date.now() - (onFix.refT || 0) > 20000) { onFix.refT = Date.now(); fetchRoute(false); }
+      if (mode() === "routes" && !customStart && nav.r && nav.r.from && acc <= 60 && distM(nav.r.from[0], nav.r.from[1], la, lo) > 300 && Date.now() - (onFix.refT || 0) > 20000) { onFix.refT = Date.now(); fetchRoute(false); }
       if (isNav() && destC && nav.r) navTick(kmh, accuracy);
       if (follow) navCamera(kmh);
 
@@ -1899,7 +1986,7 @@
       } catch (_) { return []; }
     }
     function ttRoute1(type, alts) {
-      const loc = [cur, ...stops.map(x => x.c), destC].map(p => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(":");
+      const loc = [ORG(), ...stops.map(x => x.c), destC].map(p => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(":");
       if (stops.length) alts = 0;
       return ttBoth(async m => {
         const q = m === "o" ? { apiVersion: 2, routeType: type === "f" ? "fast" : "efficient", traffic: "live", travelMode: "car", maxAlternatives: alts }
@@ -1922,7 +2009,7 @@
       const trf = (z.sections || []).filter(x => /TRAFFIC/i.test(x.sectionType)).map(x => {
         const a = x.startPointIndex || 0, b = Math.min(pts.length - 1, x.endPointIndex || 0), mg = +x.magnitudeOfDelay || 0;
         const red = mg >= 3 || /CLOSURE/i.test(x.simpleCategory || "") || (/JAM/i.test(x.simpleCategory || "") && mg >= 2);
-        return b > a ? { s: cum[a], e: cum[b], c: red ? "#dc2626" : "#f97316", red, pts: pts.slice(a, b + 1) } : null;
+        return b > a ? { s: cum[a], e: cum[b], c: red ? "#dc2626" : "#f97316", red, d: +x.delayInSeconds || 0, pts: pts.slice(a, b + 1) } : null;
       }).filter(Boolean);
       return { legs: z.legs.map(l => ({ km: ((l.summary || {}).lengthInMeters || 0) / 1000, mins: ((l.summary || {}).travelTimeInSeconds || 0) / 60 })), trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
         toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null,
@@ -2121,7 +2208,7 @@
       if (ttTpl.inc != null && !map.getSource("inc")) map.addSource("inc", { type: "raster", tiles: [ttUrl("inc")], tileSize: 256 });
       regTrfProto();
       if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tiles: [(trfProto && !st.trfPlain ? "ttred://" : "") + ttUrl("trf")], tileSize: 256, attribution: "Traffic © TomTom" });
-      if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.55 } }, before); if (map.getSource("inc") && !map.getLayer("inc")) map.addLayer({ id: "inc", type: "raster", source: "inc", paint: { "raster-opacity": 1 } }); }
+      if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.45, "raster-resampling": "linear", "raster-fade-duration": 0 } }, before); }
     }
     function syncTrfBtn() { const b = $("trfBtn"); if (b) { b.classList.toggle("on", !!st.traffic); b.style.display = ttKey() ? "" : "none"; } }
     function toggleTraffic() {
@@ -2158,7 +2245,7 @@
       if (!map || !e || !e.point) return;
       let fs = [];
       try { fs = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]]); } catch (_) { return; }
-      const ours = ["route-line", "route-casing", "route-shadow", "alt-line", "alt-casing", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
+      const ours = ["route-line", "route-casing", "route-shadow", "alt-line", "alt-casing", "route-trf", "route-name", "fuel-c", "haz-c", "cams-c", "sigs-c", "dest-c", "trf"];
       const f = fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties) && !/road|street|highway|transport|shield|route|motorway/i.test((x.layer.id || "") + (x.sourceLayer || "")))
              || fs.find(x => x.layer && x.layer.type === "symbol" && !ours.includes(x.layer.id) && placeName(x.properties));
       if (!f) { tapNoData(e); return; }
@@ -2552,12 +2639,19 @@
       if (nav.r && destC) { const off = offRoute(c); t = ` • ${(off / 1000).toFixed(1)} km off route • +${Math.round(off * 2.4 / 1000 / 35 * 60 + 2)} min` + t; }
       return t;
     }
+    function showSugPins() {
+      const L = (lastSug || []).filter(x => x.c); if (!L.length || !$("tI").value.trim()) return;
+      stopRes = L.map(x => ({ n: x.n, c: x.c }));
+      setGeo("srch", ptFC(L.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name, q: $("tI").value.trim() })));
+      $("srchX").classList.add("on");
+    }
+    function clearSrch() { setGeo("srch", EMPTY); $("srchX").classList.remove("on"); }
     function showSugOnMap() {
       const q = $("tI").value.trim(), L = (lastSug || []).filter(x => x.c);
       if (!L.length) return;
       stopRes = L.map(x => ({ n: x.n, c: x.c }));
       setGeo("srch", ptFC(L.map(x => ({ lat: x.c[0], lng: x.c[1], name: x.n })), f => ({ n: f.name, q })));
-      closeSearch();
+      $("srchX").classList.add("on"); closeSearch();
       if (map) { follow = false; $("recBtn").classList.add("show"); const b = new maplibregl.LngLatBounds(); L.forEach(x => b.extend([x.c[1], x.c[0]])); b.extend([cur[1], cur[0]]); try { map.fitBounds(b, { padding: { top: 90, bottom: sheetH() + 40, left: 40, right: 40 }, duration: 600 }); } catch (_) {} }
       showHud("Tap an orange dot to go there");
     }
@@ -2619,18 +2713,32 @@
     // bottom sheet: small (see the whole route) / full (all options)
     function setSheetMin(on, fit) {
       document.body.classList.toggle("sheet-min", !!on);
-      $("sheetHint").style.display = on && mode() === "routes" ? "block" : "none";
+      $("sheetHint").style.display = on && mode() === "routes" ? "flex" : "none";
+      updHint();
       requestAnimationFrame(() => { updSheetVar(); if ((fit || on) && nav.r && !isNav()) fitRoute(nav.r.pts); });
+    }
+    function updHint() {
+      const r = routeList[selOpt];
+      $("sheetHint").innerHTML = r ? `<span class="sh-t"><b>${r.mins} min • ${r.km} km</b><small>▲ Swipe up for route options${r.via ? " • " + esc(r.via) : ""}</small></span><button class="sh-go" onclick="event.stopPropagation();lockAndStartRoute()">Go</button>` : "▲ Swipe up for route options";
     }
     (function sheetSwipe() {
       const sh = $("sheet"); if (!sh) return; let y0 = null, sc = 0;
-      sh.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; const ro = $("routeOpts"); sc = ro ? ro.scrollTop : 0; }, { passive: true });
+      let ssc = 0;
+      sh.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; const ro = $("routeOpts"); sc = ro ? ro.scrollTop : 0; ssc = $("sugBox").scrollTop; }, { passive: true });
       sh.addEventListener("touchend", e => {
         if (y0 == null || isNav()) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+        if (mode() === "search") {
+          if (dy > 50 && ssc <= 0) { document.body.classList.add("search-min"); $("tI").blur(); showSugPins(); }
+          else if (dy < -45) document.body.classList.remove("search-min");
+          requestAnimationFrame(updSheetVar); return;
+        }
         if (mode() !== "routes") return;
         if (dy > 45 && sc <= 0) setSheetMin(true, true); else if (dy < -45) setSheetMin(false);
       }, { passive: true });
-      $("grab").addEventListener("click", () => { if (mode() === "routes") setSheetMin(!document.body.classList.contains("sheet-min"), true); });
+      $("grab").addEventListener("click", () => {
+        if (mode() === "routes") setSheetMin(!document.body.classList.contains("sheet-min"), true);
+        else if (mode() === "search") { const on = !document.body.classList.contains("search-min"); document.body.classList.toggle("search-min", on); if (on) { $("tI").blur(); showSugPins(); } requestAnimationFrame(updSheetVar); }
+      });
       $("sheetHint").addEventListener("click", () => setSheetMin(false));
     })();
 
@@ -2726,24 +2834,28 @@
       if (acc <= 35) c.lp = [la, lo, t]; lbSave();
       lbChip();
     }
-    let lbNext = null;
+    let lbNext = null, lbSkip = false;
+    function lbNoRecord() { lbClose(); const f = lbNext; lbNext = null; lbSkip = true; if (f) f(); else lbSkip = false; }
     function lbOpen(html) { $("lbModal").innerHTML = html; $("lbModal").classList.add("open"); }
     function lbClose() { $("lbModal").classList.remove("open"); }
     function lbStartForm(then) {
       lbNext = then || null;
       const last = lbLastEnd(), dl = lb.drivers, vl = lb.vehicles, recent = [...new Set(lb.trips.filter(r => r.kind === "trip" && r.cust && r.cust !== "—").map(r => r.cust).reverse())].slice(0, 8);
       const sel = (id, list, cur, ph) => list.length ? `<select class="ms" id="${id}">${list.map(x => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input class="mi" id="${id}" placeholder="${ph}" />`;
-      lbOpen(`<div class="lbm-t">▶ Start trip</div>
+      const canSkip = lb.allowSkip !== false;
+      lbOpen(`<div class="lbm-t" style="display:flex;justify-content:space-between;align-items:center">📒 Record this trip?<button class="xbtn" onclick="lbClose()">✕</button></div>
+        ${canSkip ? `<div class="seg2" style="margin:4px 0 6px"><button class="on" id="lbYes" onclick="lbRec(true)">✅ Yes, record</button><button id="lbNo" onclick="lbNoRecord()">🚫 No, just drive</button></div>` : `<div class="lbh">Company rule: every trip is recorded</div>`}
         <div class="lbl">Who is driving?</div>${sel("lbD", dl, lb.drv, "Driver name")}
         <div class="lbl">Vehicle</div>${sel("lbV", vl, lb.veh, "Plate no. e.g. DXB K 45821")}
         <div class="lbl">Trip type</div><div class="seg2"><button id="lbTO" class="on" onclick="lbType('Office')">💼 Office</button><button id="lbTP" onclick="lbType('Personal')">🏠 Personal</button></div>
         <div class="lbl">Customer / purpose</div><input class="mi" id="lbC" list="lbCL" placeholder="e.g. Al Noor Trading – delivery" /><datalist id="lbCL">${recent.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
         <div class="lbl">Start odometer km</div><input class="mi" id="lbO" type="number" inputmode="numeric" value="${last}" placeholder="e.g. 45230" />${last ? `<div class="lbh">✓ From last trip of this vehicle</div>` : ""}
         <div class="lbe" id="lbErr"></div>
-        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8" onclick="lbClose()">Cancel</button><button class="mb g" style="flex:2;background:#16a34a" onclick="lbStart()">▶ Start</button></div>`);
+        <button class="mb" style="width:100%;margin-top:10px;background:#16a34a;font-size:17px;padding:14px" onclick="lbStart()">▶ Start &amp; record</button>`);
       lbType("Office");
     }
     let lbTy = "Office";
+    function lbRec() { /* Yes is the default: fields below are filled */ }
     function lbType(t) { lbTy = t; $("lbTO").classList.toggle("on", t === "Office"); $("lbTP").classList.toggle("on", t === "Personal"); if ($("lbC")) $("lbC").placeholder = t === "Personal" ? "Optional" : "e.g. Al Noor Trading – delivery"; }
     async function lbStart() {
       const drv = ($("lbD").value || "").trim(), veh = ($("lbV").value || "").trim(), cust = ($("lbC").value || "").trim(), odo = +$("lbO").value;
@@ -2866,6 +2978,7 @@
         <div class="lbl">☁️ Google Sheet link + company code</div><input class="mi" id="lbU" value="${esc(lb.url)}" placeholder="https://script.google.com/macros/s/…/exec" /><div class="mr" style="margin-top:6px"><input class="mi" id="lbK" value="${esc(lb.code)}" placeholder="Company code (same as in the script)" /><button class="mb" onclick="lbSetSheet()">Save</button></div>
         <div class="lbl">✏️ Correct a trip (original is kept)</div><div class="mr"><input class="mi" id="lbFs" type="number" placeholder="Trip no." style="max-width:90px" /><select class="ms" id="lbFf"><option value="odoS">Start km</option><option value="odoE">End km</option><option value="cust">Customer / purpose</option><option value="type">Type (Office/Personal)</option><option value="drv">Driver</option><option value="to">To</option><option value="void">Cancel trip (VOID)</option></select></div>
         <div class="mr" style="margin-top:6px"><input class="mi" id="lbFv" placeholder="New value" /><input class="mi" id="lbFw" placeholder="Reason" /></div><button class="mb" style="width:100%;margin-top:6px;background:#b45309" onclick="lbFix()">Save correction</button><div class="lbe" id="lbFE"></div>
+        <div class="lbl">🚫 Drivers can choose “No, just drive”</div><button class="mb" style="width:100%;margin-bottom:8px;background:${lb.allowSkip !== false ? "#16a34a" : "#64748b"}" onclick="lb.allowSkip=lb.allowSkip===false;lbSave(true);lbRender()">${lb.allowSkip !== false ? "ON – driver can skip recording" : "OFF – every trip must be recorded"}</button>
         <div class="lbl">📒 Log Book on Go now</div><button class="mb" style="width:100%;background:${lb.on ? "#16a34a" : "#64748b"}" onclick="lb.on=!lb.on;lbSave(true);lbRender()">${lb.on ? "ON – asks driver at every trip" : "OFF"}</button>
         <div class="mr" style="margin-top:10px"><input class="mi" id="lbP2" type="password" inputmode="numeric" placeholder="Change PIN" /><button class="mb" onclick="lbSetPin(true)">Change</button></div>
         <button class="mb" style="width:100%;margin-top:8px;background:#475569" onclick="lbMgr=false;lbRender()">🔒 Lock</button>`;
