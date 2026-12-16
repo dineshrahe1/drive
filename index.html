@@ -329,7 +329,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v12</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v13</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -343,7 +343,8 @@
       <h4>🔊 Sound</h4>
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
-          <option value="voice">✅ Female voice + siren</option>
+          <option value="net">✅ Female voice – music keeps playing (like Waze)</option>
+          <option value="voice">iPhone voice, works offline (may pause music)</option>
           <option value="myvoice">My AI voice files + siren (female voice if a file is missing)</option>
           <option value="silent">Silent (screen only)</option>
         </select>
@@ -846,7 +847,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v12";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v13";
     }
 
     /* ================= Sound ================= */
@@ -897,8 +898,9 @@
         if (AC && !audioCtx) audioCtx = new AC();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       } catch (_) {}
-      try {
-        if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+      try { vAud.src = SILENT; const p = vAud.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+      try {   // the iPhone voice is only woken up if it is the chosen voice (it can stop the music)
+        if (st.snd === "voice" && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
       } catch (_) {}
     }
     function webAudioSiren() {
@@ -938,6 +940,36 @@
     try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (_) {}
     // ---- voice queue: one message at a time, never cut in the middle ----
     const VQ = [], vKeep = []; let vBusy = false, lastVoiceEnd = 0;
+    // ---- music-friendly female voice ----
+    // The iPhone speech voice stops Spotify. This voice is a normal sound file made online and played
+    // like a notification, so CarPlay music keeps playing (lowered while it speaks), then comes back up.
+    // No internet / not working -> the iPhone voice is used instead.
+    const vAud = new Audio(); vAud.preload = "auto"; vAud.setAttribute("playsinline", ""); vAud.setAttribute("webkit-playsinline", "");
+    const SILENT = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
+    let netFails = 0;
+    const netOn = () => (st.snd === "net" || st.snd === "myvoice") && navigator.onLine && netFails < 3;
+    const netUrl = (t, tl) => `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(t.slice(0, 190))}`;
+    function playNetP(txt) {
+      return new Promise(res => {
+        let t = txt, tl = regionNow() === "india" ? "en-IN" : "en-GB";
+        const D = ALT[st.lang]; if (D) { const m = txt.match(/^Speed limit (\d+)$/), tr = D[txt] || (m && D["Speed limit"] ? D["Speed limit"] + " " + m[1] : ""); if (tr) { t = tr; tl = st.lang; } }
+        let done = false, tm = 0;
+        const fin = ok => {
+          if (done) return; done = true; clearTimeout(tm);
+          vAud.onended = vAud.onerror = vAud.onplaying = null;
+          try { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } catch (_) {}   // let go of the speaker
+          if (ok) netFails = 0; else netFails++;
+          res(ok);
+        };
+        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 4000);   // did not start in 4 s -> iPhone voice
+        vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
+        const url = netUrl(t, tl);
+        vAud.onended = () => { if (vAud.src === url) fin(true); };
+        vAud.onerror = () => { if (vAud.src === url) fin(false); };
+        try { vAud.volume = Math.min(1, st.vol); vAud.src = url; const p = vAud.play(); if (p && p.catch) p.catch(() => fin(false)); } catch (_) { fin(false); }
+      });
+    }
+    setInterval(() => { netFails = 0; }, 10 * 60 * 1000);   // try the online voice again every 10 min
     function speakP(txt) {
       return new Promise(res => {
         if (!("speechSynthesis" in window)) return res();
@@ -977,7 +1009,10 @@
       const it = VQ.shift(); if (!it) { duckOff(); return; }
       if (Date.now() - it.t > 15000) return pumpVoice();         // too old, skip
       vBusy = true; unlockAudio(); duckOn();
-      try { await warmRoute(); if (hasClip(it.key)) await playClipP(it.key); else await speakP(it.txt); } catch (_) {}
+      try {
+        if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); }
+        else { await warmRoute(); if (!(netOn() && await playNetP(it.txt))) await speakP(it.txt); }
+      } catch (_) {}
       lastVoiceEnd = Date.now(); await nap(220); vBusy = false; lastVoiceEnd = Date.now();
       pumpVoice();
     }
@@ -1845,7 +1880,7 @@
       $("sndBtn").textContent = m === "silent" ? "🔇" : "🔊";
       applyAudioSession();
       if (m === "myvoice") { try { speechSynthesis.cancel(); } catch (_) {} $("recWrap").open = true; speakTest("Over speed limit"); }
-      else if (m === "voice") speakTest("Voice alerts on");
+      else if (m === "voice" || m === "net") speakTest("In 400 meters, turn right");
       else { try { speechSynthesis.cancel(); } catch (_) {} showHud("🔇 Silent – screen alerts only"); }
     }
     function toggleSound() { if (st.snd !== "silent") st.lastSnd = st.snd; setSndMode(st.snd === "silent" ? (st.lastSnd || "myvoice") : "silent"); }
@@ -3135,6 +3170,7 @@
       $("themeSel").value = st.theme;
       if (!st.v11) { st.v11 = 1; if (st.snd !== "silent") st.snd = Object.keys(clips || {}).length ? "myvoice" : "voice"; st.audioMode = "duck"; save(); }
       if (!["duck", "mix", "loud"].includes(st.audioMode)) st.audioMode = "duck";
+      if (!st.v13) { st.v13 = 1; if (st.snd === "voice") st.snd = "net"; if (st.audioMode === "loud") st.audioMode = "duck"; save(); }
       $("sndSel").value = st.snd;
       $("audSel").value = st.audioMode;
       $("sndBtn").textContent = st.snd === "silent" ? "🔇" : "🔊";
