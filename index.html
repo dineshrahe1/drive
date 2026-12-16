@@ -42,6 +42,7 @@
 
     .hud{position:fixed;top:calc(var(--top-h) + 14px);left:70px;right:70px;z-index:40;background:#0f172a;color:#fff;padding:10px 13px;border-radius:15px;font-size:13.5px;font-weight:800;display:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
     body.cam-on .hud{top:calc(var(--top-h) + 86px)}
+    body.cam-on .side-l,body.cam-on .side-r{top:calc(var(--top-h) + 72px)}
     body[data-mode=search] .hud{top:auto;bottom:24px;left:16px;right:16px}
     .hud.warn{background:#0f172a;display:block}
     .hud.info{display:block}
@@ -190,7 +191,7 @@
     .lim-badge{width:64px;height:64px;font-size:23px;border-width:6px}
     .maplibregl-ctrl-attrib{max-width:46px!important;overflow:hidden!important;white-space:nowrap!important;border-radius:14px!important;margin:0 8px 8px 0!important}
     .maplibregl-ctrl-attrib.maplibregl-compact-show{max-width:calc(100vw - 24px)!important;white-space:normal!important}
-    .lim-badge.guess{opacity:1;border-style:dashed;color:#64748b;background:#fff}
+    .lim-badge.guess{opacity:1!important;border-style:dashed;color:#64748b;background:#fff!important}
     .nav-hdr .turn-arrow{width:72px;height:72px;font-size:52px;border-radius:18px}
     .nav-hdr.near .turn-arrow{width:92px;height:92px;font-size:68px;background:#f59e0b}
     .sos-pop{position:fixed;left:12px;right:12px;top:calc(var(--safe-t) + 70px);z-index:60;background:var(--panel);color:var(--text);border:2px solid #dc2626;border-radius:18px;padding:12px;display:none;box-shadow:0 14px 30px rgba(0,0,0,.4)}
@@ -331,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v14</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v15</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -537,7 +538,7 @@
       <button class="chip" onclick="goPreset('work')">💼 Work</button>
       <button class="chip" onclick="findFuel()">⛽ Petrol</button>
       <span id="placeChips" style="display:contents"></span>
-      <button class="chip salik-chip" onclick="toggleSalik()">Salik gates: <span id="salikTxt">0</span></button>
+      <button class="chip salik-chip" onclick="toggleSalik()">Salik: <span id="salikTxt">0</span></button>
     </div>
 
     <div class="p p-search" id="sugBox"></div>
@@ -849,7 +850,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v14";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v15";
     }
 
     /* ================= Sound ================= */
@@ -902,7 +903,7 @@
       } catch (_) {}
       try { vAud.src = SILENT; const p = vAud.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
       try {   // the iPhone voice is only woken up if it is the chosen voice (it can stop the music)
-        if (st.snd === "voice" && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+        if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }   // wake the phone voice (backup voice)
       } catch (_) {}
     }
     function webAudioSiren() {
@@ -949,7 +950,7 @@
     const vAud = new Audio(); vAud.preload = "auto"; vAud.setAttribute("playsinline", ""); vAud.setAttribute("webkit-playsinline", "");
     const SILENT = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
     let netFails = 0;
-    const netOn = () => (st.snd === "net" || st.snd === "myvoice") && navigator.onLine && netFails < 3;
+    const netOn = () => (st.snd === "net" || st.snd === "myvoice") && navigator.onLine && netFails < 1;   // one failure -> phone voice for 10 min
     const netUrl = (t, tl) => `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(t.slice(0, 190))}`;
     function playNetP(txt) {
       return new Promise(res => {
@@ -963,7 +964,7 @@
           if (ok) netFails = 0; else netFails++;
           res(ok);
         };
-        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 4000);   // did not start in 4 s -> iPhone voice
+        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
         vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
         const url = netUrl(t, tl);
         vAud.onended = () => { if (vAud.src === url) fin(true); };
@@ -1510,7 +1511,7 @@
       follow = false;
       $("recBtn").classList.add("show");
       clearTimeout(followTimer);
-      if (isNav()) followTimer = setTimeout(recenter, 12000);
+      if (isNav()) followTimer = setTimeout(recenter, 8000);
     }
     function recenter() {
       follow = true;
@@ -1533,6 +1534,7 @@
     /* ================= Navigation ================= */
     function lockAndStartRoute(quiet, fresh) {
       unlockAudio(); keepScreenAwake();
+      if (routeList[selOpt] && nav.r !== routeList[selOpt] && quiet !== true) useRoute(selOpt, false);
       if (!destC || !nav.r) { showHud("Search a place first", "warn"); return; }
       // route was made from an old / wrong GPS spot: make it again from where you are now
       if (quiet !== true && customStart) { customStart = null; $("fromTxt").textContent = "My location"; }
@@ -2414,6 +2416,7 @@
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
     function say(key, txt, force) {
+      if (txt && !/^(take_|keep_|exit_|round_)/.test(key || "")) showHud("🔊 " + txt, force ? "warn" : "info");
       if (st.snd === "silent" || !txt) return;
       if (force) for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].p) VQ.splice(i, 1);   // urgent: drop waiting normal ones
       if (VQ.some(x => x.txt === txt)) return;
@@ -2652,7 +2655,7 @@
       if (camNow) {
         const d = distM(cur[0], cur[1], camNow.lat, camNow.lng);
         if (d >= 500) camNow = null;
-        else if (kmh >= 5) { camShow(1 - d / 500, `📷 Passed • Limit <b style="font-size:20px">${lim(camNow)}</b>`); camPin(null); return; }
+        else if (kmh >= 15) { camShow(1 - d / 500, `📷 Passed • Limit <b style="font-size:20px">${lim(camNow)}</b>`); camPin(null); return; }
       }
       camOff();
     }
