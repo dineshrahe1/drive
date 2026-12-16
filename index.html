@@ -229,10 +229,12 @@
     .edit-ban{background:#fef3c7;color:#78350f;border-radius:12px;padding:8px 10px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px;margin:6px 0}
     .edit-ban button{margin-left:auto;border:0;border-radius:8px;padding:6px 10px;font-weight:900;background:#fff}
     body.reg-in .salik-chip{display:none}
-    .cam-ban{background:#dc2626!important;color:#fff!important;padding:0!important;border:2px solid #7f1d1d!important}
-    .cam-ban .cf{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#991b1b,#450a0a);transition:width 1s linear}
+    .cam-ban{background:#ffffff!important;color:#b91c1c!important;padding:0!important;border:3px solid #dc2626!important}
+    .cam-ban .cf{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#ef4444,#b91c1c);transition:width 1s linear}
+    .cam-ban.hot .ct{color:#fff}
     .cam-ban .cf:after{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:#fde047;box-shadow:0 0 12px #fde047}
-    .cam-ban .ct{position:relative;padding:9px 10px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+    .cam-ban .ct{position:relative;padding:9px 10px;text-shadow:0 0 3px rgba(255,255,255,.7)}
+    .cam-ban.hot .ct{text-shadow:0 1px 2px rgba(0,0,0,.5)}
     .exit-row{display:none;align-items:center;gap:8px;margin-top:9px;font-weight:900;font-size:17px;color:#fff;min-width:0}
     .exit-row.on{display:flex}
     .exit-b{background:#fff;color:#0b1220;border-radius:7px;padding:3px 9px;font-size:15px;white-space:nowrap;font-weight:900}
@@ -329,7 +331,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v13</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v14</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -847,7 +849,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v13";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v14";
     }
 
     /* ================= Sound ================= */
@@ -1239,8 +1241,11 @@
       const r = routeList[selOpt] || nav.r;
       if (!r || !r.trf || !r.trf.length) { if (drawTrf.n) { drawTrf.n = 0; setGeo("rtrf", EMPTY); } return; }
       const a = isNav() ? nav.along * (r.limScale || 1) : -1, list = r.trf.filter(x => x.e > a);
-      if (!force && list.length === drawTrf.n) return; drawTrf.n = list.length;
-      setGeo("rtrf", { type: "FeatureCollection", features: list.map(x => Object.assign(lineFeat(x.pts), { properties: { c: x.c } })) });
+      const cutKey = isNav() ? Math.round(nav.along / 25) : -1;
+      if (!force && list.length === drawTrf.n && cutKey === drawTrf.k) return; drawTrf.n = list.length; drawTrf.k = cutKey;
+      // part of a slow stretch that is already behind the car is not drawn
+      const cut = x => { if (!isNav() || x.s > a) return x.pts; let i = 0, bd = 1e9; x.pts.forEach((p, k) => { const d = distM(p[0], p[1], cur[0], cur[1]); if (d < bd) { bd = d; i = k; } }); return [nav.snap || cur].concat(x.pts.slice(i + 1)); };
+      setGeo("rtrf", { type: "FeatureCollection", features: list.map(x => { const p = cut(x); return p.length > 1 ? Object.assign(lineFeat(p), { properties: { c: x.c } }) : null; }).filter(Boolean) });
       delayPins(list);
     }
     // sharp "+4 min" bubbles in the middle of each slow part of the route
@@ -1575,7 +1580,7 @@
       nav.along = r.cum[b.i] + b.t * seg;
       const pa = r.pts[b.i], pb = r.pts[Math.min(r.pts.length - 1, b.i + 1)];
       nav.snap = [pa[0] + (pb[0] - pa[0]) * b.t, pa[1] + (pb[1] - pa[1]) * b.t]; nav.snapD = b.d; nav.snapB = bearing(pa[0], pa[1], pb[0], pb[1]);
-      setGeo("route", { type: "FeatureCollection", features: [lineFeat([cur].concat(r.pts.slice(b.i + 1)))] });
+      setGeo("route", { type: "FeatureCollection", features: [lineFeat([b.d < 25 ? nav.snap : cur].concat(r.pts.slice(b.i + 1)))] });
 
       const remain = Math.max(0, r.total - nav.along);
       if (!nav.arrived && (distM(cur[0], cur[1], destC[0], destC[1]) < 40 || (remain < 30 && b.d < 50))) {
@@ -1740,7 +1745,7 @@
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
         if (d != null) warnOnce("c" + c.id, c, () => {
-          say("camera", `Speed camera${c.ms ? ", " + c.ms : " ahead"}`);
+          say("camera", `Speed camera ahead${c.ms ? ", limit " + c.ms : ""}`, true);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
@@ -2624,7 +2629,7 @@
     function camShow(t, html) {
       const el = $("camBan"); t = Math.max(0, Math.min(1, t));
       if (!el.querySelector(".cf")) el.innerHTML = '<div class="cf"></div><div class="ct"></div>';
-      el.querySelector(".cf").style.width = Math.round(t * 100) + "%";
+      el.querySelector(".cf").style.width = Math.round(t * 100) + "%"; el.classList.toggle("hot", t > 0.45);
       const ct = el.querySelector(".ct"); if (ct.innerHTML !== html) ct.innerHTML = html;
       el.classList.add("on"); document.body.classList.add("cam-on");
     }
