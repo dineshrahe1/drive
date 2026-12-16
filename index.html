@@ -332,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v20</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v21</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -855,7 +855,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v20";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v21";
     }
 
     /* ================= Sound ================= */
@@ -3061,7 +3061,7 @@
     function lbMgrUI() {
       const b = $("lbMgrBox"); if (!b) return;
       if (!lb.pin) { b.innerHTML = `<div class="note">Set a manager PIN first. Only the manager can change drivers, vehicles, settings and correct trips.</div><div class="mr"><input class="mi" id="lbP1" type="password" inputmode="numeric" placeholder="New PIN (4–8 digits)" /><button class="mb" onclick="lbSetPin()">Set</button></div>`; return; }
-      if (!lbMgr) { b.innerHTML = `<div class="mr"><input class="mi" id="lbP1" type="password" inputmode="numeric" placeholder="Manager PIN" /><button class="mb" onclick="lbUnlock()">Unlock</button></div><div class="lbe" id="lbPE"></div>`; return; }
+      if (!lbMgr) { b.innerHTML = `<div class="mr"><input class="mi" id="lbP1" type="password" inputmode="numeric" placeholder="Manager PIN" /><button class="mb" onclick="lbUnlock()">Unlock</button></div><div class="lbe" id="lbPE"></div><button class="mb s" style="width:100%;margin-top:8px" onclick="lbForgot()">Forgot PIN?</button>`; return; }
       const list = (k, ph) => `${lb[k].map((x, i) => `<div class="li-row"><span>${esc(x)}</span><button onclick="lbDel('${k}',${i})">✕</button></div>`).join("")}<div class="mr"><input class="mi" id="lbAdd_${k}" placeholder="${ph}" /><button class="mb" onclick="lbAdd('${k}')">Add</button></div>`;
       b.innerHTML = `<div class="lbl">👤 Drivers</div>${list("drivers", "Driver name")}<div class="lbl">🚙 Vehicles</div>${list("vehicles", "Plate number")}
         <div class="lbl">🏢 Company name (on reports)</div><div class="mr"><input class="mi" id="lbCo" value="${esc(lb.company)}" placeholder="Your Company LLC" /><button class="mb" onclick="lb.company=$('lbCo').value.trim();lbSave(true);showHud('Saved')">Save</button></div>
@@ -3076,6 +3076,12 @@
     async function lbSetPin(chg) {
       const p = ($(chg ? "lbP2" : "lbP1").value || "").trim(); if (!/^\d{4,8}$/.test(p)) { showHud("PIN must be 4–8 digits", "warn"); return; }
       lb.pin = await sha("pin:" + p); lbSave(true); lbMgr = true; showHud("🔑 Manager PIN saved"); lbRender();
+    }
+    // Forgot PIN: set a new one. Trips stay locked, and the reset is written in the log for the record.
+    async function lbForgot() {
+      if (!confirm("Reset the manager PIN? Your trips stay safe. The reset is written in the log.")) return;
+      await lbAppend({ kind: "pinreset", t0: Date.now(), by: lb.drv || "" });
+      lb.pin = ""; lbMgr = false; lbSave(true); showHud("🔑 PIN cleared – set a new PIN"); lbRender();
     }
     async function lbUnlock() {
       const p = ($("lbP1").value || "").trim();
