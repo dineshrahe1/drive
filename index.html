@@ -332,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v19</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v20</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -802,7 +802,7 @@
         catch (_) { s = rasterStyle(ESRI_STREET, "Tiles © Esri"); }
       }
       if (curStyle !== want) return;
-      try { upright(s); } catch (_) {}
+      try { upright(s); (s.layers || []).forEach(l => { if (l.type === "fill-extrusion") { l.layout = l.layout || {}; l.layout.visibility = "none"; } }); } catch (_) {}
       map.setStyle(s, { diff: false });
       if (s && s.__vec) vecCheck();
     }
@@ -855,7 +855,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v19";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v20";
     }
 
     /* ================= Sound ================= */
@@ -1549,7 +1549,7 @@
         startAfter = true; showHud("📍 Updating route from where you are…"); goVoice(); fetchRoute(false); return;
       }
       // 📒 Log Book: driver, type, purpose, start km before the trip
-      if (quiet !== true && lb.on && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
+      if (quiet !== true && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
       lbSkip = false;
       if (lb.cur && nav.r) { lb.cur.via = nav.r.via || lb.cur.via; lb.cur.to = destName; lb.cur.salik = scoreRoute(nav.r).salAed; lbSave(); }
       st.drv = true; st.active = { c: destC, n: destName, t: Date.now() };
@@ -2376,21 +2376,19 @@
     function sirenN(n) {
       if (st.snd === "silent") return;
       const ctx = ensureCtx(); if (!ctx) return;
-      sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 900);
+      sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
       try {
-        const comp = ctx.createDynamicsCompressor(), lp = ctx.createBiquadFilter(), master = ctx.createGain();
-        lp.type = "lowpass"; lp.frequency.value = 4200; lp.Q.value = 0.8; master.gain.value = 0.55 * st.vol;
-        lp.connect(master); master.connect(comp); comp.connect(ctx.destination);
+        const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
+        comp.threshold.value = -10; comp.ratio.value = 4; master.gain.value = 0.9 * st.vol;
+        master.connect(comp); comp.connect(ctx.destination);
         const t0 = ctx.currentTime + 0.05, cyc = 0.8;
         for (let k = 0; k < n; k++) {
-          const t = t0 + k * cyc, g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.04); g.gain.setValueAtTime(1, t + cyc - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + cyc);
-          g.connect(lp);
-          [["sawtooth", 0], ["square", 7], ["sawtooth", -7]].forEach(([type, det], j) => {
-            const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.detune.value = det; og.gain.value = j === 1 ? 0.25 : 0.4;
-            o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(1550, t + cyc * 0.5); o.frequency.exponentialRampToValueAtTime(620, t + cyc);
-            const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 7; lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
-            o.connect(og); og.connect(g); o.start(t); o.stop(t + cyc + 0.02); lfo.start(t); lfo.stop(t + cyc + 0.02);
+          const t = t0 + k * cyc;
+          [["square", 0.55], ["sawtooth", 0.45]].forEach(([type, vol]) => {
+            const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+            o.frequency.setValueAtTime(650, t); o.frequency.linearRampToValueAtTime(1500, t + cyc / 2); o.frequency.linearRampToValueAtTime(650, t + cyc);
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.setValueAtTime(vol, t + cyc - 0.03); g.gain.linearRampToValueAtTime(0, t + cyc);
+            o.connect(g); g.connect(master); o.start(t); o.stop(t + cyc + 0.01);
           });
         }
       } catch (_) {}
@@ -2912,21 +2910,20 @@
     function lbClose() { $("lbModal").classList.remove("open"); }
     function lbStartForm(then) {
       lbNext = then || null;
-      const last = lbLastEnd(), dl = lb.drivers, vl = lb.vehicles, recent = [...new Set(lb.trips.filter(r => r.kind === "trip" && r.cust && r.cust !== "—").map(r => r.cust).reverse())].slice(0, 8);
+      const last = lbLastEnd() || lb.odoNext || "", dl = lb.drivers, vl = lb.vehicles, recent = [...new Set(lb.trips.filter(r => r.kind === "trip" && r.cust && r.cust !== "—").map(r => r.cust).reverse())].slice(0, 8);
       const sel = (id, list, cur, ph) => list.length ? `<select class="ms" id="${id}">${list.map(x => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input class="mi" id="${id}" placeholder="${ph}" />`;
-      const canSkip = lb.allowSkip !== false;
+      const setUp = !(lb.drv || dl[0]) || !(lb.veh || vl[0]) || !last;   // first time: show the fields once
       lbOpen(`<div class="lbm-t" style="display:flex;justify-content:space-between;align-items:center">▶ Start trip<button class="xbtn" onclick="lbClose()">✕</button></div>
-        ${canSkip ? `<div class="lbl">Log this trip?</div><div class="seg2" style="margin:4px 0 6px"><button class="on" id="lbYes" onclick="lbRec(true)">✅ Yes, log trip</button><button id="lbNo" onclick="lbRec(false)">🚫 No, just drive</button></div>` : `<div class="lbh">Company rule: every trip is logged</div>`}
-        <div id="lbFields">
-        <div class="lbl">Who is driving?</div>${sel("lbD", dl, lb.drv, "Driver name")}
-        <div class="lbl">Vehicle</div>${sel("lbV", vl, lb.veh, "Plate no. e.g. DXB K 45821")}
-        <div class="lbl">Trip type</div><div class="seg2"><button id="lbTO" class="on" onclick="lbType('Office')">💼 Office</button><button id="lbTP" onclick="lbType('Personal')">🏠 Personal</button></div>
-        <div class="lbl">Customer / purpose</div><input class="mi" id="lbC" list="lbCL" placeholder="e.g. Al Noor Trading – delivery" /><datalist id="lbCL">${recent.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
-        <div class="lbl">Start odometer km</div><input class="mi" id="lbO" type="number" inputmode="numeric" value="${last}" placeholder="e.g. 45230" />${last ? `<div class="lbh">✓ From last trip of this vehicle</div>` : ""}
-        <div class="lbe" id="lbErr"></div>
+        <div class="seg2" style="margin:8px 0 6px"><button id="lbTO" class="on" onclick="lbType('Office')">💼 Office</button><button id="lbTP" onclick="lbType('Personal')">🏠 Personal</button></div>
+        <div class="lbl">Customer / purpose (optional)</div><input class="mi" id="lbC" list="lbCL" placeholder="Optional" /><datalist id="lbCL">${recent.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+        <div class="lbh" id="lbSum" style="margin-top:10px;${setUp ? "display:none" : ""}" onclick="$('lbMore').style.display='';this.style.display='none'">👤 ${esc(lb.drv || dl[0] || "")} • 🚙 ${esc(lb.veh || vl[0] || "")} • Odo ${last} <b style="color:#1d4ed8">✏️ Edit</b></div>
+        <div id="lbMore" style="${setUp ? "" : "display:none"}">
+          <div class="lbl">Who is driving?</div>${sel("lbD", dl, lb.drv, "Driver name")}
+          <div class="lbl">Vehicle</div>${sel("lbV", vl, lb.veh, "Plate no. e.g. DXB K 45821")}
+          <div class="lbl">Start odometer km</div><input class="mi" id="lbO" type="number" inputmode="numeric" value="${last}" placeholder="e.g. 45230" />
         </div>
-        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8;padding:14px" onclick="lbClose()">Cancel</button><button class="mb" id="lbGo" style="flex:2;background:#16a34a;font-size:17px;padding:14px" onclick="lbGoBtn()">▶ Start &amp; log</button></div>`);
-      lbRec(true);
+        <div class="lbe" id="lbErr"></div>
+        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8;padding:14px" onclick="lbClose()">Cancel</button><button class="mb" id="lbGo" style="flex:2;background:#16a34a;font-size:18px;padding:14px" onclick="lbStart()">▶ Start</button></div>`);
       lbType("Office");
     }
     let lbTy = "Office";
@@ -2942,9 +2939,9 @@
     async function lbStart() {
       const drv = ($("lbD").value || "").trim(), veh = ($("lbV").value || "").trim(), cust = ($("lbC").value || "").trim(), odo = +$("lbO").value;
       const err = m => { $("lbErr").textContent = m; };
-      if (!drv) return err("Type the driver name"); if (!veh) return err("Type the vehicle number");
-      if (!odo || odo < 1) return err("Type the start odometer km");
-      if (lbTy === "Office" && !cust) return err("Type the customer or purpose");
+      if (!drv || !veh) { $("lbMore").style.display = ""; return err(!drv ? "Type the driver name (one time only)" : "Type the vehicle number (one time only)"); }
+      if (!odo || odo < 1) { $("lbMore").style.display = ""; return err("Type the start odometer km (one time only)"); }
+
       if (!lb.drivers.includes(drv)) lb.drivers.push(drv);      // first set-up only (list was empty)
       if (!lb.vehicles.includes(veh)) lb.vehicles.push(veh);
       const last = +lbLastEnd() || 0;
@@ -2957,7 +2954,18 @@
       if (c.fromC) lbPlace(c.fromC[0], c.fromC[1]).then(n => { if (lb.cur === c) { c.from = n; lbSave(); } });
       const f = lbNext; lbNext = null; if (f) f();
     }
-    function lbEndForm() {
+    function lbEndForm() { lbAutoSave(); }
+    async function lbAutoSave() {
+      const c = lb.cur; if (!c) return; lb.cur = null; lbSave(true);
+      const g = +c.gpsKm.toFixed(1), odoE = c.odoS + Math.round(g), reg = regionNow();
+      const endC = haveFix ? cur.slice() : null, to = c.to || destName || (endC ? await lbPlace(endC[0], endC[1]) : "");
+      const fuelL = +(g * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
+      const rec = { kind: "trip", drv: c.drv, veh: c.veh, type: c.type, cust: c.cust, from: c.from, to, stops: c.stops.join(" • "), via: c.via || "", t0: c.t0, t1: Date.now(),
+        odoS: c.odoS, odoE, gpsKm: g, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: "", photo: false, odoBack: c.odoBack, clockOff: c.clockOff };
+      const r = await lbAppend(rec); lb.odoNext = odoE; lbSave(true); lbChip();
+      showHud(`📒 Trip ${SN(r.sn)} saved • ${g} km`);
+    }
+    function lbEndFormOld() {
       const c = lb.cur; if (!c) return;
       const g = +c.gpsKm.toFixed(1);
       lbOpen(`<div class="lbm-t">🏁 Trip finished</div>
