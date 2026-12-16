@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1220" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>UAE Smart Drive Pro</title>
@@ -298,7 +299,7 @@
 
   <div class="quick-lim-pop" id="quickLimPop">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:13px;font-weight:900;color:#0284c7">Road Speed Limit</span>
+      <span style="font-size:13px;font-weight:900;color:#0284c7">Correct limit for this road</span>
       <button onclick="closeQuickLim()" style="background:none;border:none;color:var(--sub);font-weight:900;font-size:16px">✕</button>
     </div>
     <div class="ql-grid">
@@ -332,7 +333,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v21</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v23</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -855,7 +856,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v21";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v23";
     }
 
     /* ================= Sound ================= */
@@ -1080,11 +1081,13 @@
       const reg = regionNow(), buf = reg === "dxb" ? 20 : 0;
       let road, src;
       if (st.roadLim !== "auto") { road = +st.roadLim; src = "Manual"; }
+      else if (myFix()) { road = myFix(); src = "Mine"; }
       else if (routeLim() && !osmFresh()) { road = routeLim(); src = "Route"; }
+      else if (tl.v && Date.now() - tl.t < 45000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 350) { road = tl.v; src = "TomTom"; }
       else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
       else { road = est.lim; src = "Est"; }
       const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : reg === "india" ? road + IN_TOL : road + (buf ? buf - 2 : 1);
-      return { road, buf, src, reg, trigger, sure: src === "Map" || src === "Manual" || src === "Route" };
+      return { road, buf, src, reg, trigger, sure: src === "Map" || src === "Manual" || src === "Route" || src === "TomTom" || src === "Mine" };
     }
     function syncLimitUI() {
       const i = roadInfo();
@@ -1102,7 +1105,16 @@
     }
     function toggleQuickLim() { $("quickLimPop").classList.toggle("open"); }
     function closeQuickLim() { $("quickLimPop").classList.remove("open"); }
-    function pickQuickLim(v) { setRoadLim(String(v)); closeQuickLim(); showHud(v === "auto" ? "Speed limit: Auto" : `Speed limit: ${v} km/h`); }
+    // tapping a number on the limit sign = "this road is X": saved for this spot and direction, used every time you drive here
+    function pickQuickLim(v) {
+      closeQuickLim();
+      if (v === "auto") { const n0 = (st.limFix || []).length; st.limFix = (st.limFix || []).filter(f => distM(f.a, f.o, cur[0], cur[1]) > 150); setRoadLim("auto"); showHud(n0 !== st.limFix.length ? "Saved limit here removed • Auto" : "Speed limit: Auto"); return; }
+      if (!haveFix) { setRoadLim(String(v)); showHud(`Speed limit: ${v} km/h`); return; }
+      const h = nav.snap && nav.snapD < 40 ? nav.snapB : lastHeading;
+      st.limFix = (st.limFix || []).filter(f => !(distM(f.a, f.o, cur[0], cur[1]) < 80 && hdgDiff(f.h, h) < 40)).concat([{ a: +cur[0].toFixed(5), o: +cur[1].toFixed(5), h: Math.round(h), v: +v }]).slice(-800);
+      if (st.roadLim !== "auto") st.roadLim = "auto";
+      save(); syncLimitUI(); showHud(`✅ Saved: this road = ${v} km/h (used next time too)`);
+    }
     function toggleRegion() { st.region = st.region === "auto" ? "dxb" : st.region === "dxb" ? "abudhabi" : st.region === "abudhabi" ? "india" : "auto"; save(); syncLimitUI(); }
     // SOS numbers for where you are
     function syncSos(reg) {
@@ -1187,7 +1199,7 @@
     function scoreRoute(rt) {
       const fL = +(rt.km * st.l100 / 100 * fuelF(rt.km / Math.max(60, rt.dur) * 3600)).toFixed(1);
       const fAed = +(fL * (inIndia() ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
-      const salAed = inIndia() || rt.toll === false ? 0 : +(st.salikGates * st.salikRate).toFixed(2);
+      const salAed = inIndia() || rt.toll === false ? 0 : +((rt.salikN != null ? rt.salikN : st.salikGates) * salikRate(offsetMins)).toFixed(2);
       const totalCost = +(fAed + salAed).toFixed(2);
       return { fL, fAed, salAed, totalCost, score: rt.mins * 1.15 + totalCost * 2.2 };
     }
@@ -1312,7 +1324,7 @@
       setTimeout(updHint, 0);
       const html = scored.map(({ r, idx, m }) => `<div class="rt-box ${idx === selOpt ? "sel" : ""} ${idx === bi ? "best" : ""}" data-i="${idx}">
           <div style="min-width:0">
-            <div><span class="rt-time">${r.mins} min</span>${idx === bi ? '<span class="rt-badge">BEST</span>' : ""}${r.toll == null ? "" : r.toll ? '<span class="rt-salik">Salik</span>' : '<span class="rt-salik no">No Salik</span>'}</div>
+            <div><span class="rt-time">${r.mins} min</span>${idx === bi ? '<span class="rt-badge">BEST</span>' : ""}${r.toll == null ? "" : r.toll ? `<span class="rt-salik">Salik ×${r.salikN || 1} • AED ${m.salAed}</span>` : '<span class="rt-salik no">No Salik</span>'}</div>
             <div class="rt-via">${esc(r.via)}</div>
             <div class="rt-meta">Reach ${clock(offsetMins + r.mins)} • Fuel ${m.fL}L • ${CUR()} ${m.totalCost}</div>${reachTxt(r)}
           </div>
@@ -1506,7 +1518,7 @@
       if (!map || !follow) return;
       if (isNav()) {
         map.easeTo({
-          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 25 && kmh > 5 ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
+          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 60 && (kmh < 15 || nav.snapD < 25) ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
           padding: { top: Math.round(innerHeight * 0.62), bottom: sheetH() + 10, left: 0, right: 0 },
           duration: instant ? 0 : 950, easing: t => t
         });
@@ -1597,17 +1609,17 @@
         setTimeout(stopRoute, 4000);
         return;
       }
-      nav.off = b.d > Math.max(50, (acc || 20) * 1.5) ? nav.off + 1 : 0;
-      if (nav.off >= 3 && Date.now() - nav.lastReroute > (r.real ? 15000 : 60000)) {
+      nav.off = (b.d > Math.max(70, (acc || 20) * 2) && (acc || 99) <= 40 && kmh >= 8) ? nav.off + 1 : 0;
+      if (nav.off >= 4 && Date.now() - nav.lastReroute > (r.real ? 30000 : 60000)) {
         nav.lastReroute = Date.now(); nav.off = 0;
-        say("rerouting", "Rerouting");
+        if (Date.now() - (nav.rrSaid || 0) > 120000) { nav.rrSaid = Date.now(); say("rerouting", "Rerouting"); } else showHud("🔀 New route");
         fetchRoute(true);
       }
       updateTurn(kmh);
       updateTrip();
       drawTrf();
       // car arrow sits on the road and points along it
-      if (meMarker && b.d < 40) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); if (kmh < 5) lastHeading = nav.snapB; }
+      if (meMarker && b.d < 60) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); if (kmh < 5) lastHeading = nav.snapB; }
       // traffic jam ahead (needs TomTom key)
       if (st.en.nav && r.trf && r.trf.length) {
         const a = nav.along * (r.limScale || 1), j = r.trf.find(x => x.red && x.s > a + 100 && x.s < a + 1500);
@@ -1759,7 +1771,7 @@
       if (st.en.sig && isNav()) sigs.forEach(s => {
         if (Math.abs(s.lat - cur[0]) > 0.004 || Math.abs(s.lng - cur[1]) > 0.004) return;
         const d = aheadDist(s, 300, kmh);
-        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => say("signal", "Traffic light ahead"));
+        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => { if (Date.now() - (checkAhead.sig || 0) > 45000) { checkAhead.sig = Date.now(); say("signal", "Traffic light ahead"); } });
       });
       if (st.en.haz) st.haz.forEach(h => {
         const d = aheadDist(h, 500, kmh);
@@ -1861,7 +1873,7 @@
         lastPoiPos = [la, lo];
         loadPois({ s: la - 0.03, w: lo - 0.03, n: la + 0.03, e: lo + 0.03 }, true);
       }
-      if (st.roadLim === "auto") { if (kmh > 8) estimateLimit(kmh); if (rGrid && !inIndia()) roadLimitTick(kmh, accuracy); else if (st.drv) refreshOsmLimit(kmh); }
+      if (st.roadLim === "auto") { ttLimitTick(kmh); if (kmh > 8) estimateLimit(kmh); if (rGrid && !inIndia()) roadLimitTick(kmh, accuracy); else if (st.drv) refreshOsmLimit(kmh); }
       $("spdN").textContent = kmh;
       if (st.drv) { speedAlerts(kmh); checkAhead(kmh); }
       else $("spdPill").classList.remove("warn", "over");
@@ -2051,6 +2063,11 @@
                             : { routeType: type === "f" ? "fastest" : "eco", traffic: "true", travelMode: "car", maxAlternatives: alts };
         if (st.noSalik) q.avoid = "tollRoads";
         const p = (m === "o" ? "maps/orbis/routing/calculateRoute/" : "routing/1/calculateRoute/") + loc + "/json";
+        const gd = lsGet("ttg") === 0 ? null : (m === "o" ? { instructionsType: "tagged", language: "en-GB", guidanceVersion: 2 } : { instructionsType: "tagged", language: "en-GB" });
+        if (gd) {   // exit numbers and sign text come with the turn instructions
+          try { const j = await ttGet(p, { ...q, ...gd, sectionType: ["toll", "speedLimit", "traffic"] }); j.toll = 1; lsSet("ttg", 1); return j; }
+          catch (e) { if (e.status !== 400) throw e; lsSet("ttg", 0); }
+        }
         for (const sec of [["toll", "speedLimit", "traffic"], ["toll", "traffic"], ["toll", "speedLimit"], "toll"]) {
           try { const j = await ttGet(p, { ...q, sectionType: sec }); j.toll = 1; return j; }
           catch (e) { if (e.status !== 400) throw e; }
@@ -2064,13 +2081,15 @@
       const dur = z.summary.travelTimeInSeconds, km = +(z.summary.lengthInMeters / 1000).toFixed(1);
       const lims = (z.sections || []).filter(x => /SPEED_?LIMIT/i.test(x.sectionType) && (x.maxSpeedLimitInKmh || x.speedLimitInKmh || x.maxSpeedInKmh)).map(x => [cum[x.startPointIndex] || 0, cum[Math.min(cum.length - 1, x.endPointIndex)] || 0, x.maxSpeedLimitInKmh || x.speedLimitInKmh || x.maxSpeedInKmh]);
       // traffic on the route: orange = slow, red = jam
+      const ttIns = ((z.guidance && z.guidance.instructions) || []).map(g => ({ la: g.point ? g.point.latitude : null, lo: g.point ? g.point.longitude : null,
+        exit: g.exitNumber || "", sign: cleanName(g.signpostText || ""), roads: (g.roadNumbers || []).join(" / "), man: g.maneuver || "" })).filter(g => g.la != null);
       const trf = (z.sections || []).filter(x => /TRAFFIC/i.test(x.sectionType)).map(x => {
         const a = x.startPointIndex || 0, b = Math.min(pts.length - 1, x.endPointIndex || 0), mg = +x.magnitudeOfDelay || 0;
         const red = mg >= 3 || /CLOSURE/i.test(x.simpleCategory || "") || (/JAM/i.test(x.simpleCategory || "") && mg >= 2);
         return b > a ? { s: cum[a], e: cum[b], c: red ? "#dc2626" : "#f97316", red, d: +x.delayInSeconds || 0, pts: pts.slice(a, b + 1) } : null;
       }).filter(Boolean);
-      return { legs: z.legs.map(l => ({ km: ((l.summary || {}).lengthInMeters || 0) / 1000, mins: ((l.summary || {}).travelTimeInSeconds || 0) / 60 })), trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
-        toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null,
+      return { ttIns, legs: z.legs.map(l => ({ km: ((l.summary || {}).lengthInMeters || 0) / 1000, mins: ((l.summary || {}).travelTimeInSeconds || 0) / 60 })), trf, lims, limTot: cum[cum.length - 1], id: ++routeSeq, real: true, tt: true, pts, cum, total: cum[cum.length - 1], dur, km, mins: Math.max(1, Math.round(dur / 60)), via: "Via live traffic route",
+        toll: toll ? (z.sections || []).some(x => /toll/i.test(x.sectionType)) : null, salikN: toll ? (z.sections || []).filter(x => /toll/i.test(x.sectionType)).length : null,
         steps: [{ type: "depart", mod: "", name: "", idx: 0, len: 0 }, { type: "arrive", mod: "", name: "", idx: pts.length - 1, len: 0 }] };
     }
     async function ttPlan() {
@@ -2104,6 +2123,7 @@
         if (req !== routeReq) return;
         r.osrm = true; if (!x) continue;
         Object.assign(r, { pts: x.pts, cum: x.cum, total: x.total, steps: x.steps, via: x.via, limScale: r.limTot ? r.limTot / x.total : 1 });
+        addTtExits(r);
         if (r === nav.r) { nav.idx = 0; nav.spoken = {}; drawRoutes(); if (isNav()) navTick(curKmh, 20); else drawRoutes(); }
         renderRoutes();
       }
@@ -2379,7 +2399,7 @@
       sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
       try {
         const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
-        comp.threshold.value = -10; comp.ratio.value = 4; master.gain.value = 0.9 * st.vol;
+        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.45 * st.vol;
         master.connect(comp); comp.connect(ctx.destination);
         const t0 = ctx.currentTime + 0.05, cyc = 0.8;
         for (let k = 0; k < n; k++) {
@@ -2429,6 +2449,45 @@
       pumpVoice();
     }
     function sayAlert(k, txt) { say(k, txt, true); }
+    const hdgDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+    // your own saved limits: nearest within 150 m, same direction
+    function myFix() {
+      const L = st.limFix; if (!L || !L.length || !haveFix) return 0;
+      const h = nav.snap && nav.snapD < 40 ? nav.snapB : lastHeading; let best = 0, bd = 150;
+      for (const f of L) { if (Math.abs(f.a - cur[0]) > .002 || Math.abs(f.o - cur[1]) > .002) continue; const d = distM(f.a, f.o, cur[0], cur[1]); if (d < bd && hdgDiff(f.h, h) < 45) { bd = d; best = f.v; } }
+      return best;
+    }
+    // TomTom speed limit where you are (when there is no route limit): every 20 s or 300 m while moving
+    let tl = { v: 0, t: 0, la: 0, lo: 0, busy: false };
+    async function ttLimitTick(kmh) {
+      if (!ttKey() || tl.busy || kmh < 10 || routeLim()) return;
+      if (Date.now() - tl.t < 20000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 300) return;
+      tl.busy = true;
+      try {
+        const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/reverseGeocode/" : "search/2/reverseGeocode/") + cur[0].toFixed(6) + "," + cur[1].toFixed(6) + ".json",
+          { ...(m === "o" ? { apiVersion: 1 } : {}), returnSpeedLimit: true, heading: Math.round(lastHeading), radius: 40 }));
+        const a = j.addresses && j.addresses[0] && j.addresses[0].address, sl = a && (a.speedLimit || "");
+        const n = parseFloat(sl); const v = n ? Math.round(/MPH/i.test(sl) ? n * 1.609 : n) : 0;
+        tl = { v: v >= 20 && v <= 160 ? v : 0, t: Date.now(), la: cur[0], lo: cur[1], busy: false };
+      } catch (_) { tl.t = Date.now(); tl.la = cur[0]; tl.lo = cur[1]; tl.busy = false; }
+    }
+    // put TomTom exit numbers / sign text on the turn steps (within 250 m)
+    function addTtExits(r) {
+      if (!r || !r.ttIns || !r.ttIns.length || !r.steps) return;
+      r.steps.forEach(st0 => {
+        const p = r.pts[st0.idx]; if (!p) return;
+        let best = null, bd = 250;
+        r.ttIns.forEach(g => { if (!g.exit && !g.sign) return; const d = distM(p[0], p[1], g.la, g.lo); if (d < bd) { bd = d; best = g; } });
+        if (best) { if (best.exit && !st0.exitNo) st0.exitNo = String(best.exit); if (best.sign && !st0.dest) st0.dest = best.sign; if (best.roads && !st0.name) st0.name = best.roads; }
+      });
+    }
+    // Salik price per gate at the time you leave: Mon–Sat 6–10 am & 4–8 pm AED 6, other times AED 4, Sunday AED 4, 1–6 am free
+    function salikRate(offMin) {
+      const d = new Date(Date.now() + (offMin || 0) * 60000), h = d.getHours(), dow = d.getDay();
+      if (h >= 1 && h < 6) return 0;
+      if (dow !== 0 && ((h >= 6 && h < 10) || (h >= 16 && h < 20))) return 6;
+      return 4;
+    }
     // "Starting route": played right inside the Go tap. If the online voice has not worked yet, the iPhone voice speaks at once.
     let netOK = false;
     function goVoice() {
@@ -2697,7 +2756,7 @@
     }
     // bottom label under the limit sign
     function limTag(i) {
-      const auh = i.reg === "abudhabi", src = { Map: "Map", "Map?": "Guess", Route: "Route", Manual: "Manual", Est: "Guess" }[i.src] || i.src;
+      const auh = i.reg === "abudhabi", src = { Map: "Map", "Map?": "Guess", Route: "Route", Manual: "Manual", Est: "Guess", TomTom: "TomTom", Mine: "My limit" }[i.src] || i.src;
       if (!i.sure && st.sirenMode !== "manual") return `${src} limit • no siren`;
       if (st.sirenMode === "manual") return `Siren ${i.trigger}`;
       return `${src} • Siren ${i.trigger}`;
