@@ -332,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v18</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v19</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -855,7 +855,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v18";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v19";
     }
 
     /* ================= Sound ================= */
@@ -866,10 +866,10 @@
     }
     let duckT = 0, parkT = 0, ctxParked = false, sirenUntil = 0;
     function duckOn() { clearTimeout(duckT); clearTimeout(parkT); if (st.audioMode !== "duck") return; try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (_) {} }
-    function duckOff() { clearTimeout(duckT); duckT = setTimeout(() => { if (!vBusy) { applyAudioSession(); parkAudio(); } }, 700); }
+    function duckOff() { clearTimeout(duckT); duckT = setTimeout(() => { if (!vBusy) { applyAudioSession(); parkAudio(); } }, 2000); }
     // After a voice / siren: let go of the speaker. iPhone then tells Spotify / CarPlay to play the music again.
     // (A sound engine left running keeps the speaker, so the music never came back.)
-    function parkAudio(wait = 900) {
+    function parkAudio(wait = 2000) {
       clearTimeout(parkT);
       parkT = setTimeout(() => {
         if (vBusy || VQ.length || clipSrc || sirenLoop || Date.now() < sirenUntil) return parkAudio(1500);
@@ -965,9 +965,9 @@
         const fin = ok => {
           if (done) return; done = true; clearTimeout(tm);
           vAud.onended = vAud.onerror = vAud.onplaying = null;
-          try { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } catch (_) {}   // let go of the speaker
           if (ok) { netFails = 0; netOK = true; } else netFails++;
-          res(ok);
+          // wait 1.5 s before letting go: the car speakers are still playing the last word
+          setTimeout(() => { try { if (!vBusy || vAud.ended || vAud.paused) { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } } catch (_) {} res(ok); }, ok ? 1500 : 0);
         };
         tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
         vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
@@ -1023,14 +1023,14 @@
         else { await speakP(it.txt); vLast = "iPhone voice" + (netOn() ? "" : " (online voice not working)"); }
         const vs = $("vStat"); if (vs) vs.textContent = "Last voice: " + vLast + " – " + it.txt;
       } catch (_) {}
-      lastVoiceEnd = Date.now(); await nap(220); vBusy = false; lastVoiceEnd = Date.now();
+      lastVoiceEnd = Date.now(); await nap(700); vBusy = false; lastVoiceEnd = Date.now();
       pumpVoice();
     }
     function speakTest(msg) { unlockAudio(); showHud("🔊 " + msg); speak(msg, true); }
     function testSiren() {
       unlockAudio();
       showHud("🚨 Siren test");
-      say("crossed_limit", "Over speed limit. Slow down now", true);
+      say("crossed_limit", "Reduce the speed immediately", true);
       setTimeout(() => sirenN(2), 2600);
     }
 
@@ -2137,7 +2137,7 @@
     /* ================= My recorded voice (plays over music) ================= */
     const CK = [["take_left", "Turn left"], ["take_right", "Turn right"], ["take_uturn", "Make a U-turn"], ["keep_left_lane", "Keep left"], ["keep_right_lane", "Keep right"],
       ...[1, 2, 3, 4, 5].map(n => ["round_exit_" + n, `Roundabout ahead, ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]), ...[1, 2, 3, 4, 5].map(n => ["exit_" + n, `Take the ${["", "1st", "2nd", "3rd", "4th", "5th"][n]} exit`]),
-      ["control_speed", "Slow down"], ["crossed_limit", "Over speed limit. Slow down now"],
+      ["control_speed", "Control the speed"], ["crossed_limit", "Reduce the speed immediately"],
       ...[20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit " + v]),
       ["camera", "Speed camera ahead"], ["signal", "Traffic light ahead"], ["hazard", "Hazard ahead"], ["traffic_ahead", "Traffic jam ahead"],
       ["route_started", "Starting route"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["dest_ahead", "Destination ahead"], ["arrived", "You have arrived"],
@@ -2398,11 +2398,11 @@
     // Speed alerts (example 110 road, Dubai): 111 = "Control speed" (max once every 7 min)
     // 128 = "Crossed speed limit, reduce speed immediately" + siren that keeps going until 127 or less.
     // Abu Dhabi (no buffer): siren from limit + 1. Guessed limit = no alerts.
-    let sirenLoop = null, lastCtrl = 0;
+    let sirenLoop = null, lastCtrl = 0, ctrlArmed = true;
     function stopSirenLoop() { clearInterval(sirenLoop); sirenLoop = null; }
     function nowKmh() { return Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh; }
     function startSirenLoop() {
-      say("crossed_limit", "Over speed limit. Slow down now", true);
+      say("crossed_limit", "Reduce the speed immediately", true);
       let n = 0;
       sirenLoop = setInterval(() => {
         const i = roadInfo();
@@ -2416,8 +2416,9 @@
       if (!ok || !st.en.spd) { overN = 0; stopSirenLoop(); return; }
       overN = kmh >= i.trigger ? overN + 1 : 0;
       if (overN >= 2) { if (!sirenLoop) startSirenLoop(); return; }   // 2 GPS readings in a row
-      if (!sirenLoop && kmh > L && kmh < i.trigger && Date.now() - lastCtrl >= OVER_LIMIT_COOLDOWN_MS) {
-        lastCtrl = Date.now(); say("control_speed", "Slow down");
+      if (kmh < L - 3) ctrlArmed = true;                                 // slowed down: next time say it again
+      if (!sirenLoop && ctrlArmed && kmh >= L && kmh < i.trigger && Date.now() - lastCtrl >= 60000) {
+        ctrlArmed = false; lastCtrl = Date.now(); say("control_speed", "Control the speed", true);
       }
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
