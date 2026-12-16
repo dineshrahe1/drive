@@ -332,7 +332,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v15</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v16</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -363,6 +363,11 @@
         <button class="mb g" style="flex:1" onclick="speakTest('In 400 metres, turn right')">🗣️ Test Voice</button>
         <button class="mb r" style="flex:1" onclick="testSiren()">🚨 Test Siren</button>
       </div>
+      <div class="mr">
+        <button class="mb s" style="flex:1" onclick="unlockAudio();netFails=0;playNetP('Online voice test').then(ok=>{$('vStat').textContent=ok?'✅ Online voice works':'❌ Online voice not working here'})">Test online voice</button>
+        <button class="mb s" style="flex:1" onclick="unlockAudio();speakP('iPhone voice test').then(()=>{$('vStat').textContent='iPhone voice played (did you hear it?)'})">Test iPhone voice</button>
+      </div>
+      <div class="note" id="vStat" style="color:#0284c7"></div>
       <div class="mr">
         <select class="ms" id="langS" onchange="st.lang=this.value;save()">
           <option value="en">English</option>
@@ -850,7 +855,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v15";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v16";
     }
 
     /* ================= Sound ================= */
@@ -942,7 +947,7 @@
     }
     try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (_) {}
     // ---- voice queue: one message at a time, never cut in the middle ----
-    const VQ = [], vKeep = []; let vBusy = false, lastVoiceEnd = 0;
+    const VQ = [], vKeep = []; let vBusy = false, lastVoiceEnd = 0, vLast = "";
     // ---- music-friendly female voice ----
     // The iPhone speech voice stops Spotify. This voice is a normal sound file made online and played
     // like a notification, so CarPlay music keeps playing (lowered while it speaks), then comes back up.
@@ -1013,8 +1018,10 @@
       if (Date.now() - it.t > 15000) return pumpVoice();         // too old, skip
       vBusy = true; unlockAudio(); duckOn();
       try {
-        if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); }
-        else { await warmRoute(); if (!(netOn() && await playNetP(it.txt))) await speakP(it.txt); }
+        if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
+        else if (netOn() && await playNetP(it.txt)) vLast = "online voice ✓";
+        else { await speakP(it.txt); vLast = "iPhone voice" + (netOn() ? "" : " (online voice not working)"); }
+        const vs = $("vStat"); if (vs) vs.textContent = "Last voice: " + vLast + " – " + it.txt;
       } catch (_) {}
       lastVoiceEnd = Date.now(); await nap(220); vBusy = false; lastVoiceEnd = Date.now();
       pumpVoice();
@@ -1817,9 +1824,9 @@
       const t = p.timestamp || Date.now();
       // ignore weak GPS points (Wi-Fi / tower guesses) that make your spot jump kilometres
       const acc = accuracy || 0;
+      onFix.at = Date.now();
       if (haveFix && acc > 80 && Date.now() - (onFix.good || 0) < 20000) return;
       if (acc <= 80) onFix.good = Date.now();
-      onFix.at = Date.now();
       const moved = lastFix ? distM(lastFix.la, lastFix.lo, la, lo) : 0;
       let kmh = (typeof speed === "number" && speed >= 0) ? speed * 3.6 : null;
       if (kmh === null) {
@@ -2570,7 +2577,7 @@
     // GPS lost while driving
     setInterval(() => {
       if (!isNav() || !haveFix) return;
-      const lost = Date.now() - (onFix.at || Date.now()) > 15000;
+      const lost = Date.now() - (onFix.at || Date.now()) > 25000;
       if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal lost"); }
       if (!lost) nav.gpsSaid = false;
     }, 5000);
