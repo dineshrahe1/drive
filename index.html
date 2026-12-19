@@ -266,7 +266,6 @@
 </head>
 <body data-mode="idle">
   <div id="map"></div>
-  
 
   <div class="nav-hdr">
     <div class="turn-main">
@@ -1811,26 +1810,6 @@
 
     /* ================= GPS ================= */
     function speedAlerts(kmh) { return speedAlerts2(kmh); }
-    function speedAlertsOld(kmh) {
-      const info = roadInfo(), pill = $("spdPill");
-      overN = kmh >= info.trigger ? overN + 1 : 0;
-      if (kmh >= info.trigger && st.en.spd && overN >= 2) {
-        pill.classList.add("over"); pill.classList.remove("warn");
-        if (Date.now() - lastSirenAt > 4500) {
-          lastSirenAt = Date.now();
-          showHud(`🚨 ${kmh} km/h • Reduce speed now`, "warn");
-          playSiren();
-          setTimeout(() => speak("Over speed limit! Reduce speed immediately", true), 1400);
-        }
-      } else if (kmh > info.road) {
-        pill.classList.add("warn"); pill.classList.remove("over");
-        if (Date.now() - lastOverLimitVoice >= OVER_LIMIT_COOLDOWN_MS) {
-          lastOverLimitVoice = Date.now();
-          showHud(`⚠️ Over speed limit (${info.road} km/h)`, "warn");
-          speak("Over speed limit", true);
-        }
-      } else pill.classList.remove("warn", "over");
-    }
     function onFix(p) {
       const { latitude: la, longitude: lo, speed, heading, accuracy } = p.coords;
       const t = p.timestamp || Date.now();
@@ -2173,14 +2152,6 @@
       return audioCtx;
     }
     function beepK(k) { return; }
-    function beepOld(k) {
-      const ctx = ensureCtx(); if (!ctx) return;
-      ({ lim: [880, 1320], reach: [900], xreach: [1000, 1000], xcross: [1000, 1000, 1000], now: [1000, 1000, 1000], over: [1000, 1000], cam: [1300, 900], sig: [700, 700], left: [600, 900], right: [900, 600], uturn: [500, 500], round: [800], arrive: [700, 900, 1200], reroute: [450, 450], start: [700, 1000], haz: [1100, 1100] }[k] || [800]).forEach((f, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .05 + i * .26;
-        o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * st.vol, t + .02); g.gain.setValueAtTime(.55 * st.vol, t + .15); g.gain.linearRampToValueAtTime(0, t + .19);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .21);
-      });
-    }
     function playClip(k, force) {
       const b = clips[st.lang + "_" + k] || clips[k], ctx = ensureCtx();
       if (!b || !ctx) return;
@@ -3025,19 +2996,6 @@
       const r = await lbAppend(rec); lb.odoNext = odoE; lbSave(true); lbChip();
       showHud(`📒 Trip ${SN(r.sn)} saved • ${g} km`);
     }
-    function lbEndFormOld() {
-      const c = lb.cur; if (!c) return;
-      const g = +c.gpsKm.toFixed(1);
-      lbOpen(`<div class="lbm-t">🏁 Trip finished</div>
-        <div class="lbsum"><b>${esc(c.from || "Start")} → ${esc(destName || c.to || "here")}</b><span>${esc(c.drv)} • ${c.type === "Office" ? "💼 Office" : "🏠 Personal"} • ${g} km GPS</span></div>
-        <div class="lbl">End odometer km</div><input class="mi" id="lbOE" type="number" inputmode="numeric" value="${c.odoS + Math.round(g)}" oninput="lbOdoHint()" /><div class="lbh" id="lbOH"></div>
-        <div class="lbl">Fuel receipt (optional)</div><label class="lbph" id="lbPhL">📷 Add photo<input type="file" accept="image/*" id="lbPh" style="display:none" onchange="lbPhotoPick(this)" /></label>
-        <div class="lbl">Note (optional)</div><input class="mi" id="lbN" placeholder="e.g. Delivered 12 boxes" />
-        <div class="lbe" id="lbErr"></div>
-        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8" onclick="lbClose()">Not finished</button><button class="mb" style="flex:2;background:#16a34a" onclick="lbSaveTrip()">💾 Save trip</button></div>
-        <div class="lbh" style="text-align:center">🔒 After saving, the driver cannot edit or delete</div>`);
-      lbOdoHint();
-    }
     function lbOdoHint() { const c = lb.cur, e = +$("lbOE").value, k = e - c.odoS; $("lbOH").textContent = k >= 0 ? `= ${k} km (GPS ${c.gpsKm.toFixed(1)} km)` : "End km is lower than start km"; }
     let lbPhotoData = "";
     async function lbPhotoPick(inp) {
@@ -3256,80 +3214,7 @@
         <div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
         <div style="font-size:10.5px">${flagged.length ? `<b>⚠️ Needs checking (${flagged.length}):</b><br>${flagged.map(r => `${SN(r.sn)} ${esc(r.drv)}: ${esc(r.flags.join(", "))}`).join("<br>")}` : "✅ No trips need checking"}</div></div>
         <p class="${v.ok ? "ok" : "bad"}" style="font-size:10.5px;margin-top:8px">${v.ok ? `🔐 Verified: ${v.n} records, serial numbers without gaps, no changes. Check code ${lb.last.slice(0, 8).toUpperCase()}` : "⚠️ NOT VERIFIED – " + esc(v.why)}</p>
-        <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script>
-<script>
-(function(){
-  const REPO_VOICES = './voices/';
-  const wavCache = new Map();
-  const origHasClip = window.hasClip;
-  const origPlayClipP = window.playClipP;
-
-  async function loadRepoWav(key) {
-    if (wavCache.has(key)) return wavCache.get(key);
-    const url = REPO_VOICES + key + '.wav';
-    try {
-      const res = await fetch(url, { cache: 'force-cache' });
-      if (!res.ok) { wavCache.set(key, null); return null; }
-      const arr = await res.arrayBuffer();
-      const buf = await (typeof decodeA === 'function' ? decodeA(arr) : null);
-      wavCache.set(key, buf || url);
-      return wavCache.get(key);
-    } catch (_) {
-      wavCache.set(key, null);
-      return null;
-    }
-  }
-
-  // Pre-scan known voice keys from CK if present
-  window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      if (Array.isArray(window.CK)) {
-        window.CK.forEach(([k]) => { loadRepoWav(k); });
-      }
-    }, 1500);
-  });
-
-  window.hasClip = function(k) {
-    if (typeof origHasClip === 'function' && origHasClip(k)) return true;
-    const cached = wavCache.get(k);
-    return !!(cached && typeof cached !== 'string');
-  };
-
-  const origPump = window.pumpVoice;
-  if (typeof origPump === 'function') {
-    const origPlayNetP = window.playNetP;
-    window.playNetP = async function(txt) {
-      // Try matching repo wav before external TTS if key is passed via window._lastVoiceKey
-      const k = window._lastVoiceKey;
-      if (k) {
-        const buf = await loadRepoWav(k);
-        if (buf && typeof buf !== 'string' && typeof ensureCtx === 'function') {
-          try {
-            const ctx = ensureCtx();
-            if (ctx) {
-              await new Promise(res => {
-                const src = ctx.createBufferSource();
-                const g = ctx.createGain();
-                g.gain.value = Math.min(1, (window.st && st.vol) || 1);
-                src.buffer = buf;
-                src.connect(g).connect(ctx.destination);
-                src.onended = res;
-                setTimeout(res, buf.duration * 1000 + 800);
-                src.start();
-              });
-              return true;
-            }
-          } catch (_) {}
-        }
-      }
-      if (typeof origPlayNetP === 'function') return origPlayNetP(txt);
-      return false;
-    };
-  }
-})();
-</script>
-
-</body></html>`;
+        <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script></body></html>`;
       if (w) { w.document.open(); w.document.write(html); w.document.close(); }
       else lbShareFile(new Blob([html], { type: "text/html" }), lbFileName("html"));
     }
@@ -3442,59 +3327,6 @@
       keepScreenAwake();
       startGPS();
     });
-  
-(function patchDrivePro(){
-  const KEY="uae_drive_admin_sha256_v1", DEF="2026";
-  const sha = async v => {
-    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(v)));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
-  };
-
-const origSirenN = window.sirenN;
-  window.sirenN = function(n=2){
-    if (window.vBusy) return;
-    if (typeof ensureCtx==="function"){
-      const ctx=ensureCtx();
-      if (ctx && typeof st!=="undefined" && st.snd!=="silent"){
-        window.sirenUntil = Date.now()+n*750+300;
-        try{
-          const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=6;
-          const g=ctx.createGain(); g.gain.value=0.15*Math.max(0.1,Math.min(1,st.vol||1));
-          g.connect(comp); comp.connect(ctx.destination);
-          const t0=ctx.currentTime+0.05, cyc=0.75;
-          for(let k=0;k<n;k++){
-            const t=t0+k*cyc;
-            [["square",0.32],["sawtooth",0.22]].forEach(([type,vol])=>{
-              const o=ctx.createOscillator(), og=ctx.createGain(); o.type=type;
-              o.frequency.setValueAtTime(620,t); o.frequency.linearRampToValueAtTime(1320,t+cyc/2); o.frequency.linearRampToValueAtTime(620,t+cyc);
-              og.gain.setValueAtTime(0.001,t); og.gain.linearRampToValueAtTime(vol,t+0.02); og.gain.setValueAtTime(vol,t+cyc-0.04); og.gain.exponentialRampToValueAtTime(0.001,t+cyc);
-              o.connect(og); og.connect(g); o.start(t); o.stop(t+cyc+0.01);
-            });
-          }
-          return;
-        }catch(_){}
-      }
-    }
-    if (typeof origSirenN==="function") origSirenN(n);
-  };
-
-  const origSay = window.say;
-  let lk="", la=0;
-  window.say = function(key,txt,force){
-    const now=Date.now(), k=(key||"")+"|"+(txt||"");
-    if(!force && k===lk && now-la<4500) return;
-    lk=k; la=now;
-    if(force && typeof stopSirenLoop==="function") stopSirenLoop();
-    if(typeof origSay==="function") origSay(key,txt,force);
-  };
-
-  window.startHomeNav = function(presetKey="work"){
-    if(typeof goPreset==="function"){
-      goPreset(presetKey);
-      setTimeout(()=>{ if(typeof nav!=="undefined" && nav.r && typeof lockAndStartRoute==="function") lockAndStartRoute(false,true); }, 900);
-    }
-  };
-})();
-</script>
+  </script>
 </body>
 </html>
