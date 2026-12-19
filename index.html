@@ -265,6 +265,18 @@
   </style>
 </head>
 <body data-mode="idle">
+  <div id="adminGate" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0b1220 0%,#10203a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:Inter,-apple-system,sans-serif">
+    <div style="width:100%;max-width:340px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.15);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55);backdrop-filter:blur(12px)">
+      <div style="font-size:44px;margin-bottom:8px">🔒</div>
+      <div style="font-size:21px;font-weight:900;letter-spacing:-.3px">UAE Smart Drive Pro</div>
+      <div style="font-size:13px;color:#93c5fd;font-weight:700;margin:4px 0 20px">Enter Admin Password to Open</div>
+      <input id="gatePin" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autocomplete="off"
+        style="width:100%;text-align:center;font-size:28px;font-weight:900;letter-spacing:10px;padding:12px;border-radius:14px;border:2px solid #38bdf8;background:#0f172a;color:#fff;outline:none;margin-bottom:12px"
+        onkeydown="if(event.key==='Enter')checkAdminPin()" />
+      <div id="gateErr" style="color:#fca5a5;font-size:13px;font-weight:800;min-height:18px;margin-bottom:10px"></div>
+      <button onclick="checkAdminPin()" style="width:100%;background:#0284c7;color:#fff;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:900;box-shadow:0 6px 18px rgba(2,132,199,.45)">Unlock App</button>
+    </div>
+  </div>
   <div id="map"></div>
 
   <div class="nav-hdr">
@@ -922,7 +934,7 @@
         [[0, .3, 650, 1300], [.3, .6, 1300, 650], [.6, .9, 650, 1300], [.9, 1.2, 1300, 650]].forEach(([s, e, a, b]) => {
           o.frequency.setValueAtTime(a, now + s); o.frequency.linearRampToValueAtTime(b, now + e);
         });
-        g.gain.setValueAtTime(0.6 * st.vol, now);
+        g.gain.setValueAtTime(0.20 * st.vol, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
         o.connect(g); g.connect(ctx.destination);
         o.start(now); o.stop(now + 1.27);
@@ -968,7 +980,7 @@
           vAud.onended = vAud.onerror = vAud.onplaying = null;
           if (ok) { netFails = 0; netOK = true; } else netFails++;
           // wait 1.5 s before letting go: the car speakers are still playing the last word
-          setTimeout(() => { try { if (!vBusy || vAud.ended || vAud.paused) { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } } catch (_) {} res(ok); }, ok ? 1500 : 0);
+          setTimeout(() => { try { if (!vBusy || vAud.ended || vAud.paused) { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } } catch (_) {} res(ok); }, ok ? 300 : 0);
         };
         tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
         vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
@@ -985,7 +997,7 @@
         const D = ALT[st.lang], code = LCODE[st.lang];
         let t = txt, lang = regionNow() === "india" ? "en-IN" : "en-GB";
         if (D && code && pickVoice(code)) { const m = txt.match(/^Speed limit (\d+)$/), tr = D[txt] || (m && D["Speed limit"] ? D["Speed limit"] + " " + m[1] : ""); if (tr) { t = tr; lang = code; } }
-        const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = 1; u.pitch = 1.05; u.volume = Math.min(1, st.vol);
+        const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = 0.98; u.pitch = 1.12; u.volume = Math.min(1, st.vol);
         const v = lang.startsWith("en") ? pickFemale(lang) : pickVoice(lang); if (v) u.voice = v;
         vKeep.push(u); if (vKeep.length > 8) vKeep.shift();          // keep it alive, else iPhone can cut it
         let done = false; const tm = setTimeout(() => fin(), 3000 + t.length * 120);
@@ -1016,15 +1028,27 @@
     async function pumpVoice() {
       if (vBusy) return;
       const it = VQ.shift(); if (!it) { duckOff(); return; }
-      if (Date.now() - it.t > 15000) return pumpVoice();         // too old, skip
+      if (Date.now() - it.t > 10000) return pumpVoice();
       vBusy = true; unlockAudio(); duckOn();
       try {
-        if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
-        else if (netOn() && await playNetP(it.txt)) vLast = "online voice ✓";
-        else { await speakP(it.txt); vLast = "iPhone voice" + (netOn() ? "" : " (online voice not working)"); }
+        // Hard cancel any lingering speechSynthesis so two voices NEVER clash
+        if (window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel();
+        if (hasClip(it.key)) {
+          await warmRoute();
+          await playClipP(it.key);
+          vLast = "Sweet AI voice ✓";
+        } else if (netOn() && await playNetP(it.txt)) {
+          vLast = "Sweet Female Voice (CarPlay) ✓";
+        } else {
+          await speakP(it.txt);
+          vLast = "Sweet Female Voice (Device)";
+        }
         const vs = $("vStat"); if (vs) vs.textContent = "Last voice: " + vLast + " – " + it.txt;
       } catch (_) {}
-      lastVoiceEnd = Date.now(); await nap(700); vBusy = false; lastVoiceEnd = Date.now();
+      lastVoiceEnd = Date.now();
+      await nap(220);
+      vBusy = false;
+      lastVoiceEnd = Date.now();
       pumpVoice();
     }
     function speakTest(msg) { unlockAudio(); showHud("🔊 " + msg); speak(msg, true); }
@@ -1067,11 +1091,11 @@
       if (fresh || (kmh < 3 && osm.t)) return;
       osm.busy = true;
       try {
-        const d = await overpass(`[out:json][timeout:8];way(around:25,${cur[0]},${cur[1]})[highway];out tags;`);
-        const els = (d.elements || []).filter(e => IN_DEF[e.tags.highway] || e.tags.maxspeed);
+        const d = await overpass(`[out:json][timeout:8];way(around:18,${cur[0]},${cur[1]})[highway];out tags;`);
+        const els = (d.elements || []).filter(e => (IN_DEF[e.tags.highway] || e.tags.maxspeed) && !/service|footway|cycleway|path|track/.test(e.tags.highway || ""));
         const vals = els.map(e => parseInt(e.tags.maxspeed, 10)).filter(v => v >= 20 && v <= 160);
         osm.guess = false;
-        osm.v = vals.length ? (kmh > 70 ? Math.max(...vals) : Math.min(...vals)) : null;
+        osm.v = vals.length ? (kmh > 85 ? Math.max(...vals) : vals[0]) : null;
         if (!osm.v && inIndia()) { const g = els.map(e => IN_DEF[e.tags.highway]).filter(Boolean); if (g.length) { osm.v = kmh > 70 ? Math.max(...g) : Math.min(...g); osm.guess = true; } }
         if (osm.v) est.lim = TIERS.reduce((a, b) => Math.abs(b - osm.v) < Math.abs(a - osm.v) ? b : a);
       } catch (_) {}
@@ -1518,7 +1542,7 @@
       if (!map || !follow) return;
       if (isNav()) {
         map.easeTo({
-          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 60 && (kmh < 15 || nav.snapD < 25) ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
+          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 50 ? nav.snapB : (kmh >= 8 ? lastHeading : (nav.snapB || lastHeading))) : 0, pitch: st.tilt ? 50 : 0,
           padding: { top: Math.round(innerHeight * 0.62), bottom: sheetH() + 10, left: 0, right: 0 },
           duration: instant ? 0 : 950, easing: t => t
         });
@@ -1561,7 +1585,7 @@
         startAfter = true; showHud("📍 Updating route from where you are…"); goVoice(); fetchRoute(false); return;
       }
       // 📒 Log Book: driver, type, purpose, start km before the trip
-      if (quiet !== true && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
+      if (quiet !== true && lb.on === true && lb.drivers && lb.drivers.length && !lb.cur && !lbSkip) { lbStartForm(() => lockAndStartRoute(quiet, true)); return; }
       lbSkip = false;
       if (lb.cur && nav.r) { lb.cur.via = nav.r.via || lb.cur.via; lb.cur.to = destName; lb.cur.salik = scoreRoute(nav.r).salAed; lbSave(); }
       st.drv = true; st.active = { c: destC, n: destName, t: Date.now() };
@@ -1653,7 +1677,7 @@
       $("roadNow").textContent = rn; $("roadNow").classList.toggle("on", !!rn);
       if (!st.en.nav) return;
       const v = turnVoice(s); if (!v) return;
-      const far = v.round ? 300 : kmh > 70 ? 1000 : 400, near = kmh > 70 ? 150 : 60, key = r.id + ":" + k;
+      const mps = Math.max(8, kmh / 3.6); const far = v.round ? Math.max(300, Math.round(mps * 14)) : Math.max(400, Math.round(mps * 22)), near = Math.max(80, Math.round(mps * 5.5)), key = r.id + ":" + k;
       if (dist <= near) {
         if (!nav.spoken[key + "n"]) { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; say(v.k, v.now); }
       } else if (dist <= far && !nav.spoken[key + "f"]) {
@@ -1848,8 +1872,8 @@
       kmh = Math.round(kmh);
       if (kmh < 6) kmh = 0;
       curKmh = kmh; if (kmh >= 15) onFix.lastMove = Date.now();
-      if (typeof heading === "number" && !isNaN(heading) && kmh > 5) lastHeading = heading;
-      else if (lastFix && moved > 10 && kmh >= 5) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
+      if (typeof heading === "number" && !isNaN(heading) && kmh > 8 && acc <= 25) lastHeading = heading;
+      else if (lastFix && moved > 12 && kmh >= 8 && acc <= 25) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
       lastFix = { la, lo, t };
 
       const first = !haveFix;
@@ -2399,12 +2423,12 @@
       sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
       try {
         const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
-        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.45 * st.vol;
+        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.18 * st.vol;
         master.connect(comp); comp.connect(ctx.destination);
         const t0 = ctx.currentTime + 0.05, cyc = 0.8;
         for (let k = 0; k < n; k++) {
           const t = t0 + k * cyc;
-          [["square", 0.55], ["sawtooth", 0.45]].forEach(([type, vol]) => {
+          [["sine", 0.65], ["triangle", 0.35]].forEach(([type, vol]) => {
             const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
             o.frequency.setValueAtTime(650, t); o.frequency.linearRampToValueAtTime(1500, t + cyc / 2); o.frequency.linearRampToValueAtTime(650, t + cyc);
             g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.setValueAtTime(vol, t + cyc - 0.03); g.gain.linearRampToValueAtTime(0, t + cyc);
@@ -2420,13 +2444,15 @@
     function stopSirenLoop() { clearInterval(sirenLoop); sirenLoop = null; }
     function nowKmh() { return Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh; }
     function startSirenLoop() {
-      say("crossed_limit", "Reduce the speed immediately", true);
+      if (sirenLoop) return;
+      say("crossed_limit", "Slow down please, you crossed the speed limit", true);
       let n = 0;
       sirenLoop = setInterval(() => {
         const i = roadInfo();
         if (!st.drv || !st.en.spd || nowKmh() < i.trigger) { stopSirenLoop(); return; }
-        if (n++ >= 1) sirenN(2);
-      }, 1600);
+        // Only sound gentle siren when voice is NOT currently speaking
+        if (!vBusy && n++ >= 1) sirenN(1);
+      }, 2800);
     }
     function speedAlerts2(kmh) {
       const i = roadInfo(), pill = $("spdPill"), L = i.road, manual = st.sirenMode === "manual", ok = i.sure || manual;
@@ -2440,12 +2466,19 @@
       }
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
+    const sayCool = new Map();
     function say(key, txt, force) {
       if (txt && !/^(take_|keep_|exit_|round_)/.test(key || "")) showHud("🔊 " + txt, force ? "warn" : "info");
       if (st.snd === "silent" || !txt) return;
-      if (force) for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].p) VQ.splice(i, 1);   // urgent: drop waiting normal ones
+      const ck = (key && key !== "_" ? key : txt);
+      const now = Date.now();
+      // Hard 5-second cooldown for identical alert to eliminate double-voice
+      if (!force && sayCool.has(ck) && now - sayCool.get(ck) < 5000) return;
+      if (force && sayCool.has(ck) && now - sayCool.get(ck) < 3000) return;
+      sayCool.set(ck, now);
+      if (force) for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].p) VQ.splice(i, 1);
       if (VQ.some(x => x.txt === txt)) return;
-      VQ.push({ key, txt, p: force ? 1 : 0, t: Date.now() }); VQ.sort((a, b) => b.p - a.p);
+      VQ.push({ key, txt, p: force ? 1 : 0, t: now }); VQ.sort((a, b) => b.p - a.p);
       pumpVoice();
     }
     function sayAlert(k, txt) { say(k, txt, true); }
@@ -3261,6 +3294,34 @@
     }
 
     /* ================= Start ================= */
+        const ADMIN_PIN = "4321";
+    const GATE_KEY = "uae_drive_auth_ok";
+    function checkAdminPin() {
+      const inp = $("gatePin"), err = $("gateErr");
+      if (!inp) return;
+      if (inp.value.trim() === ADMIN_PIN) {
+        try { sessionStorage.setItem(GATE_KEY, "1"); localStorage.setItem(GATE_KEY, "1"); } catch (_) {}
+        const g = $("adminGate");
+        if (g) g.style.display = "none";
+        unlockAudio();
+        keepScreenAwake();
+        startGPS();
+        if (map) setTimeout(() => map.resize(), 100);
+      } else {
+        if (err) err.textContent = "Wrong password! Try again.";
+        inp.value = "";
+        inp.focus();
+      }
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (localStorage.getItem(GATE_KEY) === "1" || sessionStorage.getItem(GATE_KEY) === "1") {
+          const g = $("adminGate");
+          if (g) g.style.display = "none";
+        }
+      } catch (_) {}
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
       if (st.roadLim !== "auto") est.lim = +st.roadLim;
       $("langS").value = st.lang;
@@ -3268,7 +3329,7 @@
       $("themeSel").value = st.theme;
       if (!st.v11) { st.v11 = 1; if (st.snd !== "silent") st.snd = Object.keys(clips || {}).length ? "myvoice" : "voice"; st.audioMode = "duck"; save(); }
       if (!["duck", "mix", "loud"].includes(st.audioMode)) st.audioMode = "duck";
-      if (!st.v13) { st.v13 = 1; if (st.snd === "voice") st.snd = "net"; if (st.audioMode === "loud") st.audioMode = "duck"; save(); }
+      if (!st.v14) { st.v14 = 1; st.snd = "net"; st.audioMode = "duck"; save(); }
       $("sndSel").value = st.snd;
       $("audSel").value = st.audioMode;
       $("sndBtn").textContent = st.snd === "silent" ? "🔇" : "🔊";
