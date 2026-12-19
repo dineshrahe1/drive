@@ -3256,7 +3256,80 @@
         <div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
         <div style="font-size:10.5px">${flagged.length ? `<b>⚠️ Needs checking (${flagged.length}):</b><br>${flagged.map(r => `${SN(r.sn)} ${esc(r.drv)}: ${esc(r.flags.join(", "))}`).join("<br>")}` : "✅ No trips need checking"}</div></div>
         <p class="${v.ok ? "ok" : "bad"}" style="font-size:10.5px;margin-top:8px">${v.ok ? `🔐 Verified: ${v.n} records, serial numbers without gaps, no changes. Check code ${lb.last.slice(0, 8).toUpperCase()}` : "⚠️ NOT VERIFIED – " + esc(v.why)}</p>
-        <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script></body></html>`;
+        <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script>
+<script>
+(function(){
+  const REPO_VOICES = './voices/';
+  const wavCache = new Map();
+  const origHasClip = window.hasClip;
+  const origPlayClipP = window.playClipP;
+
+  async function loadRepoWav(key) {
+    if (wavCache.has(key)) return wavCache.get(key);
+    const url = REPO_VOICES + key + '.wav';
+    try {
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) { wavCache.set(key, null); return null; }
+      const arr = await res.arrayBuffer();
+      const buf = await (typeof decodeA === 'function' ? decodeA(arr) : null);
+      wavCache.set(key, buf || url);
+      return wavCache.get(key);
+    } catch (_) {
+      wavCache.set(key, null);
+      return null;
+    }
+  }
+
+  // Pre-scan known voice keys from CK if present
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      if (Array.isArray(window.CK)) {
+        window.CK.forEach(([k]) => { loadRepoWav(k); });
+      }
+    }, 1500);
+  });
+
+  window.hasClip = function(k) {
+    if (typeof origHasClip === 'function' && origHasClip(k)) return true;
+    const cached = wavCache.get(k);
+    return !!(cached && typeof cached !== 'string');
+  };
+
+  const origPump = window.pumpVoice;
+  if (typeof origPump === 'function') {
+    const origPlayNetP = window.playNetP;
+    window.playNetP = async function(txt) {
+      // Try matching repo wav before external TTS if key is passed via window._lastVoiceKey
+      const k = window._lastVoiceKey;
+      if (k) {
+        const buf = await loadRepoWav(k);
+        if (buf && typeof buf !== 'string' && typeof ensureCtx === 'function') {
+          try {
+            const ctx = ensureCtx();
+            if (ctx) {
+              await new Promise(res => {
+                const src = ctx.createBufferSource();
+                const g = ctx.createGain();
+                g.gain.value = Math.min(1, (window.st && st.vol) || 1);
+                src.buffer = buf;
+                src.connect(g).connect(ctx.destination);
+                src.onended = res;
+                setTimeout(res, buf.duration * 1000 + 800);
+                src.start();
+              });
+              return true;
+            }
+          } catch (_) {}
+        }
+      }
+      if (typeof origPlayNetP === 'function') return origPlayNetP(txt);
+      return false;
+    };
+  }
+})();
+</script>
+
+</body></html>`;
       if (w) { w.document.open(); w.document.write(html); w.document.close(); }
       else lbShareFile(new Blob([html], { type: "text/html" }), lbFileName("html"));
     }
