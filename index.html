@@ -380,7 +380,7 @@
         <span id="volP" class="lbl" style="width:44px;text-align:right">100%</span>
       </div>
       <details id="recWrap" style="margin:4px 0 10px"><summary style="font-weight:900;padding:8px 0">📤 My AI voice files</summary>
-        <div class="note">Make each sentence in any AI voice app, save it as MP3 with the exact file name shown (e.g. take_left.mp3), then tap Upload and pick all files at once. Files stay on this phone. Missing file = phone voice.</div>
+        <div class="note">Make each sentence in any AI voice app, save it as MP3 with the exact file name shown (e.g. take_left.wav or take_left.mp3), then tap Upload and pick all files at once. Files stay on this phone. Missing file = phone voice.</div>
         <div class="note" id="micE" style="color:#dc2626"></div>
         <div id="recs"></div>
       </details>
@@ -1810,6 +1810,26 @@
 
     /* ================= GPS ================= */
     function speedAlerts(kmh) { return speedAlerts2(kmh); }
+    function speedAlertsOld(kmh) {
+      const info = roadInfo(), pill = $("spdPill");
+      overN = kmh >= info.trigger ? overN + 1 : 0;
+      if (kmh >= info.trigger && st.en.spd && overN >= 2) {
+        pill.classList.add("over"); pill.classList.remove("warn");
+        if (Date.now() - lastSirenAt > 4500) {
+          lastSirenAt = Date.now();
+          showHud(`🚨 ${kmh} km/h • Reduce speed now`, "warn");
+          playSiren();
+          setTimeout(() => speak("Over speed limit! Reduce speed immediately", true), 1400);
+        }
+      } else if (kmh > info.road) {
+        pill.classList.add("warn"); pill.classList.remove("over");
+        if (Date.now() - lastOverLimitVoice >= OVER_LIMIT_COOLDOWN_MS) {
+          lastOverLimitVoice = Date.now();
+          showHud(`⚠️ Over speed limit (${info.road} km/h)`, "warn");
+          speak("Over speed limit", true);
+        }
+      } else pill.classList.remove("warn", "over");
+    }
     function onFix(p) {
       const { latitude: la, longitude: lo, speed, heading, accuracy } = p.coords;
       const t = p.timestamp || Date.now();
@@ -2141,7 +2161,8 @@
       ...[20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit " + v]),
       ["camera", "Speed camera ahead"], ["signal", "Traffic light ahead"], ["hazard", "Hazard ahead"], ["traffic_ahead", "Traffic jam ahead"],
       ["route_started", "Starting route"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["dest_ahead", "Destination ahead"], ["arrived", "You have arrived"],
-      ["stop_added", "Stop added"], ["stop_changed", "Stop changed"], ["stop_removed", "Stop removed"], ["stop_reached", "Stop reached"], ["dest_changed", "Destination changed"], ["gps_weak", "GPS signal lost"]];
+      ["stop_added", "Stop added"], ["stop_changed", "Stop changed"], ["stop_removed", "Stop removed"], ["stop_reached", "Stop reached"], ["dest_changed", "Destination changed"], ["gps_weak", "GPS signal lost"],
+      ["accident_ahead", "Accident ahead"], ["camera_passed", "Speed camera passed"], ["continue_straight", "Continue straight"], ["destination_ahead", "Destination ahead"], ["destination_changed", "Destination changed"], ["exit_1", "Exit 1"], ["exit_2", "Exit 2"], ["exit_3", "Exit 3"], ["exit_4", "Exit 4"], ["exit_5", "Exit 5"], ["exit_ahead", "Exit ahead"], ["gps_lost", "Gps lost"], ["gps_restored", "GPS signal restored"], ["limit_20", "Speed limit 20"], ["limit_30", "Speed limit 30"], ["limit_40", "Limit 40"], ["limit_50", "Speed limit 50"], ["limit_60", "Limit 60"], ["limit_70", "Speed limit 70"], ["limit_80", "Limit 80"], ["limit_90", "Speed limit 90"], ["limit_100", "Limit 100"], ["limit_110", "Limit 110"], ["limit_120", "Limit 120"], ["limit_130", "Speed limit 130"], ["limit_140", "Limit 140"], ["merge_left", "Merge left"], ["merge_right", "Merge right"], ["police_ahead", "Police ahead"], ["red_light_camera", "Red light camera ahead"], ["road_closed", "Road closed ahead"], ["round_exit_1", "Round exit 1"], ["round_exit_2", "Round exit 2"], ["round_exit_3", "Round exit 3"], ["round_exit_4", "Round exit 4"], ["round_exit_5", "Round exit 5"], ["school_zone", "School zone ahead"], ["speed_bump", "Speed bump ahead"], ["stay_middle_lane", "Stay in middle lane"], ["toll_gate", "Toll gate ahead"], ["traffic_jam", "Traffic jam ahead"]];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
       : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
@@ -2152,6 +2173,14 @@
       return audioCtx;
     }
     function beepK(k) { return; }
+    function beepOld(k) {
+      const ctx = ensureCtx(); if (!ctx) return;
+      ({ lim: [880, 1320], reach: [900], xreach: [1000, 1000], xcross: [1000, 1000, 1000], now: [1000, 1000, 1000], over: [1000, 1000], cam: [1300, 900], sig: [700, 700], left: [600, 900], right: [900, 600], uturn: [500, 500], round: [800], arrive: [700, 900, 1200], reroute: [450, 450], start: [700, 1000], haz: [1100, 1100] }[k] || [800]).forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .05 + i * .26;
+        o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * st.vol, t + .02); g.gain.setValueAtTime(.55 * st.vol, t + .15); g.gain.linearRampToValueAtTime(0, t + .19);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .21);
+      });
+    }
     function playClip(k, force) {
       const b = clips[st.lang + "_" + k] || clips[k], ctx = ensureCtx();
       if (!b || !ctx) return;
@@ -2163,9 +2192,22 @@
       clipSrc = n; const end = () => { if (clipSrc === n) clipSrc = null; parkAudio(); }; n.onended = end; setTimeout(end, b.duration * 1000 + 1500); n.start();
     }
     const decodeA = a => { const x = ensureCtx() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100); return new Promise((y, n) => { const p = x.decodeAudioData(a, y, n); if (p && p.catch) p.catch(n); }); };
+    async function loadRepoVoices() {
+      const keys = CK.map(c => c[0]);
+      await Promise.all(keys.map(async k => {
+        if (clips[k]) return;
+        try {
+          const r = await fetch(`./voices/${k}.wav`, { cache: "force-cache" });
+          if (!r.ok) return;
+          const a = await r.arrayBuffer();
+          clips[k] = await decodeA(a.slice(0));
+        } catch (_) {}
+      }));
+    }
     async function loadClips() {
       const ids = [...CK.map(c => c[0])].flatMap(k => [k, ...["en", "ta", "ml", "hi", "ar"].map(l => l + "_" + k)]);
       for (const id of ids) try { const a = await dbTx("readonly", q => q.get("v" + id)); if (a) clips[id] = await decodeA(a.slice(0)); } catch (_) {}
+      await loadRepoVoices();
       recUi();
     }
     function recUi() {
@@ -2173,7 +2215,7 @@
       $("recs").innerHTML = `<input type="file" id="vFiles" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple style="display:none">
         <button class="mb g" style="width:100%;margin:6px 0" onclick="$('vFiles').click()">📤 Upload voice files</button>
         <div class="note" style="margin-bottom:6px">${n} of ${CK.length} uploaded</div>` +
-        CK.map(([k, t]) => { const h = hasClip(k); return `<div class="rec-row"><span>${h ? "✅" : "⬜"} ${esc(t)}<small style="display:block;opacity:.6;font-weight:700">${k}.mp3</small></span><button class="mb s" data-p="${k}" ${h ? "" : "disabled"}>▶</button><button class="mb s" data-d="${k}" ${h ? "" : "disabled"}>✕</button></div>`; }).join("") +
+        CK.map(([k, t]) => { const h = hasClip(k); return `<div class="rec-row"><span>${h ? "✅" : "⬜"} ${esc(t)}<small style="display:block;opacity:.6;font-weight:700">${k}.wav</small></span><button class="mb s" data-p="${k}" ${h ? "" : "disabled"}>▶</button><button class="mb s" data-d="${k}" ${h ? "" : "disabled"}>✕</button></div>`; }).join("") +
         (n ? `<button class="mb r" style="width:100%;margin-top:8px" data-dall="1">Delete all voice files</button>` : "");
     }
     async function uploadVoices(files) {
@@ -2618,7 +2660,7 @@
       if (quiet > 20000 && Date.now() - (startGPS.kick || 0) > 20000) { startGPS.kick = Date.now(); startGPS(true); }   // wake the GPS again
       const lost = quiet > 40000 && (onFix.lastMove || 0) > (onFix.at || 0) - 15000;   // only if you were moving just before
       if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal lost"); }
-      if (!lost) nav.gpsSaid = false;
+      if (!lost) { if (nav.gpsSaid) say("gps_restored", "GPS signal restored"); nav.gpsSaid = false; }
     }, 5000);
 
     /* faster route check every 3 min while driving (needs TomTom key) */
@@ -2995,6 +3037,19 @@
         odoS: c.odoS, odoE, gpsKm: g, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: "", photo: false, odoBack: c.odoBack, clockOff: c.clockOff };
       const r = await lbAppend(rec); lb.odoNext = odoE; lbSave(true); lbChip();
       showHud(`📒 Trip ${SN(r.sn)} saved • ${g} km`);
+    }
+    function lbEndFormOld() {
+      const c = lb.cur; if (!c) return;
+      const g = +c.gpsKm.toFixed(1);
+      lbOpen(`<div class="lbm-t">🏁 Trip finished</div>
+        <div class="lbsum"><b>${esc(c.from || "Start")} → ${esc(destName || c.to || "here")}</b><span>${esc(c.drv)} • ${c.type === "Office" ? "💼 Office" : "🏠 Personal"} • ${g} km GPS</span></div>
+        <div class="lbl">End odometer km</div><input class="mi" id="lbOE" type="number" inputmode="numeric" value="${c.odoS + Math.round(g)}" oninput="lbOdoHint()" /><div class="lbh" id="lbOH"></div>
+        <div class="lbl">Fuel receipt (optional)</div><label class="lbph" id="lbPhL">📷 Add photo<input type="file" accept="image/*" id="lbPh" style="display:none" onchange="lbPhotoPick(this)" /></label>
+        <div class="lbl">Note (optional)</div><input class="mi" id="lbN" placeholder="e.g. Delivered 12 boxes" />
+        <div class="lbe" id="lbErr"></div>
+        <div class="mr" style="margin-top:10px"><button class="mb" style="flex:1;background:#94a3b8" onclick="lbClose()">Not finished</button><button class="mb" style="flex:2;background:#16a34a" onclick="lbSaveTrip()">💾 Save trip</button></div>
+        <div class="lbh" style="text-align:center">🔒 After saving, the driver cannot edit or delete</div>`);
+      lbOdoHint();
     }
     function lbOdoHint() { const c = lb.cur, e = +$("lbOE").value, k = e - c.odoS; $("lbOH").textContent = k >= 0 ? `= ${k} km (GPS ${c.gpsKm.toFixed(1)} km)` : "End km is lower than start km"; }
     let lbPhotoData = "";
