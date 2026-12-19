@@ -266,15 +266,7 @@
 </head>
 <body data-mode="idle">
   <div id="map"></div>
-  <div id="adminLock" style="position:fixed;inset:0;z-index:9999;background:#0b1220;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px">
-  <div style="width:100%;max-width:340px;background:#121a29;border:1.5px solid #2f3d56;border-radius:20px;padding:22px;text-align:center">
-    <div style="font-size:20px;font-weight:900;margin-bottom:6px">Admin Access</div>
-    <div style="font-size:13px;color:#93a3b8;margin-bottom:14px">Enter password to unlock UAE Smart Drive Pro</div>
-    <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Password" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #334155;background:#0b1220;color:#fff;font-size:18px;font-weight:800;text-align:center;margin-bottom:10px" />
-    <button id="adminPinBtn" style="width:100%;padding:12px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:16px;font-weight:900">Unlock</button>
-    <div id="adminPinErr" style="color:#f87171;font-size:12.5px;font-weight:800;margin-top:8px;min-height:18px"></div>
-  </div>
-</div>
+  
 
   <div class="nav-hdr">
     <div class="turn-main">
@@ -3384,21 +3376,8 @@
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(v)));
     return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
   };
-  (async function gate(){
-    if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, await sha(DEF));
-    if (sessionStorage.getItem("uae_drive_admin_ok")==="1") { const el=$("adminLock"); if(el) el.style.display="none"; return; }
-    const inp=$("adminPinInput"), btn=$("adminPinBtn"), err=$("adminPinErr");
-    if (!inp || !btn || !err) return;
-    const run = async () => {
-      if (await sha((inp.value||"").trim()) === localStorage.getItem(KEY)) {
-        sessionStorage.setItem("uae_drive_admin_ok","1"); $("adminLock").style.display="none";
-      } else err.textContent = "Wrong admin password";
-    };
-    btn.addEventListener("click", run);
-    inp.addEventListener("keydown", e => { if(e.key==="Enter") run(); });
-  })();
 
-  const origSirenN = window.sirenN;
+const origSirenN = window.sirenN;
   window.sirenN = function(n=2){
     if (window.vBusy) return;
     if (typeof ensureCtx==="function"){
