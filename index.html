@@ -333,7 +333,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v23</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v24 • <span id="netState">Online</span></div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -856,7 +856,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v23";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v24";
     }
 
     /* ================= Sound ================= */
@@ -970,7 +970,7 @@
           // wait 1.5 s before letting go: the car speakers are still playing the last word
           setTimeout(() => { try { if (!vBusy || vAud.ended || vAud.paused) { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } } catch (_) {} res(ok); }, ok ? 1500 : 0);
         };
-        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
+        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 4000);   // did not start in 4 s -> iPhone voice
         vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
         const url = netUrl(t, tl);
         vAud.onended = () => { if (vAud.src === url) fin(true); };
@@ -1497,7 +1497,7 @@
       if (!SR) { showHud("Voice search not supported – please type"); return; }
       openSearch();
       const r = new SR();
-      r.lang = "en-US";
+      r.lang = LCODE[st.lang] || "en-GB";
       r.onresult = e => { $("tI").value = e.results[0][0].transcript; deepSearch(); };
       r.onerror = () => showHud("Didn't catch that – try again");
       r.start();
@@ -2686,7 +2686,7 @@
     }
 
     function goBtn(c, nm) {
-      const n = esc(nm).replace(/'/g, "");
+      const n = esc(nm).replace(/['"\\]/g, "");
       if (isNav()) { const k = stopRes.length; stopRes.push({ n: nm, c: [c[1], c[0]] }); return `<button class="pop-btn" onclick="addStop(${k});if(popup)popup.remove()">➕ Add as stop</button>`; }
       return `<button class="pop-btn" onclick="setDest([${c[1]},${c[0]}],'${n}')">📍 Go here</button>`;
     }
@@ -3032,7 +3032,7 @@
       const c = lb.cur; if (!c) return; lb.cur = null; lbSave(true);
       const g = +c.gpsKm.toFixed(1), odoE = c.odoS + Math.round(g), reg = regionNow();
       const endC = haveFix ? cur.slice() : null, to = c.to || destName || (endC ? await lbPlace(endC[0], endC[1]) : "");
-      const fuelL = +(g * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
+      const fuelL = +(g * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (+st.fuelPriceIN || 104) : (+st.fuelPrice || 3.16))).toFixed(2);
       const rec = { kind: "trip", drv: c.drv, veh: c.veh, type: c.type, cust: c.cust, from: c.from, to, stops: c.stops.join(" • "), via: c.via || "", t0: c.t0, t1: Date.now(),
         odoS: c.odoS, odoE, gpsKm: g, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: "", photo: false, odoBack: c.odoBack, clockOff: c.clockOff };
       const r = await lbAppend(rec); lb.odoNext = odoE; lbSave(true); lbChip();
@@ -3068,7 +3068,7 @@
       $("lbErr").textContent = "Saving…";
       const endC = haveFix ? cur.slice() : null, reg = regionNow();
       const to = destName || c.to || (endC ? await lbPlace(endC[0], endC[1]) : "");
-      const gps = +c.gpsKm.toFixed(1), fuelL = +(gps * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
+      const gps = +c.gpsKm.toFixed(1), fuelL = +(gps * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (+st.fuelPriceIN || 104) : (+st.fuelPrice || 3.16))).toFixed(2);
       const off = await netOff();
       const rec = { kind: "trip", drv: c.drv, veh: c.veh, type: c.type, cust: c.cust, from: c.from, to, stops: c.stops.join(" • "), via: c.via || (nav.r && nav.r.via) || "", t0: c.t0, t1: Date.now(),
         odoS: c.odoS, odoE, gpsKm: gps, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: ($("lbN").value || "").trim(),
@@ -3380,6 +3380,9 @@
       loadSavedCams();
       applyStyle(true);
       keepScreenAwake();
+      
+      const updNet = () => { const el = $("netState"); if (el) el.textContent = navigator.onLine ? "Online" : "Offline"; };
+      window.addEventListener("online", updNet); window.addEventListener("offline", updNet); updNet();
       startGPS();
     });
   </script>
