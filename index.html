@@ -920,8 +920,8 @@
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       } catch (_) {}
       try { vAud.src = SILENT; const p = vAud.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
-      try {   // the iPhone voice is only woken up if it is the chosen voice (it can stop the music)
-        if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }   // wake the phone voice (backup voice)
+      try {   // only wake speechSynthesis when phone voice is selected (avoids interrupting CarPlay/Spotify in net mode)
+        if (st.snd === "voice" && "speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
       } catch (_) {}
     }
     function webAudioSiren() {
@@ -982,7 +982,7 @@
           // wait 1.5 s before letting go: the car speakers are still playing the last word
           setTimeout(() => { try { if (!vBusy || vAud.ended || vAud.paused) { vAud.pause(); vAud.removeAttribute("src"); vAud.load(); } } catch (_) {} res(ok); }, ok ? 300 : 0);
         };
-        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 2500);   // did not start in 4 s -> iPhone voice
+        tm = setTimeout(() => { if (vAud.currentTime > 0 && !vAud.paused) return; fin(false); }, 1500);   // fail fast -> fallback voice
         vAud.onplaying = () => { clearTimeout(tm); const t0 = Date.now(), guard = () => { tm = setTimeout(() => { if (Date.now() - t0 < 25000 && !vAud.paused && !vAud.ended && vAud.currentTime < (vAud.duration || 30)) return guard(); fin(true); }, 6000 + t.length * 150); }; guard(); };
         const url = netUrl(t, tl);
         vAud.onended = () => { if (vAud.src === url) fin(true); };
@@ -1015,7 +1015,7 @@
           g.gain.value = Math.min(12, 1.8 / m) * st.vol; n.buffer = b; n.connect(g); g.connect(c); c.connect(ctx.destination);
           clipSrc = n; let done = false; const fin = () => { if (done) return; done = true; if (clipSrc === n) clipSrc = null; res(); };
           n.onended = fin; setTimeout(fin, b.duration * 1000 + 1200); n.start();
-        } catch (_) { res(); }
+        } catch (_) { if (typeof clipSrc !== "undefined" && clipSrc) clipSrc = null; res(); }
       });
     }
     // Bluetooth / CarPlay sleep after a quiet moment and cut the first word: wake them with a tiny quiet sound first
@@ -2584,7 +2584,8 @@
     function goSaved(k, i) { const x = (st[k] || [])[i]; if (x) { $("drw") && closeMenuSafe(); setDest(x.c, x.n); } }
     function delSaved(k, i) { (st[k] || []).splice(i, 1); save(); renderLists(); }
     function clearList(k) { st[k] = []; save(); renderLists(); }
-    function closeMenuSafe() { try { if (typeof closeMenu === "function") closeMenu(); else document.body.classList.remove("menu-open"); } catch (_) {} }
+    function closeMenu() { const d = $("drw"); if (d) d.classList.remove("open"); document.body.classList.remove("menu-open"); }
+    function closeMenuSafe() { try { closeMenu(); } catch (_) {} }
     function renderLists() {
       const row = (k, x, i) => `<div class="li-row"><span>${esc(x.n)}${x.t ? ` <small style="opacity:.6">${new Date(x.t).toLocaleDateString("en-GB")}</small>` : ""}</span><button onclick="goSaved('${k}',${i})">Go</button><button onclick="delSaved('${k}',${i})">✕</button></div>`;
       const set = (id, k, empty) => { const el = $(id); if (el) el.innerHTML = (st[k] || []).map((x, i) => row(k, x, i)).join("") || `<div class="note">${empty}</div>`; };
@@ -3320,9 +3321,6 @@
           if (g) g.style.display = "none";
         }
       } catch (_) {}
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
       if (st.roadLim !== "auto") est.lim = +st.roadLim;
       $("langS").value = st.lang;
       $("roadSel").value = st.roadLim;
