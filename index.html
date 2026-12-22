@@ -333,11 +333,17 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v23</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v26</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
 
+    <div class="card">
+      <h4>🔒 App lock (for people you share with)</h4>
+      <div class="note">Type a password → Make code → copy the code. On GitHub open index.html → ✏️ edit → find <b>const LOCK = ""</b> → paste the code between the quotes → Commit. Then everyone must type the password once on their phone.</div>
+      <div class="mr"><input class="mi" id="lockPw" type="password" placeholder="New password" /><button class="mb" onclick="makeLock()">Make code</button></div>
+      <div class="note" id="lockOut" style="word-break:break-all;color:#0284c7"></div>
+    </div>
     <div class="card">
       <h4>📒 Log Book</h4>
       <div class="note">Company trips: office &amp; personal, drivers, odometer km, fuel, Salik. Locked report in Excel &amp; PDF.</div>
@@ -348,8 +354,6 @@
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
           <option value="net">✅ Female voice – music keeps playing (like Waze)</option>
-          <option value="voice">iPhone voice, works offline (may pause music)</option>
-          <option value="myvoice">My AI voice files + siren (female voice if a file is missing)</option>
           <option value="silent">Silent (screen only)</option>
         </select>
       </div>
@@ -380,7 +384,7 @@
         <span id="volP" class="lbl" style="width:44px;text-align:right">100%</span>
       </div>
       <details id="recWrap" style="margin:4px 0 10px"><summary style="font-weight:900;padding:8px 0">📤 My AI voice files</summary>
-        <div class="note">Make each sentence in any AI voice app, save it as MP3 with the exact file name shown (e.g. take_left.wav or take_left.mp3), then tap Upload and pick all files at once. Files stay on this phone. Missing file = phone voice.</div>
+        <div class="note">Make each sentence in any AI voice app, save it as MP3 with the exact file name shown (e.g. take_left.mp3), then tap Upload and pick all files at once. Files stay on this phone. Missing file = phone voice.</div>
         <div class="note" id="micE" style="color:#dc2626"></div>
         <div id="recs"></div>
       </details>
@@ -580,6 +584,20 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
+    const LOCK = "";   // app lock code (made in Settings → App lock). Empty = no lock.
+    const lockSha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("drive:" + t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    async function makeLock() { const p = document.getElementById("lockPw").value; if (p.length < 4) { document.getElementById("lockOut").textContent = "Use 4 or more letters"; return; } document.getElementById("lockOut").textContent = await lockSha(p); }
+    if (LOCK && localStorage.getItem("drive_ok") !== LOCK) {
+      document.addEventListener("DOMContentLoaded", () => {
+        const d = document.createElement("div");
+        d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 18px system-ui;padding:20px";
+        d.innerHTML = '<div style="font-size:42px">🔒</div><div>Smart Drive</div><input id="lkI" type="password" placeholder="Password" style="font-size:20px;padding:12px;border-radius:12px;border:0;width:80%;max-width:300px"><button id="lkB" style="font-size:18px;padding:12px 28px;border-radius:12px;border:0;background:#2563eb;color:#fff">Open</button><div id="lkE" style="color:#f87171;font-size:15px"></div>';
+        document.body.appendChild(d);
+        const go = async () => { if (await lockSha(document.getElementById("lkI").value) === LOCK) { localStorage.setItem("drive_ok", LOCK); d.remove(); } else document.getElementById("lkE").textContent = "Wrong password"; };
+        document.getElementById("lkB").onclick = go; document.getElementById("lkI").onkeydown = e => { if (e.key === "Enter") go(); };
+      });
+    }
+
     const APP_URL = "https://dineshrahe1.github.io/drive/";
     const STORE_KEY = "uae_smart_drive_pro_v9";
     const OLD_KEYS = ["uae_smart_drive_pro_v8", "uae_smart_drive_pro_v7"];
@@ -622,6 +640,7 @@
     }
     const saved = loadStore();
     let st = Object.assign({}, DEF, saved || {});
+    if (st.snd !== "silent") st.snd = "net";
     if (!st.v10snd) { st.v10snd = 1; if (st.snd === "voice") st.snd = "myvoice"; }
     st.en = Object.assign({}, DEF.en, (saved && saved.en) || {});
     if (saved && !("sirenMode" in saved)) st.sirenMode = (+saved.sirenAt === 98 ? "auto" : "manual");
@@ -805,6 +824,13 @@
       if (curStyle !== want) return;
       try { upright(s); (s.layers || []).forEach(l => { if (l.type === "fill-extrusion") { l.layout = l.layout || {}; l.layout.visibility = "none"; } }); } catch (_) {}
       map.setStyle(s, { diff: false });
+      // map did not draw in 10 s (blank page) -> simple street map that always works
+      clearTimeout(applyStyle.wd); let okS = false; map.once("style.load", () => { okS = true; });
+      applyStyle.wd = setTimeout(() => {
+        let n = 0; try { n = map.queryRenderedFeatures().length; } catch (_) {}
+        const ras = (s.layers || []).some(l => l.type === "raster");
+        if (want !== "esri" && (!okS || (!ras && !n))) { ttTpl.vec = false; lsSet("ttTpl", ttTpl); curStyle = "esri"; const f = rasterStyle(ESRI_STREET, "Tiles © Esri"); map.setStyle(f, { diff: false }); showHud("🗺️ Simple map loaded"); }
+      }, 10000);
       if (s && s.__vec) vecCheck();
     }
     function updThemeBtn() { $("themeBtn").textContent = st.theme === "day" ? "☀️" : st.theme === "night" ? "🌙" : "🌓"; }
@@ -856,7 +882,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v23";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v26";
     }
 
     /* ================= Sound ================= */
@@ -1083,7 +1109,7 @@
       if (st.roadLim !== "auto") { road = +st.roadLim; src = "Manual"; }
       else if (myFix()) { road = myFix(); src = "Mine"; }
       else if (routeLim() && !osmFresh()) { road = routeLim(); src = "Route"; }
-      else if (tl.v && Date.now() - tl.t < 45000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 350) { road = tl.v; src = "TomTom"; }
+      else if (tl.v && Date.now() - tl.t < 60000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 400) { road = tl.v; src = "TomTom"; }
       else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
       else { road = est.lim; src = "Est"; }
       const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : reg === "india" ? road + IN_TOL : road + (buf ? buf - 2 : 1);
@@ -1440,7 +1466,8 @@
       if (cc) return [{ n: `${cc[0].toFixed(5)}, ${cc[1].toFixed(5)}`, sub: "Coordinates / map link", c: cc }];
       const tasks = [ttSearch(q), mapboxSearch(q), photon(q)];
       if (deep) tasks.push(nominatim(q));
-      const all = (await Promise.all(tasks)).flat();
+      const cap = p => Promise.race([p.catch(() => []), nap(7000).then(() => [])]);
+      const all = (await Promise.all(tasks.map(cap))).flat();
       const out = [];
       all.forEach(r => {
         if (!r || isNaN(r.c[0])) return;
@@ -1518,7 +1545,7 @@
       if (!map || !follow) return;
       if (isNav()) {
         map.easeTo({
-          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && nav.snapD < 60 && (kmh < 15 || nav.snapD < 25) ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
+          center: toLL(nav.snap && nav.snapD < 25 ? nav.snap : cur), zoom: zoomFor(kmh), bearing: st.headUp ? (nav.snap && ((nav.snapD < 60 && (kmh < 15 || nav.snapD < 25)) || (Date.now() - (nav.t0 || 0) < 60000 && nav.snapD < 150)) ? nav.snapB : lastHeading) : 0, pitch: st.tilt ? 50 : 0,
           padding: { top: Math.round(innerHeight * 0.62), bottom: sheetH() + 10, left: 0, right: 0 },
           duration: instant ? 0 : 950, easing: t => t
         });
@@ -1619,7 +1646,7 @@
       updateTrip();
       drawTrf();
       // car arrow sits on the road and points along it
-      if (meMarker && b.d < 60) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); if (kmh < 5) lastHeading = nav.snapB; }
+      if (meMarker && (b.d < 60 || (Date.now() - (nav.t0 || 0) < 60000 && b.d < 150))) { meMarker.setLngLat(toLL(nav.snap)); meMarker.setRotation(nav.snapB); if (kmh < 5) lastHeading = nav.snapB; }
       // traffic jam ahead (needs TomTom key)
       if (st.en.nav && r.trf && r.trf.length) {
         const a = nav.along * (r.limScale || 1), j = r.trf.find(x => x.red && x.s > a + 100 && x.s < a + 1500);
@@ -2050,7 +2077,7 @@
     async function ttSearch(q) {
       if (!ttKey()) return [];
       try {
-        const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/search/" : "search/2/search/") + encodeURIComponent(q) + ".json",
+        const j = await ttBoth(m => ttGet0((m === "o" ? "maps/orbis/places/search/" : "search/2/search/") + encodeURIComponent(q) + ".json",
           { countrySet: inIndia() ? "IN" : "AE", limit: 10, typeahead: true, language: "en-GB", ...(m === "o" ? { apiVersion: 1, geobias: `point:${cur[0].toFixed(4)},${cur[1].toFixed(4)}` } : { lat: cur[0].toFixed(4), lon: cur[1].toFixed(4) }) }));
         return (j.results || []).map(x => ({ n: cleanName(x.poi ? x.poi.name : x.address.freeformAddress) || q, sub: cleanName(x.poi ? x.address.freeformAddress : x.address.municipality || ""), c: [x.position.lat, x.position.lon] }));
       } catch (_) { return []; }
@@ -2161,8 +2188,7 @@
       ...[20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => ["limit_" + v, "Speed limit " + v]),
       ["camera", "Speed camera ahead"], ["signal", "Traffic light ahead"], ["hazard", "Hazard ahead"], ["traffic_ahead", "Traffic jam ahead"],
       ["route_started", "Starting route"], ["rerouting", "Rerouting"], ["faster_route", "Faster route found"], ["dest_ahead", "Destination ahead"], ["arrived", "You have arrived"],
-      ["stop_added", "Stop added"], ["stop_changed", "Stop changed"], ["stop_removed", "Stop removed"], ["stop_reached", "Stop reached"], ["dest_changed", "Destination changed"], ["gps_weak", "GPS signal lost"],
-      ["accident_ahead", "Accident ahead"], ["camera_passed", "Speed camera passed"], ["continue_straight", "Continue straight"], ["destination_ahead", "Destination ahead"], ["destination_changed", "Destination changed"], ["exit_1", "Exit 1"], ["exit_2", "Exit 2"], ["exit_3", "Exit 3"], ["exit_4", "Exit 4"], ["exit_5", "Exit 5"], ["exit_ahead", "Exit ahead"], ["gps_lost", "Gps lost"], ["gps_restored", "GPS signal restored"], ["limit_20", "Speed limit 20"], ["limit_30", "Speed limit 30"], ["limit_40", "Limit 40"], ["limit_50", "Speed limit 50"], ["limit_60", "Limit 60"], ["limit_70", "Speed limit 70"], ["limit_80", "Limit 80"], ["limit_90", "Speed limit 90"], ["limit_100", "Limit 100"], ["limit_110", "Limit 110"], ["limit_120", "Limit 120"], ["limit_130", "Speed limit 130"], ["limit_140", "Limit 140"], ["merge_left", "Merge left"], ["merge_right", "Merge right"], ["police_ahead", "Police ahead"], ["red_light_camera", "Red light camera ahead"], ["road_closed", "Road closed ahead"], ["round_exit_1", "Round exit 1"], ["round_exit_2", "Round exit 2"], ["round_exit_3", "Round exit 3"], ["round_exit_4", "Round exit 4"], ["round_exit_5", "Round exit 5"], ["school_zone", "School zone ahead"], ["speed_bump", "Speed bump ahead"], ["stay_middle_lane", "Stay in middle lane"], ["toll_gate", "Toll gate ahead"], ["traffic_jam", "Traffic jam ahead"]];
+      ["stop_added", "Stop added"], ["stop_changed", "Stop changed"], ["stop_removed", "Stop removed"], ["stop_reached", "Stop reached"], ["dest_changed", "Destination changed"], ["gps_weak", "GPS signal lost"]];
     const clips = {}; let clipSrc = null, mr = null, recK = "";
     const clipKey = t => /Reduce speed immediately/i.test(t) ? "now" : /^Over speed limit/i.test(t) ? "over" : /camera/i.test(t) ? "cam" : /signal/i.test(t) ? "sig"
       : /you have arrived/i.test(t) ? "arrive" : /Rerouting/i.test(t) ? "reroute" : /Route started/i.test(t) ? "start" : /U-turn/i.test(t) ? "uturn" : /roundabout/i.test(t) ? "round"
@@ -2192,17 +2218,16 @@
       clipSrc = n; const end = () => { if (clipSrc === n) clipSrc = null; parkAudio(); }; n.onended = end; setTimeout(end, b.duration * 1000 + 1500); n.start();
     }
     const decodeA = a => { const x = ensureCtx() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100); return new Promise((y, n) => { const p = x.decodeAudioData(a, y, n); if (p && p.catch) p.catch(n); }); };
+    // voice files in the GitHub "voices" folder: loaded by themselves (same voice every time, music only goes lower)
+    const REPO_V = { gps_lost: "gps_weak", traffic_jam: "traffic_ahead", destination_ahead: "dest_ahead", destination_changed: "dest_changed", arrived: "arrived" };
     async function loadRepoVoices() {
-      const keys = CK.map(c => c[0]);
-      await Promise.all(keys.map(async k => {
-        if (clips[k]) return;
-        try {
-          const r = await fetch(`./voices/${k}.wav`, { cache: "force-cache" });
-          if (!r.ok) return;
-          const a = await r.arrayBuffer();
-          clips[k] = await decodeA(a.slice(0));
-        } catch (_) {}
+      const names = [...new Set(CK.map(c => c[0]).concat(Object.keys(REPO_V), ["accident_ahead", "camera_passed", "continue_straight", "exit_ahead", "merge_left", "merge_right", "police_ahead", "red_light_camera", "road_closed", "school_zone", "speed_bump", "stay_middle_lane", "toll_gate"]))];
+      let n = 0;
+      await Promise.all(names.map(async f => {
+        const k = REPO_V[f] || f; if (clips[k] && f === k) return;
+        try { const r = await fetch(`./voices/${f}.wav`); if (!r.ok) return; const b = await decodeA((await r.arrayBuffer()).slice(0)); if (!clips[k]) clips[k] = b; n++; } catch (_) {}
       }));
+      if (n) { const vs = $("vStat"); if (vs) vs.textContent = `✅ ${n} voice files loaded from GitHub`; }
     }
     async function loadClips() {
       const ids = [...CK.map(c => c[0])].flatMap(k => [k, ...["en", "ta", "ml", "hi", "ar"].map(l => l + "_" + k)]);
@@ -2215,7 +2240,7 @@
       $("recs").innerHTML = `<input type="file" id="vFiles" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple style="display:none">
         <button class="mb g" style="width:100%;margin:6px 0" onclick="$('vFiles').click()">📤 Upload voice files</button>
         <div class="note" style="margin-bottom:6px">${n} of ${CK.length} uploaded</div>` +
-        CK.map(([k, t]) => { const h = hasClip(k); return `<div class="rec-row"><span>${h ? "✅" : "⬜"} ${esc(t)}<small style="display:block;opacity:.6;font-weight:700">${k}.wav</small></span><button class="mb s" data-p="${k}" ${h ? "" : "disabled"}>▶</button><button class="mb s" data-d="${k}" ${h ? "" : "disabled"}>✕</button></div>`; }).join("") +
+        CK.map(([k, t]) => { const h = hasClip(k); return `<div class="rec-row"><span>${h ? "✅" : "⬜"} ${esc(t)}<small style="display:block;opacity:.6;font-weight:700">${k}.mp3</small></span><button class="mb s" data-p="${k}" ${h ? "" : "disabled"}>▶</button><button class="mb s" data-d="${k}" ${h ? "" : "disabled"}>✕</button></div>`; }).join("") +
         (n ? `<button class="mb r" style="width:100%;margin-top:8px" data-dall="1">Delete all voice files</button>` : "");
     }
     async function uploadVoices(files) {
@@ -2408,12 +2433,12 @@
     }
     const osmFresh = () => false; // route limit wins over map limit
     function sirenN(n) {
-      if (st.snd === "silent") return;
+      if (st.snd === "silent" || otherTab) return;
       const ctx = ensureCtx(); if (!ctx) return;
       sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
       try {
         const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
-        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.45 * st.vol;
+        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.3 * st.vol;
         master.connect(comp); comp.connect(ctx.destination);
         const t0 = ctx.currentTime + 0.05, cyc = 0.8;
         for (let k = 0; k < n; k++) {
@@ -2455,6 +2480,7 @@
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
     function say(key, txt, force) {
+      if (otherTab) return;
       if (txt && !/^(take_|keep_|exit_|round_)/.test(key || "")) showHud("🔊 " + txt, force ? "warn" : "info");
       if (st.snd === "silent" || !txt) return;
       if (force) for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].p) VQ.splice(i, 1);   // urgent: drop waiting normal ones
@@ -2463,6 +2489,17 @@
       pumpVoice();
     }
     function sayAlert(k, txt) { say(k, txt, true); }
+    let otherTab = false; const TAB = String(Math.random());
+    const claimTab = () => { otherTab = false; try { localStorage.setItem("drive_tab", TAB); } catch (_) {} };
+    claimTab();
+    addEventListener("storage", e => { if (e.key === "drive_tab" && e.newValue && e.newValue !== TAB) { otherTab = true; try { stopSirenLoop(); speechSynthesis.cancel(); } catch (_) {} } });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) claimTab(); });
+    // load the common alert voices in advance -> they play without delay
+    function prefetchVoices() {
+      if (prefetchVoices.done || !navigator.onLine) return; prefetchVoices.done = true;
+      ["Control the speed", "Reduce the speed immediately", "Speed camera ahead", "Traffic light ahead", "Turn left", "Turn right", "Keep left", "Keep right", "Rerouting", "You have arrived"]
+        .forEach(t => { try { const a = new Audio(); a.preload = "auto"; a.src = netUrl(t, "en-GB"); a.load(); } catch (_) {} });
+    }
     const hdgDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
     // your own saved limits: nearest within 150 m, same direction
     function myFix() {
@@ -2475,7 +2512,7 @@
     let tl = { v: 0, t: 0, la: 0, lo: 0, busy: false };
     async function ttLimitTick(kmh) {
       if (!ttKey() || tl.busy || kmh < 10 || routeLim()) return;
-      if (Date.now() - tl.t < 20000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 300) return;
+      if (Date.now() - tl.t < 12000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 200) return;
       tl.busy = true;
       try {
         const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/reverseGeocode/" : "search/2/reverseGeocode/") + cur[0].toFixed(6) + "," + cur[1].toFixed(6) + ".json",
@@ -2505,7 +2542,7 @@
     // "Starting route": played right inside the Go tap. If the online voice has not worked yet, the iPhone voice speaks at once.
     let netOK = false;
     function goVoice() {
-      goVoice.t = Date.now(); showHud("🔊 Starting route", "info");
+      goVoice.t = Date.now(); nav.t0 = Date.now(); prefetchVoices(); showHud("🔊 Starting route", "info");
       if (st.snd === "silent") return;
       if (hasClip("route_started") || netOK) { say("route_started", "Starting route", true); return; }
       try { applyAudioSession(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance("Starting route"); u.lang = "en-GB"; u.volume = Math.min(1, st.vol); const v = pickFemale("en-GB"); if (v) u.voice = v; vKeep.push(u); speechSynthesis.speak(u); } catch (_) {}
@@ -2660,7 +2697,7 @@
       if (quiet > 20000 && Date.now() - (startGPS.kick || 0) > 20000) { startGPS.kick = Date.now(); startGPS(true); }   // wake the GPS again
       const lost = quiet > 40000 && (onFix.lastMove || 0) > (onFix.at || 0) - 15000;   // only if you were moving just before
       if (lost && !nav.gpsSaid) { nav.gpsSaid = true; say("gps_weak", "GPS signal lost"); }
-      if (!lost) { if (nav.gpsSaid) say("gps_restored", "GPS signal restored"); nav.gpsSaid = false; }
+      if (!lost) nav.gpsSaid = false;
     }, 5000);
 
     /* faster route check every 3 min while driving (needs TomTom key) */
