@@ -281,14 +281,14 @@
   </div>
 
   <div class="side-l">
-    <button class="fab" onclick="toggleMenu()" title="Settings">☰</button>
+    <button class="fab" onclick="toggleMenu()" title="Settings" style="width:62px;height:62px;font-size:30px">⚙️</button>
     <button class="fab" onclick="compassTap()" title="Compass">
       <svg id="needle" viewBox="0 0 24 24"><path d="M12 2 L16 12 L12 10.5 L8 12 Z" fill="#ef4444"/><path d="M12 22 L8 12 L12 13.5 L16 12 Z" fill="#94a3b8"/></svg>
     </button>
   </div>
   <div class="side-r">
     <button class="fab" id="sosBtn" onclick="$('sosPop').classList.toggle('open')" title="Emergency" style="background:#dc2626;color:#fff;font-weight:900;font-size:15px">SOS</button>
-    <button class="fab" id="sndBtn" onclick="toggleSound()" title="Sound" style="display:none">🔊</button>
+    <button class="fab" id="sndBtn" onclick="toggleSound()" title="Mute all voice and siren" style="width:56px;height:56px;font-size:26px">🔊</button>
     <button class="fab" id="themeBtn" onclick="cycleTheme()" title="Day / Night">🌓</button>
     <button class="fab" id="satBtn" onclick="toggleSat()" title="Satellite">🛰️</button>
     <button class="fab" id="trfBtn" onclick="toggleTraffic()" title="Live traffic">🚦</button>
@@ -333,7 +333,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v27</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v28</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -882,7 +882,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v27";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v28";
     }
 
     /* ================= Sound ================= */
@@ -1026,9 +1026,11 @@
         try {
           const n = ctx.createBufferSource(), g = ctx.createGain(), c = ctx.createDynamicsCompressor(), d = b.getChannelData(0); let m = .01;
           for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i]));
-          g.gain.value = Math.min(12, 1.8 / m) * st.vol; n.buffer = b; n.connect(g); g.connect(c); c.connect(ctx.destination);
+          const G = Math.min(4, 1.2 / m) * st.vol, t0 = ctx.currentTime + 0.02, du = b.duration;
+          g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(G, t0 + 0.03); g.gain.setValueAtTime(G, t0 + Math.max(0.05, du - 0.15)); g.gain.linearRampToValueAtTime(0, t0 + du);
+          n.buffer = b; n.connect(g); g.connect(c); c.connect(ctx.destination);
           clipSrc = n; let done = false; const fin = () => { if (done) return; done = true; if (clipSrc === n) clipSrc = null; res(); };
-          n.onended = fin; setTimeout(fin, b.duration * 1000 + 1200); n.start();
+          n.onended = fin; setTimeout(fin, b.duration * 1000 + 1200); n.start(t0);
         } catch (_) { res(); }
       });
     }
@@ -1636,8 +1638,8 @@
         setTimeout(stopRoute, 4000);
         return;
       }
-      nav.off = (b.d > Math.max(70, (acc || 20) * 2) && (acc || 99) <= 40 && kmh >= 8) ? nav.off + 1 : 0;
-      if (nav.off >= 4 && Date.now() - nav.lastReroute > (r.real ? 30000 : 60000)) {
+      nav.off = (b.d > Math.max(55, (acc || 20) * 2) && (acc || 99) <= 40 && kmh >= 8) ? nav.off + 1 : 0;
+      if (nav.off >= 3 && Date.now() - nav.lastReroute > (r.real ? 15000 : 40000)) {
         nav.lastReroute = Date.now(); nav.off = 0;
         if (Date.now() - (nav.rrSaid || 0) > 120000) { nav.rrSaid = Date.now(); say("rerouting", "Rerouting"); } else showHud("🔀 New route");
         fetchRoute(true);
@@ -1792,13 +1794,15 @@
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
         if (d != null) warnOnce("c" + c.id, c, () => {
-          say("camera", `Speed camera ahead${c.ms ? ", limit " + c.ms : ""}`, true);
+          const ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
+          if (hasClip("camera") && lm && hasClip("limit_" + lm)) { say("camera", "Speed camera ahead", true); say("limit_" + lm, "Speed limit " + lm, true); }
+          else say(lm ? "_" : "camera", `Speed camera ahead${lm ? ", limit " + lm : ""}`, true);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
         if (Math.abs(s.lat - cur[0]) > 0.004 || Math.abs(s.lng - cur[1]) > 0.004) return;
         const d = aheadDist(s, 300, kmh);
-        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => { if (Date.now() - (checkAhead.sig || 0) > 45000) { checkAhead.sig = Date.now(); say("signal", "Traffic light ahead"); } });
+        if (d != null && d > 60 && nearRoute(s)) warnOnce("s" + s.id, s, () => { if (Date.now() - (checkAhead.sig || 0) > 20000) { checkAhead.sig = Date.now(); say("signal", "Traffic light ahead"); } });
       });
       if (st.en.haz) st.haz.forEach(h => {
         const d = aheadDist(h, 500, kmh);
@@ -1916,7 +1920,7 @@
       if (!navigator.geolocation) { showHud("GPS not supported on this browser", "warn"); return; }
       if (watchId !== null && !restart) return;
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-      watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+      watchId = navigator.geolocation.watchPosition(onFix, onGpsErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
     }
 
     /* ================= Settings helpers ================= */
@@ -1935,7 +1939,7 @@
       else if (m === "voice" || m === "net") speakTest("In 400 meters, turn right");
       else { try { speechSynthesis.cancel(); } catch (_) {} showHud("🔇 Silent – screen alerts only"); }
     }
-    function toggleSound() { if (st.snd !== "silent") st.lastSnd = st.snd; setSndMode(st.snd === "silent" ? (st.lastSnd || "myvoice") : "silent"); }
+    function toggleSound() { if (st.snd !== "silent") st.lastSnd = st.snd; const m = st.snd === "silent" ? (st.lastSnd && st.lastSnd !== "myvoice" && st.lastSnd !== "voice" ? st.lastSnd : "net") : "silent"; if (m === "silent") { stopSirenLoop(); VQ.length = 0; try { vAud.pause(); clipSrc && clipSrc.stop(); } catch (_) {} } setSndMode(m); showHud(m === "silent" ? "🔇 All voice + siren OFF" : "🔊 Voice + siren ON", "warn"); }
     function setVol(v) { st.vol = +v / 100; $("volP").textContent = v + "%"; save(); }
     function renderAlerts() {
       $("alertListBox").innerHTML = ALERTS.map(a => `<label class="tog"><span>${a.name}</span><input type="checkbox" data-al="${a.id}" ${st.en[a.id] ? "checked" : ""} /></label>`).join("");
@@ -2512,7 +2516,7 @@
     let tl = { v: 0, t: 0, la: 0, lo: 0, busy: false };
     async function ttLimitTick(kmh) {
       if (!ttKey() || tl.busy || kmh < 10 || routeLim()) return;
-      if (Date.now() - tl.t < 12000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 200) return;
+      if (Date.now() - tl.t < 8000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 150) return;
       tl.busy = true;
       try {
         const j = await ttBoth(m => ttGet((m === "o" ? "maps/orbis/places/reverseGeocode/" : "search/2/reverseGeocode/") + cur[0].toFixed(6) + "," + cur[1].toFixed(6) + ".json",
@@ -2570,7 +2574,7 @@
       if (!st.drv) return;
       const i = roadInfo(); if (!i.sure) return;
       if (i.road !== limStable.v) { limStable = { v: i.road, t: Date.now() }; return; }
-      if (Date.now() - limStable.t > 2500 && lastLimShown !== i.road) {
+      if (Date.now() - limStable.t > 1200 && lastLimShown !== i.road) {
         const first = !lastLimShown; lastLimShown = i.road; if (first) return;
         say("limit_" + i.road, "Speed limit " + i.road, true);
       }
@@ -2927,7 +2931,7 @@
       if (!map) return;
       map.resize();
       keepScreenAwake();
-      audioReset();
+      audioReset(); VQ.length = 0; vBusy = false; stopSirenLoop(); overN = 0;
       startGPS(true);
       applyStyle();
       if (isNav()) { follow = true; $("recBtn").classList.remove("show"); navCamera(curKmh, true); updateTrip(); }
