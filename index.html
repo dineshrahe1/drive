@@ -117,7 +117,7 @@
     .sugi .km{color:var(--sub);font-size:12px;font-weight:800;white-space:nowrap}
     .sugi.more{color:#0284c7;justify-content:center}
 
-    .p-routes{flex-direction:column;min-height:0;overflow-y:auto}
+    .p-routes{flex-direction:column;min-height:0;overflow-y:auto}.p-routes>*{flex-shrink:0}#rtInfo{padding-bottom:12px}
     .dest-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
     .dest-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .xbtn{background:var(--chip);border:1.5px solid var(--chipb);color:var(--text);border-radius:50%;width:48px;height:48px;font-size:22px;font-weight:900;flex-shrink:0}
@@ -333,7 +333,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v29</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v30</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -883,7 +883,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v29";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v30";
     }
 
     /* ================= Sound ================= */
@@ -1376,7 +1376,7 @@
       const roads = [...new Set((r.steps || []).filter(x => x.road && x.len > 300).map(x => x.road))].slice(0, 6);
       const turns = (r.steps || []).filter(x => !/depart|arrive|continue|new name/.test(x.type)).length;
       const L = (r.lims || []).map(x => x[2]), ex = (r.steps || []).filter(x => x.exitNo).map(x => "Exit " + x.exitNo);
-      const row = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--sub);font-weight:800">${a}</span><b style="text-align:right">${b}</b></div>`;
+      const row = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--sub);font-weight:800;white-space:nowrap">${a}</span><b style="text-align:right">${b}</b></div>`;
       el.innerHTML = `<div class="card" style="margin-top:10px"><h4>🧭 This route – full info</h4>
         ${row("🏁 Reach", `${clock(offsetMins + r.mins)} • ${r.mins} min • ${r.km} km`)}
         ${row("🚗 Traffic", r.trf ? (dly ? `+${dly} min delay${jam ? ` • ${jam} jam${jam > 1 ? "s" : ""}` : ""}` : "✅ Clear") : "—")}
@@ -1462,7 +1462,7 @@
     }
     async function photon(q) {
       try {
-        const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${cur[0]}&lon=${cur[1]}&lang=en&limit=10&bbox=51.4,22.5,56.5,26.3`);
+        const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${cur[0]}&lon=${cur[1]}&lang=en&limit=10${inIndia() ? "&bbox=68,6,97.5,37.5" : "&bbox=51.4,22.5,56.5,26.3"}`);
         const d = await r.json();
         return (d.features || []).map(f => {
           const p = f.properties || {};
@@ -2890,7 +2890,7 @@
       const cats = IMPC.filter(c => z >= c[0]);
       const q = `[out:json][timeout:15];(${cats.map(c => `nwr["${c[1]}"="${c[2]}"]["name"](${bb});`).join("")});out center 160;`;
       try {
-        const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
+        const j = await overpass(q);
         if (key !== impKey) return;
         impMarkers.forEach(m => m.remove()); impMarkers = [];
         (j.elements || []).slice(0, 160).forEach(e => {
@@ -3120,9 +3120,17 @@
     }
     const lbOvShort = r => !r.speed ? "✅ OK" : r.ovN != null ? `⚠️ ${r.ovN}× over • ${mmss(r.ovSec || 0)}${(r.ovL || []).filter(x => x[6]).length ? ` • ${(r.ovL || []).filter(x => x[6]).length}× 📷` : ""}` : "⚠️ see list";
     const lbOvRows = L => L.flatMap(r => (r.ovL || []).map(x => ({ sn: r.sn, drv: r.drv, t: x[0], road: x[1], lim: x[2], trig: x[3], max: x[4], sec: x[5], cam: x[6] })));
+    function lbOvList(sn) {
+      const L = sn ? lbRows().filter(r => r.sn === sn) : lbFiltered(), O = lbOvRows(L);
+      lbOpen(`<div class="lbm-t" style="display:flex;justify-content:space-between;align-items:center">🚨 Over speed ${sn ? SN(sn) : "(" + O.length + ")"}<button class="xbtn" onclick="lbClose()">✕</button></div>` +
+        (O.length ? O.slice().reverse().map(x => `<div class="lbr" style="border-left-color:${x.cam ? "#dc2626" : "#f59e0b"}"><div class="a"><b>${SN(x.sn)}</b> ${new Date(x.t).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} ${new Date(x.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} • ${esc(x.drv)}</div>
+          <div class="b">${esc(x.road || "Road")} • limit ${x.lim} → <span style="color:#b91c1c">${x.max} km/h</span> (+${x.max - x.lim})</div>
+          <div class="c">⏱️ ${mmss(x.sec)} • siren from ${x.trig} • ${x.cam ? "📷 at camera" : "no camera"}</div></div>`).join("") : '<div class="note">✅ No over speed</div>'));
+    }
     function lbEndForm() { lbAutoSave(); }
     async function lbAutoSave() {
       const c = lb.cur; if (!c) return; lbSpeed(0, true); lb.cur = null; lbSave(true);
+      if (c.gpsKm < 0.2 && Date.now() - c.t0 < 180000) { lbChip(); showHud("📒 Trip too short – not saved"); return; }
       const g = +c.gpsKm.toFixed(1), odoE = c.odoS + Math.round(g), reg = regionNow();
       const endC = haveFix ? cur.slice() : null, to = c.to || destName || (endC ? await lbPlace(endC[0], endC[1]) : "");
       const fuelL = +(g * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
@@ -3194,14 +3202,14 @@
       const row = r => `<div class="lbr${r.type === "Personal" ? " per" : ""}${r.void ? " v" : ""}" onclick="lbDetail(${r.sn})">
           <div class="a"><b>${SN(r.sn)}</b> ${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} ${new Date(r.t0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} • ${esc(r.drv)} <span class="tg ${r.type === "Office" ? "o" : "pe"}">${r.type === "Office" ? "💼 Office" : "🏠 Personal"}</span>${r.void ? ' <span class="tg x">VOID</span>' : ""}</div>
           <div class="b">${esc(r.from)} → ${esc(r.to)}</div>
-          <div class="c">${esc(r.cust)} • Odo <b>${r.odoKm} km</b> • GPS ${r.gpsKm} km • ${r.cur} ${(+r.total).toFixed(2)} ${r.flags.length ? "⚠️" : "✅"}${r.edited ? " ✏️" : ""}${r.photo ? " 📷" : ""}</div></div>`;
+          ${r.ovN ? `<div class="c" style="color:#b91c1c;font-weight:900;text-decoration:underline" onclick="event.stopPropagation();lbOvList(${r.sn})">🚨 ${r.ovN}× over speed • ${mmss(r.ovSec || 0)}${(r.ovL || []).filter(x => x[6]).length ? ` • ${(r.ovL || []).filter(x => x[6]).length}× 📷` : ""} ›</div>` : ""}<div class="c">${esc(r.cust)} • Odo <b>${r.odoKm} km</b> • GPS ${r.gpsKm} km • ${r.cur} ${(+r.total).toFixed(2)} ${r.flags.length ? "⚠️" : "✅"}${r.edited ? " ✏️" : ""}${r.photo ? " 📷" : ""}</div></div>`;
       $("lbBody").innerHTML = `
         ${lb.cur ? `<div class="lbcur">🔴 Trip running: ${esc(lb.cur.drv)} • ${lb.cur.type} • ${lb.cur.gpsKm.toFixed(1)} km<button class="mb" style="background:#dc2626" onclick="lbEndForm()">■ End trip</button></div>` : `<button class="mb" style="width:100%;background:#16a34a;margin-bottom:10px" onclick="lbStartFree()">▶ Start a trip (without route)</button>`}
         <div class="lbf"><input class="mi" type="date" value="${lbF.from}" onchange="lbSetF('from',this.value)" /><input class="mi" type="date" value="${lbF.to}" onchange="lbSetF('to',this.value)" /></div>
         <div class="lbf">${opts("drv", drvs, "Driver")}${opts("type", ["Office", "Personal"], "Type")}</div>
         <div class="lbf">${opts("veh", vehs, "Vehicle")}</div>
         <div class="lbtiles"><div><b>${T.n}</b><span>Trips (${T.off} 💼 • ${T.per} 🏠)</span></div><div><b>${T.odo} km</b><span>Odometer</span></div><div><b>${T.gps} km</b><span>GPS</span></div>
-          <div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>${T.cur === "₹" ? "Tolls" : "Salik"}</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div></div>
+          <div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>${T.cur === "₹" ? "Tolls" : "Salik"}</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div><div onclick="lbOvList()" style="background:#fee2e2;grid-column:span 3"><b style="color:#b91c1c">🚨 ${lbOvRows(L).length}× over speed • ${lbOvRows(L).filter(x => x.cam).length}× at camera ›</b><span>Tap to see the list</span></div></div>
         <div class="lbver" id="lbVer">🔐 Checking…</div>
         <div class="mr"><button class="mb" style="flex:1;background:#15803d" onclick="lbExcel()">📊 Excel</button><button class="mb" style="flex:1;background:#b91c1c" onclick="lbPdf()">📄 PDF</button></div>
         ${lb.url ? `<div class="lbh" style="text-align:center">☁️ Google Sheet: ${lb.q.length ? lb.q.length + " waiting to send" : "all sent ✓"}</div>` : ""}
@@ -3293,7 +3301,7 @@
     const lbCols = [["No.", r => SN(r.sn)], ["Date", r => new Date(r.t0).toLocaleDateString("en-GB")], ["Start", r => new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })], ["End", r => new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })],
       ["Driver", r => r.drv], ["Vehicle", r => r.veh], ["Type", r => r.void ? "VOID" : r.type], ["Customer / purpose", r => r.cust], ["From", r => r.from], ["To", r => r.to], ["Stops", r => r.stops || ""], ["Route", r => r.via || ""],
       ["Odo start", r => +r.odoS], ["Odo end", r => +r.odoE], ["Odo km", r => r.odoKm], ["GPS km", r => +r.gpsKm], ["Fuel L", r => +r.fuelL], ["Fuel cost", r => +r.fuelC], ["Salik / toll", r => +r.salik], ["Total", r => +r.total], ["Currency", r => r.cur],
-      ["Check", r => r.flags.length ? "⚠ " + r.flags.join("; ") : "OK"], ["Edited by manager", r => r.edited || ""], ["Over speed", r => lbOvShort(r).replace(/[✅⚠️📷]/gu, "").trim()], ["Note", r => r.note || ""], ["Receipt", r => r.photo ? "Yes" : ""], ["Code", r => r.h.slice(0, 8).toUpperCase()]];
+      ["Edited by manager", r => r.edited || ""], ["Over speed", r => lbOvShort(r).replace(/[✅⚠️📷]/gu, "").trim()], ["Note", r => r.note || ""], ["Receipt", r => r.photo ? "Yes" : ""], ["Code", r => r.h.slice(0, 8).toUpperCase()]];
     function lbFileName(ext) { return `Log Book ${lbF.from || lbF.to ? (lbF.from || "start") + " to " + (lbF.to || "today") : "all trips"}${lbF.drv ? " " + lbF.drv : ""}${lbF.type ? " " + lbF.type : ""}.${ext}`.replace(/[^\w .-]/g, "").replace(/\s+/g, " "); }
     async function lbShareFile(blob, name) {
       const file = new File([blob], name, { type: blob.type });
@@ -3341,8 +3349,8 @@
     async function lbPdf() {
       const w = window.open("", "_blank");   // must open right away (iPhone)
       const L = lbFiltered(), T = lbTot(L), v = lbVer || await lbVerify(), S = lbSummary(L);
-      const hdr = ["No.", "Date", "Driver", "Type", "Customer / purpose", "From → To", "Route", "Odo start / end", "Odo km", "GPS km", "Check", "Fuel L", "Fuel", "Salik", "Total", "Code"];
-      const tr = r => `<tr class="${r.type === "Personal" ? "p" : ""}${r.void ? " v" : ""}"><td>${SN(r.sn)}</td><td>${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}<br><small>${new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}–${new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</small></td><td>${esc(r.drv)}</td><td>${r.void ? "VOID" : r.type === "Office" ? "💼 Office" : "🏠 Personal"}</td><td>${esc(r.cust)}<br><b style="color:${r.speed ? "#b91c1c" : "#15803d"}">${lbOvShort(r)}</b>${r.edited ? "<br><small>✏️ " + esc(r.edited) + "</small>" : ""}</td><td><b>${esc(r.from)}</b><br><small>→ ${esc(r.to)}</small></td><td>${esc(r.via || "")}</td><td class="n">${r.odoS}<br><small>${r.odoE}</small></td><td class="n b">${r.odoKm}</td><td class="n">${r.gpsKm}</td><td class="c">${r.flags.length ? "⚠️" : "✅"}</td><td class="n">${r.fuelL}</td><td class="n">${(+r.fuelC).toFixed(2)}</td><td class="n">${r.salik}</td><td class="n b">${(+r.total).toFixed(2)}</td><td class="c k">${r.h.slice(0, 6).toUpperCase()}</td></tr>`;
+      const hdr = ["No.", "Date", "Driver", "Type", "Customer / purpose", "From → To", "Route", "🚨 Over speed", "Odo start / end", "Odo km", "GPS km", "Fuel L", "Fuel", "Salik", "Total", "Code"];
+      const tr = r => `<tr class="${r.type === "Personal" ? "p" : ""}${r.void ? " v" : ""}"><td>${SN(r.sn)}</td><td>${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}<br><small>${new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}–${new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</small></td><td>${esc(r.drv)}</td><td>${r.void ? "VOID" : r.type === "Office" ? "💼 Office" : "🏠 Personal"}</td><td>${esc(r.cust)}${r.edited ? "<br><small>✏️ " + esc(r.edited) + "</small>" : ""}</td><td><b>${esc(r.from)}</b><br><small>→ ${esc(r.to)}</small></td><td>${esc(r.via || "")}</td><td class="b" style="color:${r.speed ? "#b91c1c" : "#15803d"};white-space:nowrap">${lbOvShort(r).replace(" • ", "<br>").replace(" • ", "<br>")}</td><td class="n">${r.odoS}<br><small>${r.odoE}</small></td><td class="n b">${r.odoKm}</td><td class="n">${r.gpsKm}</td><td class="n">${r.fuelL}</td><td class="n">${(+r.fuelC).toFixed(2)}</td><td class="n">${r.salik}</td><td class="n b">${(+r.total).toFixed(2)}</td><td class="c k">${r.h.slice(0, 6).toUpperCase()}</td></tr>`;
       const flagged = L.filter(r => r.flags.length), OV = lbOvRows(L);
       const ovHtml = `<h2 style="font-size:15px;margin:14px 0 6px">🚨 Over speed & camera check (${OV.length})</h2>` + (OV.length ? `<table class="ov"><thead><tr><th>Trip</th><th>Driver</th><th>Date</th><th>Time</th><th>Road</th><th>Speed limit</th><th>Siren from</th><th>Top speed</th><th>Over limit by</th><th>How long</th><th>Camera</th></tr></thead><tbody>${OV.map(x => `<tr><td>${SN(x.sn)}</td><td>${esc(x.drv)}</td><td>${new Date(x.t).toLocaleDateString("en-GB")}</td><td>${new Date(x.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</td><td>${esc(x.road || "—")}</td><td class="n">${x.lim}</td><td class="n">${x.trig}</td><td class="n b" style="color:#b91c1c">${x.max} km/h</td><td class="n">+${x.max - x.lim}</td><td class="n">${mmss(x.sec)}</td><td class="c">${x.cam ? "📷 YES" : "No"}</td></tr>`).join("")}</tbody></table>` : `<p style="font-size:12px" class="ok">✅ No over speed in this period</p>`);
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(lbFileName("pdf"))}</title><style>
@@ -3360,7 +3368,7 @@
         <div class="f"><span>👤 Driver: ${esc(lbF.drv || "All")}</span><span>💼🏠 Type: ${esc(lbF.type || "All")}</span><span>🚙 Vehicle: ${esc(lbF.veh || "All")}</span></div>
         <div class="t"><div><b>${T.n}</b><span>Trips (${T.off} office • ${T.per} personal)</span></div><div><b>${T.odo} km</b><span>Odometer</span></div><div><b>${T.gps} km</b><span>GPS</span></div><div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>Salik / tolls</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div></div>
         <table><thead><tr>${hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${L.map(tr).join("")}</tbody>
-        <tfoot><tr><td colspan="8">TOTAL (${T.n} trips)</td><td class="n">${T.odo}</td><td class="n">${T.gps}</td><td></td><td class="n">${T.fuel}</td><td class="n">${T.fuelC}</td><td class="n">${T.sal}</td><td class="n">${T.tot}</td><td></td></tr></tfoot></table>
+        <tfoot><tr><td colspan="9">TOTAL (${T.n} trips)</td><td class="n">${T.odo}</td><td class="n">${T.gps}</td><td class="n">${T.fuel}</td><td class="n">${T.fuelC}</td><td class="n">${T.sal}</td><td class="n">${T.tot}</td><td></td></tr></tfoot></table>
         ${ovHtml}<div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
         <div style="font-size:10.5px">${flagged.length ? `<b>⚠️ Needs checking (${flagged.length}):</b><br>${flagged.map(r => `${SN(r.sn)} ${esc(r.drv)}: ${esc(r.flags.join(", "))}`).join("<br>")}` : "✅ No trips need checking"}</div></div>
         <p class="${v.ok ? "ok" : "bad"}" style="font-size:10.5px;margin-top:8px">${v.ok ? `🔐 Verified: ${v.n} records, serial numbers without gaps, no changes. Check code ${lb.last.slice(0, 8).toUpperCase()}` : "⚠️ NOT VERIFIED – " + esc(v.why)}</p>
