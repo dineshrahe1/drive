@@ -117,7 +117,7 @@
     .sugi .km{color:var(--sub);font-size:12px;font-weight:800;white-space:nowrap}
     .sugi.more{color:#0284c7;justify-content:center}
 
-    .p-routes{flex-direction:column;min-height:0}
+    .p-routes{flex-direction:column;min-height:0;overflow-y:auto}
     .dest-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
     .dest-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .xbtn{background:var(--chip);border:1.5px solid var(--chipb);color:var(--text);border-radius:50%;width:48px;height:48px;font-size:22px;font-weight:900;flex-shrink:0}
@@ -129,7 +129,7 @@
     .rt-time{font-size:19px;font-weight:900;line-height:1.1}
     .rt-badge{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;margin-left:6px;background:#dcfce7;color:#166534}
     .rt-via{font-size:13px;font-weight:800;margin-top:2px}
-    .rt-meta{font-size:11.5px;font-weight:700;color:var(--sub);margin-top:2px}
+    .rt-meta{font-size:14px;font-weight:700;color:var(--sub);margin-top:2px}
     .rt-km{font-size:16px;font-weight:900;white-space:nowrap}
     .cta-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px}
     .btn-sec{background:var(--chip);color:var(--text);border:1.5px solid var(--chipb);border-radius:999px;padding:12px;font-size:15px;font-weight:800}
@@ -333,7 +333,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v28</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v29</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -564,6 +564,7 @@
       <div class="goal-row" id="goalRow"></div>
       <div class="pick-tag" id="smartPickTag"></div>
       <div class="route-scroll" id="routeOpts"></div>
+      <div id="rtInfo"></div>
       <div class="cta-row">
         <button class="btn-sec" id="laterBtn" onclick="shiftTime()">Leave later</button>
         <button class="btn-go" id="goBtn" onclick="lockAndStartRoute()" disabled>Go now</button>
@@ -882,7 +883,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v28";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v29";
     }
 
     /* ================= Sound ================= */
@@ -1044,7 +1045,7 @@
     async function pumpVoice() {
       if (vBusy) return;
       const it = VQ.shift(); if (!it) { duckOff(); return; }
-      if (Date.now() - it.t > 15000) return pumpVoice();         // too old, skip
+      if (Date.now() - it.t > 5000 || document.hidden) return pumpVoice();         // too old, skip
       vBusy = true; unlockAudio(); duckOn();
       try {
         if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
@@ -1105,14 +1106,18 @@
       } catch (_) {}
       osm.t = Date.now(); osm.lat = cur[0]; osm.lng = cur[1]; osm.busy = false;
     }
+    // a limit that does not fit how you drive is from the road next to you: 95 km/h on a "40" road, or 60 km/h on a "130" road
+    function fits(v) { const k = avgKmh(); if (k < 15) return true; return !(k > v + 45) && !(v - k > 55); }
+    let kHist = [];
+    function avgKmh() { const t = Date.now(); kHist = kHist.filter(x => t - x[0] < 8000); return kHist.length ? kHist.reduce((a, x) => a + x[1], 0) / kHist.length : curKmh; }
     function roadInfo() {
       const reg = regionNow(), buf = reg === "dxb" ? 20 : 0;
       let road, src;
       if (st.roadLim !== "auto") { road = +st.roadLim; src = "Manual"; }
       else if (myFix()) { road = myFix(); src = "Mine"; }
-      else if (routeLim() && !osmFresh()) { road = routeLim(); src = "Route"; }
-      else if (tl.v && Date.now() - tl.t < 60000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 400) { road = tl.v; src = "TomTom"; }
-      else if (osm.v && Date.now() - osm.t < 90000) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
+      else if (routeLim() && fits(routeLim())) { road = routeLim(); src = "Route"; }
+      else if (tl.v && Date.now() - tl.t < 60000 && distM(tl.la, tl.lo, cur[0], cur[1]) < 400 && fits(tl.v)) { road = tl.v; src = "TomTom"; }
+      else if (osm.v && Date.now() - osm.t < 90000 && fits(osm.v)) { road = osm.v; src = osm.guess ? "Map?" : "Map"; }
       else { road = est.lim; src = "Est"; }
       const trigger = st.sirenMode === "manual" ? (+st.sirenAt || 98) : reg === "india" ? road + IN_TOL : road + (buf ? buf - 2 : 1);
       return { road, buf, src, reg, trigger, sure: src === "Map" || src === "Manual" || src === "Route" || src === "TomTom" || src === "Mine" };
@@ -1358,8 +1363,32 @@
           </div>
           <div class="rt-km">${r.km} km</div>
         </div>`).join("");
-      box.innerHTML = html; $("routeOpts2").innerHTML = html;
+      box.innerHTML = html; $("routeOpts2").innerHTML = html; try { rtInfo(); } catch (_) {}
       requestAnimationFrame(updSheetVar);
+    }
+    // full info of the chosen route (swipe up)
+    function rtInfo() {
+      const r = routeList[selOpt], el = $("rtInfo"); if (!r || !el) return;
+      const m = scoreRoute(r), P = r.pts.filter((_, i) => i % 4 === 0);
+      const near = o => P.some(p => Math.abs(p[0] - o.lat) < .0004 && Math.abs(p[1] - o.lng) < .0004);
+      const nc = [...cams.values()].filter(near).length, ns = [...sigs.values()].filter(near).length;
+      const dly = Math.round((r.trf || []).reduce((a, x) => a + x.d, 0) / 60), jam = (r.trf || []).filter(x => x.red).length;
+      const roads = [...new Set((r.steps || []).filter(x => x.road && x.len > 300).map(x => x.road))].slice(0, 6);
+      const turns = (r.steps || []).filter(x => !/depart|arrive|continue|new name/.test(x.type)).length;
+      const L = (r.lims || []).map(x => x[2]), ex = (r.steps || []).filter(x => x.exitNo).map(x => "Exit " + x.exitNo);
+      const row = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px"><span style="color:var(--sub);font-weight:800">${a}</span><b style="text-align:right">${b}</b></div>`;
+      el.innerHTML = `<div class="card" style="margin-top:10px"><h4>🧭 This route – full info</h4>
+        ${row("🏁 Reach", `${clock(offsetMins + r.mins)} • ${r.mins} min • ${r.km} km`)}
+        ${row("🚗 Traffic", r.trf ? (dly ? `+${dly} min delay${jam ? ` • ${jam} jam${jam > 1 ? "s" : ""}` : ""}` : "✅ Clear") : "—")}
+        ${row("⛽ Fuel", `${m.fL} L • ${CUR()} ${m.fAed}`)}
+        ${inIndia() ? "" : row("🛣️ Salik", r.toll == null ? "—" : r.toll ? `${r.salikN || 1} gate${(r.salikN || 1) > 1 ? "s" : ""} • AED ${m.salAed}` : "No Salik")}
+        ${row("💰 Total cost", `${CUR()} ${m.totalCost}`)}
+        ${row("📷 Speed cameras", nc || "0 known")}
+        ${row("🚦 Signals", ns || "—")}
+        ${L.length ? row("🚨 Speed limits", Math.min(...L) === Math.max(...L) ? L[0] + " km/h" : `${Math.min(...L)} – ${Math.max(...L)} km/h`) : ""}
+        ${row("↪️ Turns", turns)}
+        ${ex.length ? row("🔢 Exits", [...new Set(ex)].join(", ")) : ""}
+        ${roads.length ? row("🛣️ Roads", roads.map(esc).join(" → ")) : ""}</div>`;
     }
     let userPicked = false, startAfter = false;
     function selectRouteCard(i) { if (!routeList[i]) return; selOpt = i; userPicked = true; useRoute(i, false); renderRoutes(); requestAnimationFrame(() => fitRoute(routeList[i].pts)); }
@@ -1467,7 +1496,7 @@
       const cc = parseCoords(q);
       if (cc) return [{ n: `${cc[0].toFixed(5)}, ${cc[1].toFixed(5)}`, sub: "Coordinates / map link", c: cc }];
       const tasks = [ttSearch(q), mapboxSearch(q), photon(q)];
-      if (deep) tasks.push(nominatim(q));
+      tasks.push(nominatim(q));
       const cap = p => Promise.race([p.catch(() => []), nap(7000).then(() => [])]);
       const all = (await Promise.all(tasks.map(cap))).flat();
       const out = [];
@@ -1687,7 +1716,7 @@
         if (!nav.spoken[key + "n"]) { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; say(v.k, v.now); }
       } else if (dist <= far && !nav.spoken[key + "f"]) {
         nav.spoken[key + "f"] = 1;
-        say(v.kf || v.k, v.far(dist));
+        const nm = s.exitNo ? "" : (s.name || "").split(" – ").pop(); say(nm && !v.round ? "_" : (v.kf || v.k), v.far(dist) + (nm && !v.round ? ` onto ${nm}` : ""));
       }
     }
     // Waze-style label of the next road, on the map at the turn
@@ -1878,7 +1907,7 @@
       if (kmh > 220 || (accuracy || 0) > 60) kmh = 0;
       kmh = Math.round(kmh);
       if (kmh < 6) kmh = 0;
-      curKmh = kmh; if (kmh >= 15) onFix.lastMove = Date.now();
+      curKmh = kmh; kHist.push([Date.now(), kmh]); if (kmh >= 15) onFix.lastMove = Date.now();
       if (typeof heading === "number" && !isNaN(heading) && kmh > 5) lastHeading = heading;
       else if (lastFix && moved > 10 && kmh >= 5) lastHeading = bearing(lastFix.la, lastFix.lo, la, lo);
       lastFix = { la, lo, t };
@@ -2483,7 +2512,9 @@
       }
     }
     // one place for every voice: your AI voice file if uploaded, else phone voice
+    let quietTill = 0;
     function say(key, txt, force) {
+      if (document.hidden || Date.now() < quietTill) return;
       if (otherTab) return;
       if (txt && !/^(take_|keep_|exit_|round_)/.test(key || "")) showHud("🔊 " + txt, force ? "warn" : "info");
       if (st.snd === "silent" || !txt) return;
@@ -2931,12 +2962,12 @@
       if (!map) return;
       map.resize();
       keepScreenAwake();
-      audioReset(); VQ.length = 0; vBusy = false; stopSirenLoop(); overN = 0;
+      audioReset(); VQ.length = 0; vBusy = false; stopSirenLoop(); overN = 0; quietTill = Date.now() + 3000; limStable = { v: 0, t: Date.now() }; try { vAud.pause(); clipSrc && clipSrc.stop(); speechSynthesis.cancel(); } catch (_) {}
       startGPS(true);
       applyStyle();
       if (isNav()) { follow = true; $("recBtn").classList.remove("show"); navCamera(curKmh, true); updateTrip(); }
     }
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) onReturn(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) onReturn(); else { VQ.length = 0; stopSirenLoop(); } });
     window.addEventListener("pageshow", onReturn);
     window.addEventListener("resize", () => { if (map) map.resize(); updSheetVar(); });
     ["touchend", "click"].forEach(ev => document.addEventListener(ev, () => {
@@ -3087,6 +3118,8 @@
       const tot = L.reduce((a, x) => a + x.sec, 0), cam = L.filter(x => x.cam).length;
       return `⚠ Over speed ${L.length}× • total ${mmss(tot)}${cam ? ` • ${cam}× at camera` : ""}: ` + L.map(x => `${new Date(x.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${x.road ? x.road + " " : ""}limit ${x.lim} (siren ${x.trig}) max ${x.max} km/h for ${mmss(x.sec)}${x.cam ? " 📷 camera" : " no camera"}`).join("; ");
     }
+    const lbOvShort = r => !r.speed ? "✅ OK" : r.ovN != null ? `⚠️ ${r.ovN}× over • ${mmss(r.ovSec || 0)}${(r.ovL || []).filter(x => x[6]).length ? ` • ${(r.ovL || []).filter(x => x[6]).length}× 📷` : ""}` : "⚠️ see list";
+    const lbOvRows = L => L.flatMap(r => (r.ovL || []).map(x => ({ sn: r.sn, drv: r.drv, t: x[0], road: x[1], lim: x[2], trig: x[3], max: x[4], sec: x[5], cam: x[6] })));
     function lbEndForm() { lbAutoSave(); }
     async function lbAutoSave() {
       const c = lb.cur; if (!c) return; lbSpeed(0, true); lb.cur = null; lbSave(true);
@@ -3094,7 +3127,7 @@
       const endC = haveFix ? cur.slice() : null, to = c.to || destName || (endC ? await lbPlace(endC[0], endC[1]) : "");
       const fuelL = +(g * st.l100 / 100).toFixed(1), fuelC = +(fuelL * (reg === "india" ? (st.fuelPriceIN || 104) : st.fuelPrice)).toFixed(2);
       const rec = { kind: "trip", drv: c.drv, veh: c.veh, type: c.type, cust: c.cust, from: c.from, to, stops: c.stops.join(" • "), via: c.via || "", t0: c.t0, t1: Date.now(),
-        odoS: c.odoS, odoE, gpsKm: g, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: "", photo: false, odoBack: c.odoBack, clockOff: c.clockOff, speed: lbOvText(c.ov), ovN: (c.ov || []).length, ovSec: (c.ov || []).reduce((a, x) => a + x.sec, 0) };
+        odoS: c.odoS, odoE, gpsKm: g, fuelL, fuelC, salik: c.salik || 0, total: +(fuelC + (c.salik || 0)).toFixed(2), cur: reg === "india" ? "₹" : "AED", note: "", photo: false, odoBack: c.odoBack, clockOff: c.clockOff, speed: lbOvText(c.ov), ovL: (c.ov || []).map(x => [x.t, x.road || "", x.lim, x.trig, x.max, x.sec, x.cam ? 1 : 0]), ovN: (c.ov || []).length, ovSec: (c.ov || []).reduce((a, x) => a + x.sec, 0) };
       const r = await lbAppend(rec); lb.odoNext = odoE; lbSave(true); lbChip();
       showHud(`📒 Trip ${SN(r.sn)} saved • ${g} km`);
     }
@@ -3260,7 +3293,7 @@
     const lbCols = [["No.", r => SN(r.sn)], ["Date", r => new Date(r.t0).toLocaleDateString("en-GB")], ["Start", r => new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })], ["End", r => new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })],
       ["Driver", r => r.drv], ["Vehicle", r => r.veh], ["Type", r => r.void ? "VOID" : r.type], ["Customer / purpose", r => r.cust], ["From", r => r.from], ["To", r => r.to], ["Stops", r => r.stops || ""], ["Route", r => r.via || ""],
       ["Odo start", r => +r.odoS], ["Odo end", r => +r.odoE], ["Odo km", r => r.odoKm], ["GPS km", r => +r.gpsKm], ["Fuel L", r => +r.fuelL], ["Fuel cost", r => +r.fuelC], ["Salik / toll", r => +r.salik], ["Total", r => +r.total], ["Currency", r => r.cur],
-      ["Check", r => r.flags.length ? "⚠ " + r.flags.join("; ") : "OK"], ["Edited by manager", r => r.edited || ""], ["Speed remarks", r => r.speed || "OK"], ["Note", r => r.note || ""], ["Receipt", r => r.photo ? "Yes" : ""], ["Code", r => r.h.slice(0, 8).toUpperCase()]];
+      ["Check", r => r.flags.length ? "⚠ " + r.flags.join("; ") : "OK"], ["Edited by manager", r => r.edited || ""], ["Over speed", r => lbOvShort(r).replace(/[✅⚠️📷]/gu, "").trim()], ["Note", r => r.note || ""], ["Receipt", r => r.photo ? "Yes" : ""], ["Code", r => r.h.slice(0, 8).toUpperCase()]];
     function lbFileName(ext) { return `Log Book ${lbF.from || lbF.to ? (lbF.from || "start") + " to " + (lbF.to || "today") : "all trips"}${lbF.drv ? " " + lbF.drv : ""}${lbF.type ? " " + lbF.type : ""}.${ext}`.replace(/[^\w .-]/g, "").replace(/\s+/g, " "); }
     async function lbShareFile(blob, name) {
       const file = new File([blob], name, { type: blob.type });
@@ -3302,20 +3335,22 @@
       const trips = [lbCols.map(c => c[0])].concat(L.map(r => lbCols.map(c => c[1](r))));
       const sum = [["Driver", "Type", "Trips", "Odo km", "GPS km", "Fuel L", "Total cost"]].concat(lbSummary(L).map(x => [x.drv, x.type, x.n, x.odo, +x.gps.toFixed(1), +x.fuel.toFixed(1), +x.tot.toFixed(2)]))
         .concat([[], ["TOTAL", "", T.n, T.odo, T.gps, T.fuel, T.tot], [], ["Company", lb.company || ""], ["Period", `${lbF.from || "all"} to ${lbF.to || "today"}`], ["Filters", `Driver: ${lbF.drv || "All"} • Type: ${lbF.type || "All"} • Vehicle: ${lbF.veh || "All"}`], ["Created", new Date().toLocaleString("en-GB")], ["Check", v.ok ? `Verified – ${v.n} records, no gaps, no changes. Code ${lb.last.slice(0, 8).toUpperCase()}` : "NOT VERIFIED – " + v.why]]);
-      await lbShareFile(xlsx([["Trips", trips], ["Summary", sum]]), lbFileName("xlsx"));
+      const OV = lbOvRows(L), ovs = [["Trip", "Driver", "Date", "Time", "Road", "Speed limit", "Siren from", "Top speed", "Over by", "Seconds", "Camera"]].concat(OV.map(x => [SN(x.sn), x.drv, new Date(x.t).toLocaleDateString("en-GB"), new Date(x.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), x.road || "", x.lim, x.trig, x.max, x.max - x.lim, x.sec, x.cam ? "YES" : "No"]));
+      await lbShareFile(xlsx([["Trips", trips], ["Over speed", ovs], ["Summary", sum]]), lbFileName("xlsx"));
     }
     async function lbPdf() {
       const w = window.open("", "_blank");   // must open right away (iPhone)
       const L = lbFiltered(), T = lbTot(L), v = lbVer || await lbVerify(), S = lbSummary(L);
       const hdr = ["No.", "Date", "Driver", "Type", "Customer / purpose", "From → To", "Route", "Odo start / end", "Odo km", "GPS km", "Check", "Fuel L", "Fuel", "Salik", "Total", "Code"];
-      const tr = r => `<tr class="${r.type === "Personal" ? "p" : ""}${r.void ? " v" : ""}"><td>${SN(r.sn)}</td><td>${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}<br><small>${new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}–${new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</small></td><td>${esc(r.drv)}</td><td>${r.void ? "VOID" : r.type === "Office" ? "💼 Office" : "🏠 Personal"}</td><td>${esc(r.cust)}${r.speed ? `<br><small style="color:#b91c1c">${esc(r.speed)}</small>` : ""}${r.edited ? "<br><small>✏️ " + esc(r.edited) + "</small>" : ""}</td><td><b>${esc(r.from)}</b><br><small>→ ${esc(r.to)}</small></td><td>${esc(r.via || "")}</td><td class="n">${r.odoS}<br><small>${r.odoE}</small></td><td class="n b">${r.odoKm}</td><td class="n">${r.gpsKm}</td><td class="c">${r.flags.length ? "⚠️" : "✅"}</td><td class="n">${r.fuelL}</td><td class="n">${(+r.fuelC).toFixed(2)}</td><td class="n">${r.salik}</td><td class="n b">${(+r.total).toFixed(2)}</td><td class="c k">${r.h.slice(0, 6).toUpperCase()}</td></tr>`;
-      const flagged = L.filter(r => r.flags.length);
+      const tr = r => `<tr class="${r.type === "Personal" ? "p" : ""}${r.void ? " v" : ""}"><td>${SN(r.sn)}</td><td>${new Date(r.t0).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}<br><small>${new Date(r.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}–${new Date(r.t1).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</small></td><td>${esc(r.drv)}</td><td>${r.void ? "VOID" : r.type === "Office" ? "💼 Office" : "🏠 Personal"}</td><td>${esc(r.cust)}<br><b style="color:${r.speed ? "#b91c1c" : "#15803d"}">${lbOvShort(r)}</b>${r.edited ? "<br><small>✏️ " + esc(r.edited) + "</small>" : ""}</td><td><b>${esc(r.from)}</b><br><small>→ ${esc(r.to)}</small></td><td>${esc(r.via || "")}</td><td class="n">${r.odoS}<br><small>${r.odoE}</small></td><td class="n b">${r.odoKm}</td><td class="n">${r.gpsKm}</td><td class="c">${r.flags.length ? "⚠️" : "✅"}</td><td class="n">${r.fuelL}</td><td class="n">${(+r.fuelC).toFixed(2)}</td><td class="n">${r.salik}</td><td class="n b">${(+r.total).toFixed(2)}</td><td class="c k">${r.h.slice(0, 6).toUpperCase()}</td></tr>`;
+      const flagged = L.filter(r => r.flags.length), OV = lbOvRows(L);
+      const ovHtml = `<h2 style="font-size:15px;margin:14px 0 6px">🚨 Over speed & camera check (${OV.length})</h2>` + (OV.length ? `<table class="ov"><thead><tr><th>Trip</th><th>Driver</th><th>Date</th><th>Time</th><th>Road</th><th>Speed limit</th><th>Siren from</th><th>Top speed</th><th>Over limit by</th><th>How long</th><th>Camera</th></tr></thead><tbody>${OV.map(x => `<tr><td>${SN(x.sn)}</td><td>${esc(x.drv)}</td><td>${new Date(x.t).toLocaleDateString("en-GB")}</td><td>${new Date(x.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</td><td>${esc(x.road || "—")}</td><td class="n">${x.lim}</td><td class="n">${x.trig}</td><td class="n b" style="color:#b91c1c">${x.max} km/h</td><td class="n">+${x.max - x.lim}</td><td class="n">${mmss(x.sec)}</td><td class="c">${x.cam ? "📷 YES" : "No"}</td></tr>`).join("")}</tbody></table>` : `<p style="font-size:12px" class="ok">✅ No over speed in this period</p>`);
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(lbFileName("pdf"))}</title><style>
-        @page{size:A4 landscape;margin:9mm}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        @page{size:A4 landscape;margin:9mm}body{min-width:1100px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         h1{font-size:20px;margin:0}.m{font-size:11px;color:#475569}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
         .f span{display:inline-block;border:1.5px solid #bfdbfe;color:#1e3a8a;border-radius:99px;padding:3px 9px;font-size:10.5px;font-weight:700;margin:0 4px 6px 0}
         .t{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 8px}.t div{background:#f1f5f9;border-radius:10px;padding:6px 8px}.t b{display:block;font-size:15px}.t span{font-size:9.5px;color:#64748b;font-weight:700}
-        table{width:100%;border-collapse:collapse;font-size:8.6px}th{background:#0b1430;color:#fff;text-align:left;padding:5px 4px}td{padding:4px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+        table{width:100%;border-collapse:collapse;font-size:9.5px}table.ov{font-size:11px}table.ov td,table.ov th{padding:5px 7px;white-space:nowrap}th{background:#0b1430;color:#fff;text-align:left;padding:5px 4px}td{padding:4px;border-bottom:1px solid #e5e7eb;vertical-align:top}
         small{color:#64748b}.n{text-align:right}.c{text-align:center}.b{font-weight:800}.k{font-family:monospace}tr.p td{background:#fff7ed}tr.v td{text-decoration:line-through;color:#94a3b8}
         tfoot td{font-weight:800;background:#f1f5f9;border-top:2px solid #0b1430}.ok{color:#15803d;font-weight:800}.bad{color:#b91c1c;font-weight:800}
         .s{margin-top:10px;display:flex;gap:14px}.s table{font-size:10px;width:auto}.btn{position:fixed;right:12px;bottom:12px;background:#b91c1c;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px}
@@ -3326,7 +3361,7 @@
         <div class="t"><div><b>${T.n}</b><span>Trips (${T.off} office • ${T.per} personal)</span></div><div><b>${T.odo} km</b><span>Odometer</span></div><div><b>${T.gps} km</b><span>GPS</span></div><div><b>${T.fuel} L</b><span>Fuel</span></div><div><b>${T.cur} ${T.sal}</b><span>Salik / tolls</span></div><div><b>${T.cur} ${T.tot}</b><span>Total cost</span></div></div>
         <table><thead><tr>${hdr.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${L.map(tr).join("")}</tbody>
         <tfoot><tr><td colspan="8">TOTAL (${T.n} trips)</td><td class="n">${T.odo}</td><td class="n">${T.gps}</td><td></td><td class="n">${T.fuel}</td><td class="n">${T.fuelC}</td><td class="n">${T.sal}</td><td class="n">${T.tot}</td><td></td></tr></tfoot></table>
-        <div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
+        ${ovHtml}<div class="s"><table><thead><tr><th>Driver</th><th>Type</th><th>Trips</th><th>Odo km</th><th>Fuel L</th><th>Total</th></tr></thead><tbody>${S.map(x => `<tr><td>${esc(x.drv)}</td><td>${x.type}</td><td class="n">${x.n}</td><td class="n">${x.odo}</td><td class="n">${x.fuel.toFixed(1)}</td><td class="n b">${x.tot.toFixed(2)}</td></tr>`).join("")}</tbody></table>
         <div style="font-size:10.5px">${flagged.length ? `<b>⚠️ Needs checking (${flagged.length}):</b><br>${flagged.map(r => `${SN(r.sn)} ${esc(r.drv)}: ${esc(r.flags.join(", "))}`).join("<br>")}` : "✅ No trips need checking"}</div></div>
         <p class="${v.ok ? "ok" : "bad"}" style="font-size:10.5px;margin-top:8px">${v.ok ? `🔐 Verified: ${v.n} records, serial numbers without gaps, no changes. Check code ${lb.last.slice(0, 8).toUpperCase()}` : "⚠️ NOT VERIFIED – " + esc(v.why)}</p>
         <script>setTimeout(function(){try{print()}catch(e){}},700)<\/script></body></html>`;
