@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>UAE Smart Drive Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -333,7 +336,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v30</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v32</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -844,7 +847,7 @@
     function toggleSat() { st.sat = !st.sat; save(); applyStyle(true); showHud(st.sat ? "🛰️ Satellite view" : "🗺️ Street map"); }
 
     /* ================= Map overlays ================= */
-    const geo = { alts: EMPTY, route: EMPTY, rtrf: EMPTY, rname: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
+    const geo = { impbox: EMPTY, alts: EMPTY, route: EMPTY, rtrf: EMPTY, rname: EMPTY, sigs: EMPTY, cams: EMPTY, fuel: EMPTY, srch: EMPTY, haz: EMPTY, dest: EMPTY };
     function setGeo(id, data) {
       geo[id] = data;
       const s = map && map.getSource(id);
@@ -862,8 +865,9 @@
       add({ id: "alt-line", type: "line", source: "alts", layout: lay, paint: { "line-color": "#8a9bb4", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4, 15, 7, 19, 12], "line-opacity": 1 } });
       add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
       add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
-      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WC, "line-opacity": 1 } });
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
+      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WC, "line-opacity": 1 } });
+      add({ id: "imp-box", type: "line", source: "impbox", paint: { "line-color": "#7c3aed", "line-width": 3, "line-dasharray": [2, 2], "line-opacity": 0.8 } });
       addRouteNames();
 
       add({ id: "sigs-c", type: "circle", source: "sigs", minzoom: 13, layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3, 17, 6], "circle-color": "#f59e0b", "circle-stroke-color": "#111827", "circle-stroke-width": 1.2 } });
@@ -883,7 +887,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v30";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v32";
     }
 
     /* ================= Sound ================= */
@@ -1317,8 +1321,8 @@
       if (!map || map.getLayer("route-name")) return;
       let font = null; try { const st0 = map.getStyle(); if (!st0.glyphs) return; const L = (st0.layers || []).find(l => l.type === "symbol" && l.layout && l.layout["text-font"]); font = L ? L.layout["text-font"] : null; } catch (_) { return; }
       if (!map.getSource("rname")) map.addSource("rname", { type: "geojson", data: EMPTY });
-      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 14, 19, 17], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 8 };
-      if (font) lay["text-font"] = font;
+      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 14, 19, 17], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 4, "text-allow-overlap": true, "text-ignore-placement": true };
+      lay["text-font"] = font || ["Noto Sans Regular"];
       try { map.addLayer({ id: "route-name", type: "symbol", source: "rname", minzoom: 11, layout: lay, paint: { "text-color": "#ffffff", "text-halo-color": "#0b3d91", "text-halo-width": 2.2 } }); } catch (_) {}
       drawNames();
     }
@@ -1826,6 +1830,7 @@
           const ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
           if (hasClip("camera") && lm && hasClip("limit_" + lm)) { say("camera", "Speed camera ahead", true); say("limit_" + lm, "Speed limit " + lm, true); }
           else say(lm ? "_" : "camera", `Speed camera ahead${lm ? ", limit " + lm : ""}`, true);
+          if (kmh >= 20) say("_", `Your speed ${kmh}`, true);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
@@ -1962,13 +1967,19 @@
     function setSndMode(m) {
       st.snd = m; save();
       $("sndSel").value = m;
-      $("sndBtn").textContent = m === "silent" ? "🔇" : "🔊";
+      syncSndBtn();
       applyAudioSession();
       if (m === "myvoice") { try { speechSynthesis.cancel(); } catch (_) {} $("recWrap").open = true; speakTest("Over speed limit"); }
       else if (m === "voice" || m === "net") speakTest("In 400 meters, turn right");
       else { try { speechSynthesis.cancel(); } catch (_) {} showHud("🔇 Silent – screen alerts only"); }
     }
-    function toggleSound() { if (st.snd !== "silent") st.lastSnd = st.snd; const m = st.snd === "silent" ? (st.lastSnd && st.lastSnd !== "myvoice" && st.lastSnd !== "voice" ? st.lastSnd : "net") : "silent"; if (m === "silent") { stopSirenLoop(); VQ.length = 0; try { vAud.pause(); clipSrc && clipSrc.stop(); } catch (_) {} } setSndMode(m); showHud(m === "silent" ? "🔇 All voice + siren OFF" : "🔊 Voice + siren ON", "warn"); }
+    function toggleSound() {
+      if (st.snd === "silent") setSndMode("net");
+      if (st.vol > 0.5) { st.volHi = st.vol; st.vol = 0.3; } else st.vol = st.volHi || 1;
+      save(); $("volR").value = Math.round(st.vol * 100); $("volP").textContent = Math.round(st.vol * 100) + "%"; syncSndBtn();
+      showHud(st.vol > 0.5 ? "🔊 Voice + siren: full sound" : "🔉 Voice + siren: low sound", "warn"); speakTest(st.vol > 0.5 ? "Full sound" : "Low sound");
+    }
+    function syncSndBtn() { const b = $("sndBtn"); if (b) b.textContent = st.snd === "silent" ? "🔇" : st.vol > 0.5 ? "🔊" : "🔉"; }
     function setVol(v) { st.vol = +v / 100; $("volP").textContent = v + "%"; save(); }
     function renderAlerts() {
       $("alertListBox").innerHTML = ALERTS.map(a => `<label class="tog"><span>${a.name}</span><input type="checkbox" data-al="${a.id}" ${st.en[a.id] ? "checked" : ""} /></label>`).join("");
@@ -2359,7 +2370,7 @@
       if (ttTpl.inc != null && !map.getSource("inc")) map.addSource("inc", { type: "raster", tiles: [ttUrl("inc")], tileSize: 256 });
       regTrfProto();
       if (!map.getSource("trf")) map.addSource("trf", { type: "raster", tiles: [(trfProto && !st.trfPlain ? "ttred://" : "") + ttUrl("trf")], tileSize: 256, attribution: "Traffic © TomTom" });
-      if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.45, "raster-resampling": "linear", "raster-fade-duration": 0 } }, before); }
+      if (!map.getLayer("trf")) { let before; try { const L = map.getStyle().layers || []; before = (L.find(l => l.type === "symbol") || {}).id; } catch (_) {} map.addLayer({ id: "trf", type: "raster", source: "trf", paint: { "raster-opacity": 0.75, "raster-resampling": "linear", "raster-fade-duration": 0 } }, before); }
     }
     function syncTrfBtn() { const b = $("trfBtn"); if (b) { b.classList.toggle("on", !!st.traffic); b.style.display = ttKey() ? "" : "none"; } }
     function toggleTraffic() {
@@ -2465,7 +2476,9 @@
       return x ? x[2] : 0;
     }
     const osmFresh = () => false; // route limit wins over map limit
+    try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (_) {}
     function sirenN(n) {
+      try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (_) {}
       if (st.snd === "silent" || otherTab) return;
       const ctx = ensureCtx(); if (!ctx) return;
       sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
@@ -2882,8 +2895,9 @@
     async function loadImportant() {
       if (!map || !st.impOn || !map.getBounds) return;
       const z = map.getZoom();
-      if (z < 13) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; return; }
+      if (z < 13) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; setGeo("impbox", EMPTY); if (loadImportant.say) { loadImportant.say = false; showHud("🔍 Zoom in to see important places"); } return; }
       const b = map.getBounds(), zb = z >= 15.5 ? 3 : z >= 14 ? 2 : 1;
+      setGeo("impbox", { type: "FeatureCollection", features: [lineFeat([[b.getSouth(), b.getWest()], [b.getNorth(), b.getWest()], [b.getNorth(), b.getEast()], [b.getSouth(), b.getEast()], [b.getSouth(), b.getWest()]])] });
       const key = zb + ":" + [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => (Math.round(v * 200) / 200).toFixed(3)).join(",");
       if (key === impKey) return; impKey = key;
       const bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(4)).join(",");
@@ -2901,9 +2915,10 @@
           el.addEventListener("click", ev => { ev.stopPropagation(); openPop([lo, la], `<b>${cat[3]} ${esc(nm)}</b><div style="font-size:12px;opacity:.8">${(distM(cur[0], cur[1], la, lo) / 1000).toFixed(1)} km away${cat[2] === "fuel" ? ` • 95: AED ${FUELP["Special 95"]}` : ""}</div>` + goBtn([lo, la], nm)); });
           impMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([lo, la]).addTo(map));
         });
-      } catch (_) { impKey = ""; }
+        if (loadImportant.say) { loadImportant.say = false; showHud(`🏥 ${impMarkers.length} important places in the box`); }
+      } catch (_) { impKey = ""; showHud("Places not loaded – move the map to try again", "warn"); }
     }
-    function toggleImp() { st.impOn = !st.impOn; save(); if (!st.impOn) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; } else loadImportant(); showHud(st.impOn ? "🏥 Important places ON" : "Important places OFF"); }
+    function toggleImp() { st.impOn = !st.impOn; loadImportant.say = true; impKey = ""; save(); if (!st.impOn) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; setGeo("impbox", EMPTY); } else loadImportant(); showHud(st.impOn ? "🏥 Important places ON" : "Important places OFF"); }
 
     // Alert voice in your language (phone voice), English if your phone has no such voice
     const ALT = {
@@ -3388,7 +3403,7 @@
       if (!st.v13) { st.v13 = 1; if (st.snd === "voice") st.snd = "net"; if (st.audioMode === "loud") st.audioMode = "duck"; save(); }
       $("sndSel").value = st.snd;
       $("audSel").value = st.audioMode;
-      $("sndBtn").textContent = st.snd === "silent" ? "🔇" : "🔊";
+      syncSndBtn();
       $("volR").value = Math.round(st.vol * 100);
       $("volP").textContent = Math.round(st.vol * 100) + "%";
       $("mL100").value = st.l100;
@@ -3449,7 +3464,7 @@
       ["dragstart", "rotatestart", "pitchstart", "zoomstart"].forEach(ev => map.on(ev, e => { if (e.originalEvent) userMoved(); }));
       map.on("rotate", () => { $("needle").style.transform = `rotate(${-map.getBearing()}deg)`; });
       let poiT = null;
-      map.on("moveend", () => { clearTimeout(poiT); poiT = setTimeout(loadViewPois, 1200); clearTimeout(impT); impT = setTimeout(loadImportant, 1500); });
+      map.on("moveend", () => { clearTimeout(poiT); poiT = setTimeout(loadViewPois, 1200); clearTimeout(impT); impT = setTimeout(loadImportant, 600); });
 
       let lpT = null, lpPt = null;
       map.on("touchstart", e => {
