@@ -265,6 +265,24 @@
     .stop-res{padding:9px 4px;border-bottom:1px solid var(--chipb);font-size:13.5px;font-weight:800}
     .stop-res small{display:block;font-weight:700;opacity:.75;font-size:12px}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
+
+    /* v37: bigger text, see-through boxes */
+    .nav-hdr{background:rgba(11,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding-bottom:6px!important}
+    .nav-hdr .turn-arrow{width:86px!important;height:86px!important;font-size:62px!important}
+    .nav-hdr.near .turn-arrow{width:96px!important;height:96px!important;font-size:70px!important}
+    .turn-dist{font-size:34px!important}
+    .turn-road{font-size:23px!important;color:#e0f2fe!important;white-space:normal!important;line-height:1.15}
+    .and-then{font-size:18px!important;color:#e2e8f0!important;font-weight:800}
+    .ln{min-width:38px!important;height:42px!important;font-size:24px!important}
+    .lanes{margin:0 0 0 4px!important;flex-wrap:nowrap!important;flex-shrink:0;align-self:center;gap:4px!important;max-width:46%;overflow:hidden}
+    .lanes .ln{min-width:32px!important;height:40px!important;font-size:20px!important;padding:0 3px!important}
+    .exit-row{font-size:19px!important}
+    .road-now{font-size:21px!important;padding:9px 18px!important;background:rgba(15,23,42,.8)!important}
+    .hud{background:rgba(15,23,42,.6)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .spd-pill{background:rgba(15,23,42,.72)!important}
+    .spd-pill.over{background:rgba(185,28,28,.82)!important}
+    .lim-badge{background:rgba(255,255,255,.72)!important}
+    #recBtn{width:84px!important;height:84px!important;font-size:42px!important}
   </style>
 </head>
 <body data-mode="idle">
@@ -277,9 +295,9 @@
         <div class="turn-dist" id="turnDist">--</div>
         <div class="turn-road" id="turnRoad">Starting route…</div>
       </div>
+      <div class="lanes" id="laneRow"></div>
     </div>
     <div class="exit-row" id="exitRow"></div>
-    <div class="lanes" id="laneRow"></div>
     <div class="and-then" id="andThenLine">Follow the blue route</div>
   </div>
 
@@ -336,7 +354,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v32</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v37</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -356,25 +374,22 @@
       <h4>🔊 Sound</h4>
       <div class="mr">
         <select class="ms" id="sndSel" onchange="setSndMode(this.value)">
-          <option value="net">✅ Female voice – music keeps playing (like Waze)</option>
-          <option value="silent">Silent (screen only)</option>
+          <option value="net">🔊 Voice ON</option>
+          <option value="silent">🔇 Voice OFF (only screen)</option>
         </select>
       </div>
       <div class="mr">
         <select class="ms" id="audSel" onchange="setAudioMode(this.value)">
-          <option value="duck">🔉 Lower music while voice speaks, then music plays again (like Waze)</option>
-          <option value="mix">Music stays loud, voice on top</option>
-          <option value="loud">Loud – works on silent switch (music pauses, then comes back)</option>
+          <option value="duck">🎵 Music goes low when voice talks (best)</option>
+          <option value="mix">🎵 Music stays same, voice on top</option>
+          <option value="loud">📢 Very loud – works in silent mode (music stops)</option>
         </select>
       </div>
       <div class="mr">
         <button class="mb g" style="flex:1" onclick="speakTest('In 400 metres, turn right')">🗣️ Test Voice</button>
         <button class="mb r" style="flex:1" onclick="testSiren()">🚨 Test Siren</button>
       </div>
-      <div class="mr">
-        <button class="mb s" style="flex:1" onclick="unlockAudio();netFails=0;playNetP('Online voice test').then(ok=>{$('vStat').textContent=ok?'✅ Online voice works':'❌ Online voice not working here'})">Test online voice</button>
-        <button class="mb s" style="flex:1" onclick="unlockAudio();speakP('iPhone voice test').then(()=>{$('vStat').textContent='iPhone voice played (did you hear it?)'})">Test iPhone voice</button>
-      </div>
+      
       <div class="note" id="vStat" style="color:#0284c7"></div>
       <div class="mr">
         <select class="ms" id="langS" onchange="st.lang=this.value;save()">
@@ -391,7 +406,7 @@
         <div class="note" id="micE" style="color:#dc2626"></div>
         <div id="recs"></div>
       </details>
-      <div class="note">No sound? Turn up the volume and tap Test once. On "Play over music", the iPhone silent switch must be OFF. Choose "Loud" if you keep the phone on silent.</div>
+      <div class="note">No sound or no siren? 1) Volume up 2) iPhone silent switch OFF, or choose "📢 Very loud" 3) Tap 🚨 Test Siren once after opening the app.</div>
     </div>
 
     <div class="card">
@@ -866,7 +881,7 @@
       add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
       add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
       add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
-      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WC, "line-opacity": 1 } });
+      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WS, "line-opacity": 1 } });
       add({ id: "imp-box", type: "line", source: "impbox", paint: { "line-color": "#7c3aed", "line-width": 3, "line-dasharray": [2, 2], "line-opacity": 0.8 } });
       addRouteNames();
 
@@ -887,7 +902,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v32";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v37";
     }
 
     /* ================= Sound ================= */
@@ -1049,7 +1064,7 @@
     async function pumpVoice() {
       if (vBusy) return;
       const it = VQ.shift(); if (!it) { duckOff(); return; }
-      if (Date.now() - it.t > 5000 || document.hidden) return pumpVoice();         // too old, skip
+      if (Date.now() - it.t > (it.p ? 20000 : 5000) || document.hidden) return pumpVoice();   // urgent alerts (camera, speed) wait up to 20 s         // too old, skip
       vBusy = true; unlockAudio(); duckOn();
       try {
         if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
@@ -1321,9 +1336,19 @@
       if (!map || map.getLayer("route-name")) return;
       let font = null; try { const st0 = map.getStyle(); if (!st0.glyphs) return; const L = (st0.layers || []).find(l => l.type === "symbol" && l.layout && l.layout["text-font"]); font = L ? L.layout["text-font"] : null; } catch (_) { return; }
       if (!map.getSource("rname")) map.addSource("rname", { type: "geojson", data: EMPTY });
-      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 16, 14, 19, 17], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 4, "text-allow-overlap": true, "text-ignore-placement": true };
+      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 14, 16, 19, 19, 23], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 4, "text-allow-overlap": true, "text-ignore-placement": true };
       lay["text-font"] = font || ["Noto Sans Regular"];
-      try { map.addLayer({ id: "route-name", type: "symbol", source: "rname", minzoom: 11, layout: lay, paint: { "text-color": "#ffffff", "text-halo-color": "#0b3d91", "text-halo-width": 2.2 } }); } catch (_) {}
+      // blue box behind the road name
+      try {
+        if (!map.hasImage("rnbox")) {
+          const W = 48, H = 32, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+          g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(0, 0, W, H, 10); g.fill();
+          g.fillStyle = "#1d4ed8"; g.beginPath(); g.roundRect(3, 3, W - 6, H - 6, 8); g.fill();
+          map.addImage("rnbox", { width: W, height: H, data: g.getImageData(0, 0, W, H).data }, { stretchX: [[12, 36]], stretchY: [[12, 20]], content: [8, 6, 40, 26], pixelRatio: 2 });
+        }
+        Object.assign(lay, { "icon-image": "rnbox", "icon-text-fit": "both", "icon-text-fit-padding": [2, 6, 2, 6], "icon-rotation-alignment": "map", "icon-pitch-alignment": "viewport", "icon-allow-overlap": true, "icon-ignore-placement": true });
+      } catch (_) {}
+      try { map.addLayer({ id: "route-name", type: "symbol", source: "rname", minzoom: 11, layout: lay, paint: { "text-color": "#ffffff", "text-halo-color": "#0b3d91", "text-halo-width": 1 } }); } catch (_) {}
       drawNames();
     }
     function drawNames() {
@@ -1817,6 +1842,13 @@
       const diff = Math.abs(((b - lastHeading + 540) % 360) - 180);
       return (d < 40 || (kmh > 10 && diff < 45)) ? d : null;
     }
+    // one camera = one alert: two camera points close together (both sides / same pole) count as one
+    const camSaid = [];
+    function camNearDone(c, k = "") {
+      const t = Date.now(); for (let i = camSaid.length - 1; i >= 0; i--) if (t - camSaid[i].t > 90000) camSaid.splice(i, 1);
+      if (camSaid.some(x => x.k === k && distM(x.lat, x.lng, c.lat, c.lng) < 300)) return true;
+      camSaid.push({ k, lat: c.lat, lng: c.lng, t }); return false;
+    }
     function warnOnce(key, p, fn) {
       if (warned.has(key)) return;
       warned.set(key, p);
@@ -1826,11 +1858,17 @@
       camBannerTick(kmh);
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
-        if (d != null) warnOnce("c" + c.id, c, () => {
+        if (d != null && !camNearDone(c)) warnOnce("c" + c.id, c, () => {
           const ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
           if (hasClip("camera") && lm && hasClip("limit_" + lm)) { say("camera", "Speed camera ahead", true); say("limit_" + lm, "Speed limit " + lm, true); }
           else say(lm ? "_" : "camera", `Speed camera ahead${lm ? ", limit " + lm : ""}`, true);
-          if (kmh >= 20) say("_", `Your speed ${kmh}`, true);
+        });
+      });
+      if (st.en.cam) cams.forEach(c => {
+        const d = aheadDist(c, 220, kmh);
+        if (d != null && d > 40 && !camNearDone(c, "s")) warnOnce("cs" + c.id, c, () => {
+          const k = Math.round(nowKmh()), ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
+          if (k >= 10) say("_", `Your speed ${k}`, true);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
@@ -2750,12 +2788,23 @@
 
     /* faster route check every 3 min while driving (needs TomTom key) */
     setInterval(async () => {
-      if (!isNav() || !ttKey() || !nav.r || !destC || document.hidden || Date.now() - lastFR < 180000) return;
+      if (!isNav() || !ttKey() || !nav.r || !destC || document.hidden || Date.now() - lastFR < 90000) return;
       lastFR = Date.now();
       try {
         const list = await ttPlan(); if (!list.length || !nav.r) return;
         const best = list.reduce((a, b) => b.dur < a.dur ? b : a);
         const left = nav.r.dur * Math.max(0, 1 - nav.along / nav.r.total);
+        // same road as you drive now: take its new traffic (jams, delay, arrival time)
+        const R = nav.r, RP = R.pts.slice(nav.idx).filter((_, i) => i % 3 === 0);
+        const same = z => { const S = z.pts.filter((_, i) => i % 15 === 0); return S.filter(p => RP.some(q => Math.abs(q[0] - p[0]) < .0004 && Math.abs(q[1] - p[1]) < .0004)).length / Math.max(1, S.length); };
+        const m = list.map(z => [z, same(z)]).sort((a, b) => b[1] - a[1])[0];
+        if (m && m[1] >= 0.75) {
+          const z = m[0], off = nav.along * (R.limScale || 1), remain = Math.max(1, R.total - nav.along);
+          R.trf = (z.trf || []).map(x => ({ ...x, s: x.s + off, e: x.e + off }));
+          R.dur = z.dur * R.total / remain; nav.said = {}; drawTrf(true); updateTrip();
+          const dl = Math.round((z.trf || []).reduce((a, x) => a + x.d, 0) / 60);
+          if (dl >= 3) showHud(`🚗 Traffic ahead: +${dl} min • arrive ${clock(Math.round(z.dur / 60))}`, "warn");
+        }
         const save = Math.round((left - best.dur) / 60);
         if (save >= 3 && Math.abs(best.km - nav.r.km * (1 - nav.along / nav.r.total)) > 0.3) {
           frList = list; $("frTxt").textContent = `⚡ Traffic changed: faster route saves ${save} min`; $("frBan").classList.add("open");
@@ -2916,7 +2965,7 @@
           impMarkers.push(new maplibregl.Marker({ element: el }).setLngLat([lo, la]).addTo(map));
         });
         if (loadImportant.say) { loadImportant.say = false; showHud(`🏥 ${impMarkers.length} important places in the box`); }
-      } catch (_) { impKey = ""; showHud("Places not loaded – move the map to try again", "warn"); }
+      } catch (_) { impKey = ""; if (loadImportant.say) { loadImportant.say = false; showHud("Places not loaded – move the map to try again"); } }
     }
     function toggleImp() { st.impOn = !st.impOn; loadImportant.say = true; impKey = ""; save(); if (!st.impOn) { impMarkers.forEach(m => m.remove()); impMarkers = []; impKey = ""; setGeo("impbox", EMPTY); } else loadImportant(); showHud(st.impOn ? "🏥 Important places ON" : "Important places OFF"); }
 
