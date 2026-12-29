@@ -266,7 +266,7 @@
     .stop-res small{display:block;font-weight:700;opacity:.75;font-size:12px}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
 
-    /* v37: bigger text, see-through boxes */
+    /* v38: bigger text, see-through boxes */
     .nav-hdr{background:rgba(11,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding-bottom:6px!important}
     .nav-hdr .turn-arrow{width:86px!important;height:86px!important;font-size:62px!important}
     .nav-hdr.near .turn-arrow{width:96px!important;height:96px!important;font-size:70px!important}
@@ -354,7 +354,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v37</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v38</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -902,7 +902,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v37";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v38";
     }
 
     /* ================= Sound ================= */
@@ -2518,11 +2518,15 @@
     function sirenN(n) {
       try { if (navigator.vibrate) navigator.vibrate([400, 200, 400]); } catch (_) {}
       if (st.snd === "silent" || otherTab) return;
+      // siren must be heard even with the silent switch ON: "playback" for the siren time only, then back to normal
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+      clearTimeout(sirenN.back); sirenN.back = setTimeout(() => { if (!sirenLoop) applyAudioSession(); }, n * 800 + 900);
       const ctx = ensureCtx(); if (!ctx) return;
+      try { if (ctx.state !== "running") ctx.resume(); } catch (_) {}
       sirenUntil = Date.now() + n * 800 + 400; parkAudio(n * 800 + 2000);
       try {
         const comp = ctx.createDynamicsCompressor(), master = ctx.createGain();
-        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.3 * st.vol;
+        comp.threshold.value = -14; comp.ratio.value = 4; master.gain.value = 0.45 * st.vol;
         master.connect(comp); comp.connect(ctx.destination);
         const t0 = ctx.currentTime + 0.05, cyc = 0.8;
         for (let k = 0; k < n; k++) {
@@ -2540,7 +2544,7 @@
     // 128 = "Crossed speed limit, reduce speed immediately" + siren that keeps going until 127 or less.
     // Abu Dhabi (no buffer): siren from limit + 1. Guessed limit = no alerts.
     let sirenLoop = null, lastCtrl = 0, ctrlArmed = true;
-    function stopSirenLoop() { clearInterval(sirenLoop); sirenLoop = null; }
+    function stopSirenLoop() { const was = !!sirenLoop; clearInterval(sirenLoop); sirenLoop = null; if (was) setTimeout(applyAudioSession, 900); }
     function nowKmh() { return Date.now() - (onFix.at || 0) > 8000 ? 0 : curKmh; }
     function startSirenLoop() {
       say("crossed_limit", "Reduce the speed immediately", true);
