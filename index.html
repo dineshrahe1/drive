@@ -266,7 +266,7 @@
     .stop-res small{display:block;font-weight:700;opacity:.75;font-size:12px}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
 
-    /* v38: bigger text, see-through boxes */
+    /* v39: bigger text, see-through boxes */
     .nav-hdr{background:rgba(11,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding-bottom:6px!important}
     .nav-hdr .turn-arrow{width:86px!important;height:86px!important;font-size:62px!important}
     .nav-hdr.near .turn-arrow{width:96px!important;height:96px!important;font-size:70px!important}
@@ -354,7 +354,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v38</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v39</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -379,6 +379,10 @@
         </select>
       </div>
       <div class="mr">
+        <select class="ms" id="oneVoice" onchange="st.oneVoice=this.value;save();VQ.length=0;speakTest(this.value==='ai'?'Speed camera ahead':'One voice for everything')">
+          <option value="net">🗣️ One voice: online female – says everything (camera limit, your speed, road names)</option>
+          <option value="ai">🗣️ One voice: my AI voice files only (no road names, no speed numbers)</option>
+        </select>
         <select class="ms" id="audSel" onchange="setAudioMode(this.value)">
           <option value="duck">🎵 Music goes low when voice talks (best)</option>
           <option value="mix">🎵 Music stays same, voice on top</option>
@@ -902,7 +906,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v38";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v39";
     }
 
     /* ================= Sound ================= */
@@ -1067,7 +1071,8 @@
       if (Date.now() - it.t > (it.p ? 20000 : 5000) || document.hidden) return pumpVoice();   // urgent alerts (camera, speed) wait up to 20 s         // too old, skip
       vBusy = true; unlockAudio(); duckOn();
       try {
-        if (hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
+        if (clipsOn() && hasClip(it.key)) { await warmRoute(); await playClipP(it.key); vLast = "your voice file"; }
+        else if (clipsOn()) vLast = "no voice file – shown on screen only";
         else if (netOn() && await playNetP(it.txt)) vLast = "online voice ✓";
         else { await speakP(it.txt); vLast = "iPhone voice" + (netOn() ? "" : " (online voice not working)"); }
         const vs = $("vStat"); if (vs) vs.textContent = "Last voice: " + vLast + " – " + it.txt;
@@ -1075,6 +1080,8 @@
       lastVoiceEnd = Date.now(); await nap(700); vBusy = false; lastVoiceEnd = Date.now();
       pumpVoice();
     }
+    // ONE voice for everything: "net" = online female voice (can say every word), "ai" = only your voice files
+    const clipsOn = () => st.oneVoice === "ai";
     function speakTest(msg) { unlockAudio(); showHud("🔊 " + msg); speak(msg, true); }
     function testSiren() {
       unlockAudio();
@@ -1745,7 +1752,7 @@
         if (!nav.spoken[key + "n"]) { nav.spoken[key + "n"] = nav.spoken[key + "f"] = 1; say(v.k, v.now); }
       } else if (dist <= far && !nav.spoken[key + "f"]) {
         nav.spoken[key + "f"] = 1;
-        const nm = s.exitNo ? "" : (s.name || "").split(" – ").pop(); say(nm && !v.round ? "_" : (v.kf || v.k), v.far(dist) + (nm && !v.round ? ` onto ${nm}` : ""));
+        const nm = s.exitNo ? "" : (s.name || "").split(" – ").pop(); const wn = nm && !v.round && !clipsOn(); say(wn ? "_" : (v.kf || v.k), v.far(dist) + (wn ? ` onto ${nm}` : ""));
       }
     }
     // Waze-style label of the next road, on the map at the turn
@@ -1859,16 +1866,9 @@
       if (st.en.cam) cams.forEach(c => {
         const d = aheadDist(c, 520, kmh);
         if (d != null && !camNearDone(c)) warnOnce("c" + c.id, c, () => {
-          const ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
-          if (hasClip("camera") && lm && hasClip("limit_" + lm)) { say("camera", "Speed camera ahead", true); say("limit_" + lm, "Speed limit " + lm, true); }
-          else say(lm ? "_" : "camera", `Speed camera ahead${lm ? ", limit " + lm : ""}`, true);
-        });
-      });
-      if (st.en.cam) cams.forEach(c => {
-        const d = aheadDist(c, 220, kmh);
-        if (d != null && d > 40 && !camNearDone(c, "s")) warnOnce("cs" + c.id, c, () => {
-          const k = Math.round(nowKmh()), ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0);
-          if (k >= 10) say("_", `Your speed ${k}`, true);
+          const ri = roadInfo(), lm = c.ms || (ri.sure ? ri.road : 0), k = Math.round(nowKmh());
+          if (clipsOn()) { say("camera", "Speed camera ahead", true); if (lm && hasClip("limit_" + lm)) say("limit_" + lm, "Speed limit " + lm, true); }
+          else say("_", `Speed camera ahead${lm ? ", limit " + lm : ""}${k >= 10 ? ". Your speed " + k : ""}`, true);
         });
       });
       if (st.en.sig && isNav()) sigs.forEach(s => {
@@ -3455,7 +3455,7 @@
       if (!["duck", "mix", "loud"].includes(st.audioMode)) st.audioMode = "duck";
       if (!st.v13) { st.v13 = 1; if (st.snd === "voice") st.snd = "net"; if (st.audioMode === "loud") st.audioMode = "duck"; save(); }
       $("sndSel").value = st.snd;
-      $("audSel").value = st.audioMode;
+      $("audSel").value = st.audioMode; if (!st.oneVoice) st.oneVoice = "net"; $("oneVoice").value = st.oneVoice;
       syncSndBtn();
       $("volR").value = Math.round(st.vol * 100);
       $("volP").textContent = Math.round(st.vol * 100) + "%";
