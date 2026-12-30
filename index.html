@@ -266,7 +266,7 @@
     .stop-res small{display:block;font-weight:700;opacity:.75;font-size:12px}
     .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
 
-    /* v39: bigger text, see-through boxes */
+    /* v40: bigger text, see-through boxes */
     .nav-hdr{background:rgba(11,18,32,.62)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding-bottom:6px!important}
     .nav-hdr .turn-arrow{width:86px!important;height:86px!important;font-size:62px!important}
     .nav-hdr.near .turn-arrow{width:96px!important;height:96px!important;font-size:70px!important}
@@ -354,7 +354,7 @@
     <div class="drw-top">
       <div>
         <div style="font-size:20px;font-weight:900">⚙️ Settings</div>
-        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v39</div>
+        <div style="font-size:12.5px;color:#16a34a;font-weight:800" id="wakeTxt">UAE Smart Drive Pro v40</div>
       </div>
       <button class="mb r" onclick="toggleMenu()">✕ Done</button>
     </div>
@@ -883,9 +883,10 @@
       add({ id: "alt-casing", type: "line", source: "alts", layout: lay, paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 7, 15, 11, 19, 18], "line-opacity": 0.9 } });
       add({ id: "alt-line", type: "line", source: "alts", layout: lay, paint: { "line-color": "#8a9bb4", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4, 15, 7, 19, 12], "line-opacity": 1 } });
       add({ id: "route-shadow", type: "line", source: "route", layout: lay, paint: { "line-color": "#0b1f44", "line-width": WS, "line-opacity": 0.35, "line-blur": 3 } });
-      add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#ffffff", "line-opacity": 1, "line-width": WC } });
-      add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#1a73e8", "line-width": W, "line-opacity": 1 } });
-      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WS, "line-opacity": 1 } });
+      const WG = ["interpolate", ["linear"], ["zoom"], 9, 18, 12, 22, 15, 32, 17, 42, 19, 56];
+      add({ id: "route-trf", type: "line", source: "rtrf", layout: lay, paint: { "line-color": ["get", "c"], "line-width": WG, "line-opacity": 0.55 } });
+      add({ id: "route-casing", type: "line", source: "route", layout: lay, paint: { "line-color": "#1e1b4b", "line-opacity": 1, "line-width": WC } });
+      add({ id: "route-line", type: "line", source: "route", layout: lay, paint: { "line-color": "#4f46e5", "line-width": W, "line-opacity": 1 } });
       add({ id: "imp-box", type: "line", source: "impbox", paint: { "line-color": "#7c3aed", "line-width": 3, "line-dasharray": [2, 2], "line-opacity": 0.8 } });
       addRouteNames();
 
@@ -906,7 +907,7 @@
           wakeLock.addEventListener("release", () => { wakeLock = null; });
         }
       } catch (_) {}
-      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v39";
+      $("wakeTxt").textContent = (wakeLock && !wakeLock.released) ? "🔆 Screen stays on" : "UAE Smart Drive Pro v40";
     }
 
     /* ================= Sound ================= */
@@ -1343,14 +1344,14 @@
       if (!map || map.getLayer("route-name")) return;
       let font = null; try { const st0 = map.getStyle(); if (!st0.glyphs) return; const L = (st0.layers || []).find(l => l.type === "symbol" && l.layout && l.layout["text-font"]); font = L ? L.layout["text-font"] : null; } catch (_) { return; }
       if (!map.getSource("rname")) map.addSource("rname", { type: "geojson", data: EMPTY });
-      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 14, 16, 19, 19, 23], "symbol-spacing": 420, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 4, "text-allow-overlap": true, "text-ignore-placement": true };
+      const lay = { "symbol-placement": "line", "text-field": ["get", "n"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 14, 16, 19, 19, 23], "symbol-spacing": 900, "text-keep-upright": true, "text-rotation-alignment": "map", "text-pitch-alignment": "viewport", "text-max-angle": 30, "text-padding": 4, "text-allow-overlap": true, "text-ignore-placement": true };
       lay["text-font"] = font || ["Noto Sans Regular"];
       // blue box behind the road name
       try {
-        if (!map.hasImage("rnbox")) {
+        if (map.hasImage("rnbox")) map.removeImage("rnbox"); {
           const W = 48, H = 32, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
           g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(0, 0, W, H, 10); g.fill();
-          g.fillStyle = "#1d4ed8"; g.beginPath(); g.roundRect(3, 3, W - 6, H - 6, 8); g.fill();
+          g.fillStyle = "#4c1d95"; g.beginPath(); g.roundRect(3, 3, W - 6, H - 6, 8); g.fill();
           map.addImage("rnbox", { width: W, height: H, data: g.getImageData(0, 0, W, H).data }, { stretchX: [[12, 36]], stretchY: [[12, 20]], content: [8, 6, 40, 26], pixelRatio: 2 });
         }
         Object.assign(lay, { "icon-image": "rnbox", "icon-text-fit": "both", "icon-text-fit-padding": [2, 6, 2, 6], "icon-rotation-alignment": "map", "icon-pitch-alignment": "viewport", "icon-allow-overlap": true, "icon-ignore-placement": true });
@@ -2377,7 +2378,8 @@
       map: [n => `https://api.tomtom.com/maps/orbis/display/raster/tile/{z}/{x}/{y}?apiVersion=2&tileSize=256&language=en-GB&style=${n ? "street-dark" : "street-light"}`,
             n => `https://api.tomtom.com/maps/orbis/map-display/tile/{z}/{x}/{y}.png?apiVersion=1&language=en-GB&style=${n ? "street-dark" : "street-light"}`,
             n => `https://api.tomtom.com/map/1/tile/basic/${n ? "night" : "main"}/{z}/{x}/{y}.png?language=en-GB`],
-      trf: [() => `https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/{z}/{x}/{y}?apiVersion=2&style=light`,
+      trf: [() => `https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?thickness=8`,
+            () => `https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/{z}/{x}/{y}?apiVersion=2&style=light`,
             () => `https://api.tomtom.com/maps/orbis/traffic/tile/flow/{z}/{x}/{y}.png?apiVersion=1&style=light`,
             () => `https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png`],
       inc: [() => `https://api.tomtom.com/maps/orbis/traffic/incidents/raster/tile/{z}/{x}/{y}?apiVersion=2&style=light`,
